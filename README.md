@@ -23,3 +23,10 @@ Proyecto Culminante · Ingeniería Industrial · Universidad del Magdalena.
 | `GUIA_DE_DESPLIEGUE.md` | Pasos para ponerlo en internet |
 
 Los datos reales de la empresa **no** se guardan en este repositorio.
+
+## Tecnología
+
+HTML + JavaScript · Supabase (PostgreSQL, reglas de acceso por rol) · funciones en la nube para correos (Resend) · despliegue en Netlify · exportación a Excel y Google Drive
+
+---
+Andrés Beleño · Ingeniería Industrial · Universidad del Magdalena
