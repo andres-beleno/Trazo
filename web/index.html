@@ -771,7 +771,7 @@ async function vDetalle() {
   setView(`
   <div class="top"><div><a href="#/requisiciones" class="small muted" style="text-decoration:none">${ico("back", 'width="14" height="14" style="vertical-align:-2px"')} Requisiciones</a>
     <h1 style="margin-top:6px">${esc(r.descripcion)}</h1>
-    <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div></div>
+    <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${r.v1_id ? `<span class="chip" title="Requisición registrada en la versión 1 de Trazo">Histórico v1</span>` : ""}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div></div>
   <div class="card" style="margin-bottom:16px"><div class="bd"><div class="steps">${steps}</div></div></div>
   <div class="split">
     <div class="stack">
