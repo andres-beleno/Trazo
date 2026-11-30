@@ -12,151 +12,168 @@
 <script src="config.js"></script>
 <style>
 :root{
-  --bg:#F4F3EF; --surface:#FFFFFF; --surface-2:#FAF9F6; --line:#E4E1D9; --line-2:#D3CFC4;
-  --ink:#121A1D; --ink-2:#4A5459; --ink-3:#7D868A;
-  --brand:#0B3C49; --brand-2:#14596B; --brand-soft:#E3EEF0;
-  --accent:#E07A1F; --accent-soft:#FCEBDA;
-  --ok:#2F7D4F; --ok-soft:#E1F0E6; --warn:#B7791F; --warn-soft:#FBF0D9; --bad:#B23A30; --bad-soft:#F8E1DE;
-  --info:#2E5FA8; --info-soft:#E2EAF6; --muted-soft:#EEECE6;
-  --radius:10px; --radius-sm:7px;
-  --shadow:0 1px 2px rgba(18,26,29,.06),0 4px 16px rgba(18,26,29,.05);
+  --bg:#EDEFF2; --surface:#FFFFFF; --surface-2:#F6F7F9; --line:#E2E5EA; --line-2:#D0D5DC;
+  --ink:#0F1419; --ink-2:#48515B; --ink-3:#848C96;
+  --brand:#0E2740; --brand-2:#2563C9; --brand-soft:#E6EEFB;
+  --accent:#E8792B; --accent-soft:#FDEBDD;
+  --ok:#23804F; --ok-soft:#E0F2E8; --warn:#B7791F; --warn-soft:#FBF0D9; --bad:#C0392B; --bad-soft:#FBE3E0;
+  --info:#2563C9; --info-soft:#E6EEFB; --muted-soft:#EEF0F3;
+  --dark:#1C1F23; --dark-2:#26292E;
+  --r-xl:28px; --r-lg:22px; --radius:16px; --radius-sm:11px;
+  --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 28px rgba(15,20,25,.06);
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --display:"Inter Tight","Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --foto-puerto:url("https://images.unsplash.com/photo-1747115632855-ae7ae83acec2?w=2000&q=70&auto=format");
+  --foto-bodega:url("https://images.unsplash.com/photo-1684695749267-233af13276d0?w=1200&q=70&auto=format");
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F1416; --surface:#161D20; --surface-2:#1B2327; --line:#273236; --line-2:#34424A;
-  --ink:#EEF2F2; --ink-2:#B4BEC1; --ink-3:#86939A; --brand:#7CC3D2; --brand-2:#9ED4DF; --brand-soft:#173339;
-  --accent:#F29A4A; --accent-soft:#3A2715; --ok:#6CC08E; --ok-soft:#163023; --warn:#E3B15A; --warn-soft:#33280F;
-  --bad:#EE8277; --bad-soft:#3A1C19; --info:#8FB3EA; --info-soft:#1A2639; --muted-soft:#20292D; color-scheme:dark;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);}}
+  --bg:#0E1114; --surface:#171B1F; --surface-2:#1D2227; --line:#2A3037; --line-2:#37404A;
+  --ink:#EDF1F4; --ink-2:#B3BCC5; --ink-3:#86909A; --brand:#9CC3F5; --brand-2:#6EA4F0; --brand-soft:#16243A;
+  --accent:#F29A52; --accent-soft:#3A2615; --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3B15A; --warn-soft:#33280F;
+  --bad:#EF8A7E; --bad-soft:#3A1A17; --info:#8DB6F2; --info-soft:#162539; --muted-soft:#22282E; --dark:#0A0C0E; --dark-2:#14171A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35); color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0F1416; --surface:#161D20; --surface-2:#1B2327; --line:#273236; --line-2:#34424A;
-  --ink:#EEF2F2; --ink-2:#B4BEC1; --ink-3:#86939A; --brand:#7CC3D2; --brand-2:#9ED4DF; --brand-soft:#173339;
-  --accent:#F29A4A; --accent-soft:#3A2715; --ok:#6CC08E; --ok-soft:#163023; --warn:#E3B15A; --warn-soft:#33280F;
-  --bad:#EE8277; --bad-soft:#3A1C19; --info:#8FB3EA; --info-soft:#1A2639; --muted-soft:#20292D; color-scheme:dark;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);}
+  --bg:#0E1114; --surface:#171B1F; --surface-2:#1D2227; --line:#2A3037; --line-2:#37404A;
+  --ink:#EDF1F4; --ink-2:#B3BCC5; --ink-3:#86909A; --brand:#9CC3F5; --brand-2:#6EA4F0; --brand-soft:#16243A;
+  --accent:#F29A52; --accent-soft:#3A2615; --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3B15A; --warn-soft:#33280F;
+  --bad:#EF8A7E; --bad-soft:#3A1A17; --info:#8DB6F2; --info-soft:#162539; --muted-soft:#22282E; --dark:#0A0C0E; --dark-2:#14171A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35); color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--brand-2)}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;margin:0;font-weight:600}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .tnum{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
-/* ---------- layout ---------- */
-.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:linear-gradient(to right,var(--surface) 0 231px,var(--line) 231px 232px,transparent 232px)}
-.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:20px 14px;background:var(--surface);border-right:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
-.logo b{font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.03em}
-.logo small{display:block;color:var(--ink-3);font-size:11px;margin-top:-3px}
-.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:500}
-.nav a:hover{background:var(--surface-2);color:var(--ink)}
-.nav a.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
-.nav a .count{margin-left:auto;font:600 11px var(--mono);background:var(--accent);color:#fff;border-radius:99px;padding:1px 7px}
-.nav svg{width:18px;height:18px;flex:none}
-.side .me{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line)}
-.me .nm{font-weight:600}
-.me .roles{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
-.main{min-width:0;padding:28px 36px 60px}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
-.top h1{font-size:28px;font-weight:800;line-height:1.1}
-.top p{margin:4px 0 0;color:var(--ink-2)}
+
+/* ---------- marca ---------- */
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}
+.brand .logo-img{height:34px;width:auto;display:block}
+.brand .logo-txt{display:flex;flex-direction:column;line-height:1}
+.brand .logo-txt b{font:800 15px/1 var(--display);letter-spacing:.04em}
+.brand .logo-txt span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-top:4px}
+.brand .sep{width:1px;height:26px;background:currentColor;opacity:.2}
+.brand .app{font:700 15px var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.brand .app i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* ---------- estructura ---------- */
+.shell{min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(20px,calc((100vw - 1280px)/2));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.pillnav{display:flex;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+.pillnav a{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:13.5px;white-space:nowrap}
+.pillnav a:hover{color:var(--ink);background:var(--surface-2)}
+.pillnav a.on{background:var(--ink);color:var(--surface)}
+.pillnav a .count{font:600 10.5px var(--mono);background:var(--accent);color:#fff;border-radius:99px;padding:1px 6px}
+.userpill{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.userpill .who{line-height:1.15;text-align:right}
+.userpill .who b{display:block;font-size:13px;font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userpill .who span{font-size:11.5px;color:var(--ink-3)}
+.userpill .who span.adm{color:var(--accent);font-weight:600}
+.iconbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+.iconbtn:hover{color:var(--ink)}
+.iconbtn svg{width:16px;height:16px}
+.main{width:100%;max-width:1280px;margin:0 auto;padding:8px 20px 64px;flex:1}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:10px 0 22px;flex-wrap:wrap}
+.top h1{font-size:34px;line-height:1.08;font-weight:600}
+.top p{margin:6px 0 0;color:var(--ink-2)}
+.eyebrow{display:inline-flex;align-items:center;height:26px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+.foot{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--ink-3);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:inherit}
 .mobbar{display:none}
-@media (max-width:900px){
-  .shell{grid-template-columns:1fr;background:none}
-  .side{display:none}
-  .main{padding:16px 16px 96px}
-  .mobbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
-  .mobbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--ink-3);text-decoration:none;padding:4px 6px;border-radius:8px;min-width:54px}
-  .mobbar a.on{color:var(--brand)}
+@media (max-width:980px){
+  .pillnav,.userpill .who{display:none}
+  .main{padding:4px 16px 96px}
+  .mobbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;justify-content:space-around;box-shadow:var(--shadow)}
+  .mobbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--ink-3);text-decoration:none;padding:6px 6px;border-radius:14px;min-width:52px}
+  .mobbar a.on{color:var(--surface);background:var(--ink)}
   .mobbar svg{width:20px;height:20px}
-  .mobhead{display:flex!important}
-  .top h1{font-size:23px}
+  .top h1{font-size:26px}
+  .topbar{padding:12px 16px}
 }
-.mobhead{display:none;align-items:center;justify-content:space-between;margin:-4px 0 14px}
-/* ---------- components ---------- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.card>.hd h3{font-size:15px;font-weight:700}
-.card>.bd{padding:16px 18px}
+
+/* ---------- componentes ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card>.hd h3{font-size:16px;font-weight:600}
+.card>.bd{padding:18px 20px}
 .grid{display:grid;gap:16px}
 .grid>*,.split>*,.stack>*{min-width:0}
 .card>.hd>*{min-width:0;max-width:100%}
-select.in{max-width:100%}
 .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 @media (max-width:1100px){.split{grid-template-columns:1fr}}
-@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.kpi{padding:12px 14px}.kpi .vl{font-size:21px;overflow-wrap:anywhere}}
-.kpi{padding:16px 18px}
-.kpi .lb{color:var(--ink-3);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
-.kpi .vl{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.kpi{padding:14px 16px}.kpi .vl{font-size:22px;overflow-wrap:anywhere}}
+.kpi{padding:18px 20px}
+.kpi .lb{color:var(--ink-3);font-size:12px;font-weight:500}
+.kpi .vl{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
 .kpi .sub{color:var(--ink-2);font-size:12.5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);transition:transform .15s,background .15s}
 .btn:hover{background:var(--surface-2)}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-:root[data-theme="dark"] .btn.pri{color:#0F1416}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.pri{color:#0F1416}}
-.btn.pri:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 86%,var(--brand-2))}
 .btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.blue{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
 .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
 .btn.ghost{border-color:transparent;background:transparent}
-.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.sm{height:32px;padding:0 13px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn svg{width:16px;height:16px}
-.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--muted-soft);color:var(--ink-2)}
+.btn .arr{width:26px;height:26px;margin-right:-10px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 14%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--muted-soft);color:var(--ink-2)}
 .chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .c-ok{background:var(--ok-soft);color:var(--ok)}.c-warn{background:var(--warn-soft);color:var(--warn)}.c-bad{background:var(--bad-soft);color:var(--bad)}
-.c-info{background:var(--info-soft);color:var(--info)}.c-brand{background:var(--brand-soft);color:var(--brand)}.c-acc{background:var(--accent-soft);color:var(--accent)}
-.prio{font:700 11.5px var(--mono);padding:2px 7px;border-radius:5px;border:1px solid}
+.c-info{background:var(--info-soft);color:var(--info)}.c-brand{background:var(--brand-soft);color:var(--brand-2)}.c-acc{background:var(--accent-soft);color:var(--accent)}
+.prio{font:700 11.5px var(--mono);padding:3px 8px;border-radius:7px;border:1px solid}
 .prio.P1{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--bad-soft)}
 .prio.P2{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft)}
 .prio.P3{color:var(--ink-2);border-color:var(--line-2)}
 table{width:100%;border-collapse:collapse}
-th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
-td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;letter-spacing:.02em;color:var(--ink-3);font-weight:500;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tbody tr.click{cursor:pointer}
 tbody tr.click:hover td{background:var(--surface-2)}
 td.r,th.r{text-align:right}
-.tblwrap{overflow-x:auto}
-.empty{padding:36px 18px;text-align:center;color:var(--ink-3)}
+.tblwrap{overflow-x:auto;border-radius:0 0 var(--r-lg) var(--r-lg)}
+.empty{padding:38px 18px;text-align:center;color:var(--ink-3)}
 .muted{color:var(--ink-3)}.ink2{color:var(--ink-2)}
 .small{font-size:12.5px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .between{justify-content:space-between}
-.stack{display:flex;flex-direction:column;gap:12px}
-/* forms */
-label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.stack{display:flex;flex-direction:column;gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
 label.f .opt{font-weight:400;color:var(--ink-3)}
-.in,select.in,textarea.in{height:38px;padding:0 11px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:400;font-size:14px;width:100%}
-textarea.in{height:auto;min-height:74px;padding:9px 11px;resize:vertical}
-.in:focus,textarea.in:focus,select.in:focus{outline:2px solid color-mix(in srgb,var(--brand-2) 45%,transparent);outline-offset:0;border-color:var(--brand-2)}
+label.f .req{color:var(--accent)}
+.in,select.in,textarea.in{height:42px;padding:0 13px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:400;font-size:14px;width:100%}
+select.in{max-width:100%}
+textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
+.in:focus,textarea.in:focus,select.in:focus{outline:3px solid color-mix(in srgb,var(--brand-2) 25%,transparent);outline-offset:0;border-color:var(--brand-2)}
 .fgrid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .fgrid .full{grid-column:1/-1}
 @media (max-width:700px){.fgrid{grid-template-columns:1fr}}
-.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--ink-2);border-right:1px solid var(--line-2)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--brand);color:#fff}
-:root[data-theme="dark"] .seg button.on{color:#0F1416}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;background:var(--surface);padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 14px;cursor:pointer;font-weight:500;color:var(--ink-2);border-radius:999px}
+.seg button.on{background:var(--ink);color:var(--surface)}
 .hint{font-size:12px;color:var(--ink-3);font-weight:400}
 .err{color:var(--bad);font-size:13px;font-weight:500}
-/* stepper */
+/* pasos del flujo (detalle) */
 .steps{display:flex;gap:0;overflow-x:auto;padding:4px 2px 2px}
-.step{flex:1;min-width:92px;position:relative;padding-top:20px;text-align:center;font-size:12px;color:var(--ink-3)}
-.step::before{content:"";position:absolute;top:7px;left:0;right:0;height:3px;background:var(--line)}
+.step{flex:1;min-width:92px;position:relative;padding-top:22px;text-align:center;font-size:12px;color:var(--ink-3)}
+.step::before{content:"";position:absolute;top:8px;left:0;right:0;height:3px;background:var(--line)}
 .step:first-child::before{left:50%}.step:last-child::before{right:50%}
-.step .dot{position:absolute;top:1px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:var(--surface);border:3px solid var(--line-2);z-index:1}
+.step .dot{position:absolute;top:1px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--line-2);z-index:1}
 .step.done{color:var(--ink-2)}
 .step.done::before{background:var(--brand-2)}
 .step.done .dot{background:var(--brand-2);border-color:var(--brand-2)}
-.step.cur{color:var(--ink);font-weight:700}
+.step.cur{color:var(--ink);font-weight:600}
 .step.cur::before{background:linear-gradient(90deg,var(--brand-2) 50%,var(--line) 50%)}
 .step.cur .dot{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
 .step.skip{color:var(--ink-3);text-decoration:line-through;opacity:.6}
 .step.skip .dot{border-style:dashed}
-.step .w{display:block;font-size:11px;font-weight:500;color:var(--ink-3);text-decoration:none}
-/* timeline */
+.step .w{display:block;font-size:11px;font-weight:400;color:var(--ink-3);text-decoration:none}
+/* línea de tiempo */
 .tl{position:relative;margin:0;padding:0;list-style:none}
 .tl li{position:relative;padding:0 0 16px 22px}
 .tl li::before{content:"";position:absolute;left:5px;top:6px;bottom:-6px;width:2px;background:var(--line)}
@@ -165,52 +182,164 @@ textarea.in{height:auto;min-height:74px;padding:9px 11px;resize:vertical}
 .tl li.dev::after{border-color:var(--accent)}
 .tl .t{font-weight:600}
 .tl .m{font-size:12px;color:var(--ink-3)}
-.tl .c{margin-top:3px;padding:7px 10px;background:var(--surface-2);border-radius:7px;font-size:13px;color:var(--ink-2)}
-/* bars */
+.tl .c{margin-top:4px;padding:8px 11px;background:var(--surface-2);border-radius:10px;font-size:13px;color:var(--ink-2)}
 .bar{height:8px;border-radius:99px;background:var(--muted-soft);overflow:hidden}
 .bar>span{display:block;height:100%;background:var(--brand-2);border-radius:99px}
-/* modal */
-.ov{position:fixed;inset:0;background:rgba(10,16,18,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:60;overflow-y:auto}
-.modal{width:100%;max-width:560px;background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);border:1px solid var(--line)}
-.modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.modal .hd h3{font-size:17px}
-.modal .bd{padding:18px 20px}
-.modal .ft{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;z-index:80;font-weight:500;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
+/* modal y avisos */
+.ov{position:fixed;inset:0;background:rgba(8,12,16,.5);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:60;overflow-y:auto}
+.modal{width:100%;max-width:580px;background:var(--surface);border-radius:var(--r-lg);box-shadow:0 24px 70px rgba(0,0,0,.28);border:1px solid var(--line);animation:up .25s ease}
+.modal .hd{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal .hd h3{font-size:18px}
+.modal .bd{padding:20px 22px}
+.modal .ft{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;z-index:80;font-weight:500;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 .toast.bad{background:var(--bad);color:#fff}
-@media (max-width:900px){.toast{bottom:84px}}
-/* login */
-.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
-.auth .art{background:#0B3C49;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.auth .art h1{font-size:46px;line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:560px}
-.auth .art .route{position:absolute;right:-40px;bottom:40px;opacity:.18;width:520px}
-.auth .frm{display:flex;align-items:center;justify-content:center;padding:32px 20px}
-.auth .box{width:100%;max-width:380px}
-@media (max-width:900px){.auth{grid-template-columns:1fr}.auth .art{padding:28px 20px;min-height:auto}.auth .art h1{font-size:30px}.auth .art .route{display:none}}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
-.tabs button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--ink-3);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
-.item-card{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface-2)}
-.sug{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--line-2);border-radius:8px;box-shadow:var(--shadow);max-height:260px;overflow:auto;margin-top:4px}
-.sug div{padding:8px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+@media (max-width:980px){.toast{bottom:96px}}
+.tabs{display:inline-flex;gap:2px;padding:4px;margin-bottom:18px;background:var(--surface);border:1px solid var(--line);border-radius:999px;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:none;padding:8px 16px;font-weight:500;color:var(--ink-2);border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:var(--surface)}
+.item-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2)}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);max-height:270px;overflow:auto;margin-top:4px;padding:4px}
+.sug div{padding:9px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;border-radius:10px}
 .sug div:hover,.sug div.on{background:var(--brand-soft)}
-.thumb{width:56px;height:56px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}
-.att{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.att{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .att:last-child{border-bottom:0}
-.att .ic{width:34px;height:34px;border-radius:7px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font:700 10px var(--mono)}
-.banner{padding:10px 14px;border-radius:9px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.att .ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-2);display:grid;place-items:center;font:700 10px var(--mono)}
+.banner{padding:11px 15px;border-radius:14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
 .banner.warn{background:var(--warn-soft);color:var(--warn)}.banner.info{background:var(--info-soft);color:var(--info)}.banner.bad{background:var(--bad-soft);color:var(--bad)}.banner.ok{background:var(--ok-soft);color:var(--ok)}
-.action{border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:linear-gradient(0deg,var(--surface),var(--surface)) padding-box}
-.action>.hd{background:var(--accent-soft)}
-.action>.hd h3{color:var(--ink)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.action{border:1.5px solid color-mix(in srgb,var(--accent) 55%,var(--line))}
+.action>.hd{background:var(--accent-soft);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13.5px}
 .kv dt{color:var(--ink-3)}.kv dd{margin:0;font-weight:500}
 .spin{width:18px;height:18px;border:2px solid var(--line-2);border-top-color:var(--brand-2);border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .loading{display:flex;align-items:center;gap:10px;color:var(--ink-3);padding:30px 0}
 .matrix td,.matrix th{padding:6px 8px}
-.matrix select{height:32px;padding:0 6px}
+.matrix select{height:34px;padding:0 6px}
+
+/* ---------- inicio (referencia: tarjeta con foto, píldoras y vidrio) ---------- */
+.hero{position:relative;border-radius:var(--r-xl);overflow:hidden;min-height:440px;padding:40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;color:#fff;
+  background:linear-gradient(100deg,rgba(9,20,34,.86) 0%,rgba(9,20,34,.55) 45%,rgba(9,20,34,.15) 100%),var(--foto-puerto) center 60%/cover,#0E2740}
+.hero h1{font-size:50px;line-height:1.02;font-weight:600;letter-spacing:-.035em;max-width:560px}
+.hero p.lead{font-size:16px;opacity:.85;max-width:460px;margin:14px 0 24px}
+.hero .btn.white{background:#fff;color:#0F1419;border-color:#fff;height:46px;padding:0 8px 0 20px}
+.hero .btn.white .arr{background:#0F1419;color:#fff;margin-right:-2px;width:32px;height:32px}
+.hero .pills{position:absolute;left:40px;bottom:28px;display:flex;gap:8px;flex-wrap:wrap}
+.hero .pills a{height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);color:#fff;text-decoration:none;display:flex;align-items:center;font-size:13.5px;backdrop-filter:blur(6px);background:rgba(255,255,255,.06)}
+.hero .pills a:hover{background:rgba(255,255,255,.18)}
+.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-radius:20px;color:#fff}
+.hero .side{display:flex;flex-direction:column;gap:12px;justify-content:center;align-self:center;width:100%;max-width:380px;justify-self:end}
+.hero .gcard{display:flex;gap:14px;padding:14px;text-decoration:none;color:#fff;transition:transform .2s,background .2s}
+.hero .gcard:hover{transform:translateX(-4px);background:rgba(255,255,255,.2)}
+.hero .gcard .n{font:600 11.5px var(--mono);opacity:.8}
+.hero .gcard b{display:block;font-size:14.5px;font-weight:600;margin:2px 0 6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero .gcard .meta{font-size:12px;opacity:.85}
+.hero .gcard .tag{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 12px var(--mono);background:rgba(255,255,255,.18)}
+.hero .gcard .tag.P1{background:#C0392B}.hero .gcard .tag.P2{background:#B7791F}
+.hero .gempty{padding:18px;font-size:14px}
+@media (max-width:980px){.hero{grid-template-columns:1fr;padding:26px 22px 80px;min-height:0}.hero h1{font-size:34px}.hero .side{justify-self:stretch;max-width:none}.hero .pills{left:22px;bottom:20px}}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:22px 6px}
+.feat{display:flex;gap:14px;align-items:flex-start;padding:4px 10px}
+.feat .ico{flex:none;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink-2)}
+.feat .ico svg{width:20px;height:20px}
+.feat b{display:block;font-size:20px;font-weight:600;font-family:var(--display);letter-spacing:-.02em;line-height:1.1}
+.feat span{font-size:12.5px;color:var(--ink-3)}
+@media (max-width:900px){.feats{grid-template-columns:1fr 1fr;padding:18px 0}}
+.proc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;padding:40px 6px;align-items:start}
+.proc h2{font-size:32px;line-height:1.12;margin:14px 0 10px;max-width:420px}
+.proc .intro p{color:var(--ink-2);max-width:400px;margin:0 0 24px}
+.proc .foto{position:relative;height:210px;max-width:300px;border-radius:20px;background:linear-gradient(0deg,rgba(0,0,0,.15),rgba(0,0,0,0)),var(--foto-bodega) center/cover}
+.proc .foto .note{position:absolute;right:-90px;bottom:-16px;width:200px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.proc .foto .note .ico{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;margin-bottom:8px;color:var(--ink-2)}
+.proc .foto .note b{font-size:14px;display:block;line-height:1.25}
+.proc .foto .note span{font-size:12px;color:var(--ink-3)}
+.plist{list-style:none;margin:0;padding:0}
+.plist li a{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:22px 4px;border-top:1px solid var(--line-2);text-decoration:none;color:inherit}
+.plist li:last-child a{border-bottom:1px solid var(--line-2)}
+.plist .k{font:500 14px var(--mono);color:var(--ink-3)}
+.plist b{display:block;font-size:16px;font-weight:600;margin-bottom:3px}
+.plist span{font-size:13px;color:var(--ink-2)}
+.plist .go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;transition:transform .2s}
+.plist li:first-child .go{background:var(--brand-2);color:#fff}
+.plist li a:hover .go{transform:rotate(45deg)}
+.plist .go svg{width:16px;height:16px}
+@media (max-width:900px){.proc{grid-template-columns:1fr;gap:28px;padding:28px 0}.proc .foto .note{right:-12px}.proc .foto{max-width:none;margin-right:24px}}
+.darksec{background:var(--dark);color:#fff;border-radius:var(--r-xl);padding:34px 30px 30px;margin-top:10px}
+.darksec .eyebrow{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.darksec h2{font-size:30px;line-height:1.12;margin:14px 0 6px}
+.darksec p.sub{color:rgba(255,255,255,.7);margin:0 0 24px;font-size:13.5px}
+.darksec .btn.out{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mcard{position:relative;border-radius:20px;min-height:250px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-decoration:none;overflow:hidden;background:#222 center/cover}
+.mcard::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.25) 40%,rgba(0,0,0,.82) 100%)}
+.mcard>*{position:relative}
+.mcard .tags{display:flex;gap:6px;flex-wrap:wrap}
+.mcard .tags span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.mcard h3{font-size:20px;margin-bottom:4px}
+.mcard p{margin:0 0 14px;font-size:12.5px;opacity:.8}
+.mcard .open{display:flex;justify-content:space-between;align-items:center;height:38px;padding:0 6px 0 16px;border:1px solid rgba(255,255,255,.4);border-radius:999px;font-size:13px}
+.mcard .open i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+.mcard:hover .open{background:rgba(255,255,255,.12)}
+@media (max-width:900px){.mods{grid-template-columns:1fr}.darksec{padding:26px 18px 18px}}
+
+/* ---------- formulario (formato de la v1) ---------- */
+.sec-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font:600 12px var(--mono);margin-right:10px}
+.items-hd,.irow{display:grid;grid-template-columns:minmax(0,2.4fr) 78px 112px minmax(0,1.6fr) 118px 76px 34px;gap:8px;align-items:start}
+.items-hd{font-size:11.5px;color:var(--ink-3);font-weight:500;padding:0 2px 6px}
+.irow{padding:10px 0;border-top:1px dashed var(--line-2)}
+.irow:first-of-type{border-top:0}
+.irow .in{height:40px}
+.irow .xtra{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.irow .xtra .in{height:36px;max-width:320px}
+.linkbtn{border:0;background:none;color:var(--brand-2);cursor:pointer;font-size:12.5px;padding:2px 0}
+@media (max-width:900px){.items-hd{display:none}.irow{grid-template-columns:1fr 1fr;gap:8px}.irow>.pcell{grid-column:1/-1}.irow>.esp{grid-column:1/-1}}
+.preview .big{font:700 44px var(--display);letter-spacing:-.03em;line-height:1}
+.preview .big.P1{color:var(--bad)}.preview .big.P2{color:var(--warn)}
+.howto{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 20px}
+.howto span{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.howto span b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--muted-soft);font:600 11px var(--mono);color:var(--ink)}
+
+/* ---------- inicio de sesión (referencia: video) ---------- */
+.auth{position:relative;min-height:100vh;overflow:hidden;color:#fff;background:#07101A}
+.auth .bgimg{position:absolute;inset:-4%;background:var(--foto-puerto) center 55%/cover;animation:kb 28s ease-in-out infinite alternate;filter:saturate(1.05)}
+.auth::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,12,22,.92) 0%,rgba(5,12,22,.66) 48%,rgba(5,12,22,.35) 100%),linear-gradient(0deg,rgba(5,12,22,.85) 0%,rgba(5,12,22,0) 45%)}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+@media (prefers-reduced-motion: reduce){.auth .bgimg{animation:none}}
+.auth .wrap{position:relative;z-index:2;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:26px max(24px,4vw)}
+.auth .head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.auth .head .brand{color:#fff}
+.auth .head .links{display:flex;gap:22px;font-size:13px;opacity:.8}
+.auth .body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,400px);gap:40px;align-items:center;padding:30px 0}
+.auth .kick{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin-bottom:18px}
+.auth .kick i{width:22px;height:2px;background:var(--accent)}
+.auth h1{font:800 clamp(40px,6.4vw,84px)/.95 var(--display);letter-spacing:-.04em;text-transform:uppercase;margin:0;max-width:760px}
+.auth h1 em{font-style:normal;color:#F2B47E}
+.auth .body p{font-size:16px;opacity:.82;max-width:480px;margin:20px 0 0}
+.auth .box{padding:28px;border-radius:24px;animation:inR .9s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes inR{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
+.auth .box h2{font-size:24px;margin-bottom:4px}
+.auth .box .hint{color:rgba(255,255,255,.7)}
+.auth .box .tabs{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+.auth .box .tabs button{color:rgba(255,255,255,.75)}
+.auth .box .tabs button.on{background:#fff;color:#0F1419}
+.auth .box label.f{color:rgba(255,255,255,.85)}
+.auth .box .in{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.auth .box .in::placeholder{color:rgba(255,255,255,.45)}
+.auth .box .in:focus{border-color:#fff;outline-color:rgba(255,255,255,.25)}
+.auth .box .btn.pri{background:#fff;color:#0F1419;border-color:#fff;height:46px}
+.auth .box .btn.ghost{color:rgba(255,255,255,.8)}
+.auth .box .err{color:#FFB4A8}
+.auth .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.auth .strip>div{padding:14px 16px;display:flex;gap:12px;align-items:center;border-radius:16px}
+.auth .strip svg{width:20px;height:20px;flex:none;opacity:.9}
+.auth .strip b{display:block;font-size:13.5px}
+.auth .strip span{font-size:12px;opacity:.72}
+.auth .credit{font-size:11px;opacity:.5;margin-top:12px}
+.auth .credit a{color:inherit}
+@media (max-width:900px){.auth .body{grid-template-columns:1fr;gap:24px;padding:18px 0}.auth .head .links{display:none}.auth .strip{grid-template-columns:1fr}.auth .box{padding:22px}}
 </style>
+
 </head>
 <body>
 <div id="app"></div>
@@ -272,6 +401,9 @@ const I = {
   x: '<path d="M18 6L6 18M6 6l12 12"/>',
   link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   undo: '<path d="M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9"/>',
+  arr: '<path d="M7 17L17 7M8 7h9v9"/>',
+  clock: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
@@ -368,37 +500,54 @@ async function abrirArchivo(ruta) {
 /* =====================================================================
    AUTENTICACIÓN
    ===================================================================== */
+/* ---------- marca ---------- */
+// El logo se carga desde web/logo-masser.png; si el archivo no está, se muestra el nombre en texto.
+const logoHTML = (app = true) => `<span class="brand">
+  <img class="logo-img" src="logo-masser.png" alt="Masser Solutions" onerror="this.nextElementSibling.hidden=false;this.remove()">
+  <span class="logo-txt" hidden><b>MASSER</b><span>Solutions</span></span>
+  ${app ? `<span class="sep"></span><span class="app"><i></i>Trazo</span>` : ""}</span>`;
+
 function viewLogin(msg = "") {
   document.title = "Trazo · Ingresar";
   $("#app").innerHTML = `
-  <div class="auth">
-    <div class="art">
-      <div class="row" style="gap:10px">${logoSvg(30, "#fff")}<b style="font-family:var(--display);font-size:22px;font-weight:800">Trazo</b></div>
+  <div class="auth"><div class="bgimg" aria-hidden="true"></div>
+   <div class="wrap">
+    <header class="head">${logoHTML()}<nav class="links"><span>Requisiciones</span><span>Inventario</span><span>Proveedores</span></nav></header>
+    <div class="body">
       <div>
-        <h1>Cada compra, de la solicitud a la entrega.</h1>
-        <p style="opacity:.8;max-width:440px;font-size:15px;margin-top:14px">Requisiciones, inventario y proveedores en un solo flujo, con prioridad, responsables y soporte de cada paso.</p>
+        <div class="kick"><i></i>Compras · Almacén · Facturación</div>
+        <h1>Cada compra,<br>de la solicitud<br>a la <em>entrega</em>.</h1>
+        <p>Pida lo que necesita, vea si ya hay en bodega y siga cada paso: cotización, aprobación, orden de compra, factura y entrega.</p>
       </div>
-      <div class="small" style="opacity:.6">Masser Solutions S.A.S. · Universidad del Magdalena</div>
-      <svg class="route" viewBox="0 0 520 300" fill="none" stroke="#fff" stroke-width="3"><path d="M10 260 C 120 260, 140 60, 260 60 S 420 220, 510 40" stroke-dasharray="2 12" stroke-linecap="round"/><circle cx="10" cy="260" r="9" fill="#fff"/><circle cx="260" cy="60" r="9" fill="#fff"/><circle cx="510" cy="40" r="9" fill="#E07A1F" stroke="#E07A1F"/></svg>
+      <div class="box glass">
+        <h2>Bienvenido</h2><p class="hint" style="margin:0 0 16px">Ingrese con el correo de su cuenta de Trazo.</p>
+        <div class="tabs" role="tablist" style="margin-bottom:16px"><button class="on" data-t="in">Ingresar</button><button data-t="up">Crear cuenta</button></div>
+        <form id="fIn" class="stack">
+          <label class="f">Correo<input class="in" type="email" name="email" autocomplete="email" placeholder="nombre@massersolutions.com" required></label>
+          <label class="f">Contraseña<input class="in" type="password" name="pass" autocomplete="current-password" required></label>
+          <div class="err" id="eIn">${esc(msg)}</div>
+          <button class="btn pri">Ingresar</button>
+          <button type="button" class="btn ghost sm" id="olv">Olvidé mi contraseña</button>
+        </form>
+        <form id="fUp" class="stack hidden">
+          <label class="f">Nombre completo<input class="in" name="nombre" required></label>
+          <label class="f">Correo<input class="in" type="email" name="email" autocomplete="email" required></label>
+          <label class="f"><span>Contraseña <span class="hint">mínimo 8 caracteres</span></span><input class="in" type="password" name="pass" minlength="8" autocomplete="new-password" required></label>
+          <div class="err" id="eUp"></div>
+          <button class="btn pri">Crear cuenta</button>
+          <p class="hint" style="margin:0">Las cuentas nuevas entran como solicitantes. El administrador asigna los demás roles.</p>
+        </form>
+      </div>
     </div>
-    <div class="frm"><div class="box">
-      <div class="tabs" role="tablist"><button class="on" data-t="in">Ingresar</button><button data-t="up">Crear cuenta</button></div>
-      <form id="fIn" class="stack">
-        <label class="f">Correo<input class="in" type="email" name="email" autocomplete="email" required></label>
-        <label class="f">Contraseña<input class="in" type="password" name="pass" autocomplete="current-password" required></label>
-        <div class="err" id="eIn">${esc(msg)}</div>
-        <button class="btn pri" style="height:42px">Ingresar</button>
-        <button type="button" class="btn ghost sm" id="olv">Olvidé mi contraseña</button>
-      </form>
-      <form id="fUp" class="stack hidden">
-        <label class="f">Nombre completo<input class="in" name="nombre" required></label>
-        <label class="f">Correo<input class="in" type="email" name="email" autocomplete="email" required></label>
-        <label class="f"><span>Contraseña <span class="hint">mínimo 8 caracteres</span></span><input class="in" type="password" name="pass" minlength="8" autocomplete="new-password" required></label>
-        <div class="err" id="eUp"></div>
-        <button class="btn pri" style="height:42px">Crear cuenta</button>
-        <p class="hint" style="margin:0">Las cuentas nuevas entran como solicitantes. El administrador asigna los demás roles.</p>
-      </form>
-    </div></div>
+    <footer>
+      <div class="strip">
+        <div class="glass">${ico("box")}<div><b>Primero la bodega</b><span>Si hay en inventario, se despacha y no se compra.</span></div></div>
+        <div class="glass">${ico("clock")}<div><b>Prioridad P1, P2, P3</b><span>Cada solicitud sabe cuánto puede esperar.</span></div></div>
+        <div class="glass">${ico("truck")}<div><b>Proveedores evaluados</b><span>Ranking con método AHP y entregas reales.</span></div></div>
+      </div>
+      <div class="credit">Masser Solutions S.A.S. · Proyecto culminante, Universidad del Magdalena · Foto: Maik Winnecke en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></div>
+    </footer>
+   </div>
   </div>`;
   $$(".tabs button").forEach(b => b.onclick = () => { $$(".tabs button").forEach(x => x.classList.toggle("on", x === b)); $("#fIn").classList.toggle("hidden", b.dataset.t !== "in"); $("#fUp").classList.toggle("hidden", b.dataset.t !== "up"); });
   $("#fIn").onsubmit = async e => {
@@ -462,25 +611,26 @@ function navItems() {
 }
 function frame(inner) {
   const items = navItems(), r = S.route;
-  const rolesChips = S.roles.map(x => `<span class="chip ${x.rol === "admin" ? "c-acc" : "c-brand"}">${ROLES[x.rol]}${x.rol === "validador" ? " N" + (x.nivel_aprobacion || 1) : ""}</span>`).join("");
+  const on = k => r === k || (r === "req" && k === "requisiciones");
+  const rolTxt = S.roles.map(x => ROLES[x.rol] + (x.rol === "validador" ? " N" + (x.nivel_aprobacion || 1) : "")).join(" · ");
   return `<div class="shell">
-    <aside class="side">
-      <div class="logo">${logoSvg(28)}<div><b>Trazo</b><small>Compras · Masser</small></div></div>
-      <nav class="nav">${items.map(([k, t, i]) => `<a href="#/${k}" class="${r === k || (r === "req" && k === "requisiciones") ? "on" : ""}">${ico(i)}${t}${k === "inicio" ? '<span class="count hidden" id="nPend"></span>' : ""}</a>`).join("")}</nav>
-      <div class="me"><div class="nm">${esc(S.perfil.nombre || S.perfil.email || "Usuario")}</div><div class="small muted">${esc(S.perfil.email || "")}</div>
-        <div class="roles">${rolesChips}</div>
-        <div class="row"><button class="btn sm" id="bOut">${ico("out")}Salir</button><button class="btn sm ghost" id="bTheme" title="Cambiar tema" aria-label="Cambiar tema">${ico("moon")}</button></div></div>
-    </aside>
-    <main class="main">
-      <div class="mobhead"><div class="row">${logoSvg(24)}<b style="font-family:var(--display);font-weight:800;font-size:18px">Trazo</b></div><button class="btn sm" id="bOut2">${ico("out")}</button></div>
-      ${inner}
-    </main>
-    <nav class="mobbar">${items.slice(0, 5).map(([k, t, i]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${ico(i)}<span>${t.split(" ")[0]}</span></a>`).join("")}</nav>
+    <header class="topbar">
+      <a href="#/inicio" style="text-decoration:none;color:inherit">${logoHTML()}</a>
+      <nav class="pillnav">${items.map(([k, t, i]) => `<a href="#/${k}" class="${on(k) ? "on" : ""}">${t}${k === "inicio" ? '<span class="count hidden" id="nPend"></span>' : ""}</a>`).join("")}</nav>
+      <div class="userpill">
+        <div class="who"><b>${esc(S.perfil.nombre || S.perfil.email || "Usuario")}</b><span class="${has("admin") ? "adm" : ""}">${esc(rolTxt)}</span></div>
+        <button class="iconbtn" id="bTheme" title="Cambiar tema" aria-label="Cambiar tema">${ico("moon")}</button>
+        <button class="iconbtn" id="bOut" title="Salir" aria-label="Salir">${ico("out")}</button>
+      </div>
+    </header>
+    <main class="main">${inner}</main>
+    <footer class="foot"><span>Trazo · Masser Solutions S.A.S.</span><span>Fotos: Maik Winnecke y Alberto Rodríguez en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span></footer>
+    <nav class="mobbar">${items.slice(0, 5).map(([k, t, i]) => `<a href="#/${k}" class="${on(k) ? "on" : ""}">${ico(i)}<span>${t.split(" ")[0]}</span></a>`).join("")}</nav>
   </div>`;
 }
 function bindFrame() {
   const out = async () => { try { await sb.auth.signOut(); } catch { } location.hash = ""; location.reload(); };
-  $("#bOut") && ($("#bOut").onclick = out); $("#bOut2") && ($("#bOut2").onclick = out);
+  $("#bOut") && ($("#bOut").onclick = out);
   $("#bTheme") && ($("#bTheme").onclick = () => {
     const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; try { localStorage.setItem("trazo-theme", nx); } catch { }
@@ -519,7 +669,7 @@ async function pendientes() {
 async function vInicio() {
   const [rows, exist, evit] = await Promise.all([
     q(sb.from("v_bandeja").select("*").order("numero", { ascending: false })),
-    q(sb.from("v_existencias").select("producto_id,bajo_minimo,valor_inventario")),
+    q(sb.from("v_existencias").select("producto_id,saldo,bajo_minimo,valor_inventario")),
     isInterno() ? q(sb.from("v_compras_evitadas").select("*")) : Promise.resolve([]),
   ]);
   const abiertas = rows.filter(r => !["entregada", "rechazada", "anulada"].includes(r.estado));
@@ -529,27 +679,72 @@ async function vInicio() {
   const evMes = evit.filter(e => e.mes.startsWith(mes)).reduce((s, e) => s + +e.valor_evitado, 0);
   const evTot = evit.reduce((s, e) => s + +e.valor_evitado, 0);
   const bajo = exist.filter(e => e.bajo_minimo).length;
+  const conStock = exist.filter(e => +e.saldo > 0).length;
   const nombre = (S.perfil.nombre || "").split(" ")[0];
-  const kpis = isInterno() ? [
-    ["Le toca a usted", toca.length, "requisiciones esperando su acción"],
-    ["En curso", abiertas.length, `${abiertas.filter(r => r.prioridad === "P1").length} con prioridad P1`],
-    ["Compras evitadas", money(evMes), `este mes · ${money(evTot)} en total`],
-    ["Bajo stock mínimo", bajo, `de ${exist.length} productos en catálogo`],
+  const feats = isInterno() ? [
+    ["list", abiertas.length, `en curso · ${abiertas.filter(r => r.prioridad === "P1").length} con P1`],
+    ["clock", toca.length, "esperando su acción"],
+    ["box", money(evMes), `compras evitadas este mes`],
+    ["chart", bajo, `productos bajo el mínimo`],
   ] : [
-    ["Le toca a usted", toca.length, "por confirmar o corregir"],
-    ["Mis solicitudes en curso", mias.filter(r => abiertas.includes(r)).length, "en el flujo de compras"],
-    ["Entregadas", mias.filter(r => r.estado === "entregada").length, "cerradas"],
-    ["Productos en bodega", exist.length, "consúltelos antes de pedir"],
+    ["list", mias.filter(r => abiertas.includes(r)).length, "solicitudes en curso"],
+    ["clock", toca.length, "por confirmar o corregir"],
+    ["check", mias.filter(r => r.estado === "entregada").length, "entregadas"],
+    ["box", conStock, "productos con existencias"],
+  ];
+  const cards = toca.slice(0, 3).map(r => `<a class="gcard glass" href="#/req/${r.id}">
+      <span class="tag ${r.prioridad}">${r.prioridad}</span>
+      <span style="min-width:0"><span class="n">${REQ(r.numero)} · ${esc(ESTADOS[r.estado]?.t || r.estado)}</span><b>${esc(r.descripcion)}</b>
+      <span class="meta">${esc(r.area)}${r.dias_para_fecha_necesaria != null ? ` · ${r.dias_para_fecha_necesaria < 0 ? "vencida" : "necesaria en " + r.dias_para_fecha_necesaria + " d"}` : ""}</span></span></a>`).join("");
+  const pasos = [
+    ["01", "Pida lo que necesita", "Llene la solicitud con empresa, área, impacto e ítems. Trazo calcula la prioridad.", "#/nueva"],
+    ["02", "Almacén revisa la bodega", "Lo que hay en inventario se despacha; solo lo que falta pasa a Compras.", "#/inventario"],
+    ["03", "Compras cotiza y se valida", "Cotizaciones según el valor y aprobación del nivel que corresponde.", "#/requisiciones"],
+    ["04", "Orden, factura y entrega", "Se emite la OC, Facturación carga la factura y Almacén recibe y entrega.", "#/requisiciones"],
+  ];
+  const mods = [
+    ["Requisiciones", "Siga cada solicitud paso a paso, con responsables e historial.", ["Prioridad", "Historial", "Soportes"], "#/requisiciones", "var(--foto-puerto)", "30% 60%"],
+    ["Inventario", "Existencias, kardex y lo que se dejó de comprar gracias a la bodega.", ["Kardex", "Stock mínimo"], "#/inventario", "var(--foto-bodega)", "center"],
+    isInterno()
+      ? ["Proveedores", "Ranking con AHP, evaluación y desempeño medido en las entregas.", ["AHP", "Desempeño"], "#/proveedores", "var(--foto-puerto)", "85% 40%"]
+      : ["Nueva solicitud", "Con el mismo formato de siempre: solicitud, impacto e ítems.", ["Máximo 5 ítems", "Foto o link"], "#/nueva", "var(--foto-puerto)", "85% 40%"],
   ];
   setView(`
-  <div class="top"><div><h1>Hola${nombre ? ", " + esc(nombre) : ""}</h1><p>${toca.length ? `Tiene <b>${toca.length}</b> ${toca.length === 1 ? "requisición" : "requisiciones"} esperando su acción.` : "No tiene pendientes por ahora."}</p></div>
-    <a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a></div>
-  <div class="grid g4" style="margin-bottom:16px">${kpis.map(([l, v, s]) => `<div class="card kpi"><div class="lb">${l}</div><div class="vl tnum">${v}</div><div class="sub">${s}</div></div>`).join("")}</div>
-  <div class="grid ${isInterno() ? "g2" : ""}" style="align-items:start">
+  <section class="hero">
+    <div>
+      <span class="eyebrow" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)">${esc(S.roles.map(x => ROLES[x.rol]).join(" · "))}</span>
+      <h1 style="margin-top:16px">Hola${nombre ? ", " + esc(nombre) : ""}.<br>${toca.length ? `Tiene ${toca.length} ${toca.length === 1 ? "pendiente" : "pendientes"}.` : "Todo al día."}</h1>
+      <p class="lead">${toca.length ? "Abajo están las requisiciones que esperan su acción, primero las más urgentes." : "No hay nada esperando por usted. Puede crear una solicitud o revisar el inventario."}</p>
+      <a class="btn white" href="#/nueva">Nueva solicitud <span class="arr">${ico("arr")}</span></a>
+    </div>
+    <div class="side">${cards || `<div class="glass gempty">${ico("check", 'style="width:22px;height:22px;margin-bottom:6px"')}<br><b>Nada pendiente.</b><br><span style="opacity:.8;font-size:13px">Cuando algo le toque a usted, aparecerá aquí.</span></div>`}
+      ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
+    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}</nav>
+  </section>
+  <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
+  <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start">
     <div class="card"><div class="hd"><h3>Le toca a usted</h3><span class="chip c-acc">${toca.length}</span></div>${tablaReq(toca, "Nada pendiente. Buen trabajo.", true)}</div>
     ${isInterno() ? `<div class="card"><div class="hd"><h3>Movimiento reciente</h3><a class="btn sm" href="#/requisiciones">Ver todas</a></div>${tablaReq(rows.slice(0, 8), "Aún no hay requisiciones.", true)}</div>`
       : `<div class="card"><div class="hd"><h3>Mis solicitudes</h3><a class="btn sm" href="#/requisiciones">Ver todas</a></div>${tablaReq(mias.slice(0, 8), "Aún no ha hecho solicitudes.", true)}</div>`}
-  </div>`);
+  </div>
+  <section class="proc">
+    <div class="intro">
+      <span class="eyebrow">Cómo funciona</span>
+      <h2>De la solicitud a la entrega en cuatro pasos.</h2>
+      <p>Cada paso tiene un responsable. La requisición le aparece a quien le toca actuar y queda registro de todo.</p>
+      <div class="foto"><div class="note"><div class="ico">${ico("box")}</div><b>${isInterno() ? money(evTot) : conStock + " productos"}</b><span>${isInterno() ? "en compras evitadas con inventario" : "con existencias en bodega"}</span></div></div>
+    </div>
+    <ol class="plist">${pasos.map(([k, t, d, h]) => `<li><a href="${h}"><span class="k">${k}</span><span><b>${t}</b><span>${d}</span></span><span class="go">${ico("arr")}</span></a></li>`).join("")}</ol>
+  </section>
+  <section class="darksec">
+    <div class="row between" style="align-items:flex-end;margin-bottom:22px">
+      <div><span class="eyebrow">Módulos</span><h2>Todo el flujo de compras en un solo lugar.</h2><p class="sub" style="margin:0">Masser Solutions · Compras, Almacén, Validación y Facturación.</p></div>
+      <a class="btn out" href="#/requisiciones">Ver requisiciones</a>
+    </div>
+    <div class="mods">${mods.map(([t, d, tags, h, img, pos]) => `<a class="mcard" href="${h}" style="background-image:${img};background-position:${pos}">
+      <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
+      <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
+  </section>`);
   bindRows();
 }
 function tablaReq(rows, emptyMsg, compact = false) {
@@ -588,105 +783,151 @@ async function vLista() {
 /* =====================================================================
    NUEVA SOLICITUD
    ===================================================================== */
+/* Listas del formulario: las mismas de la v1 */
+const LV1 = {
+  empresa: ["Masser", "Banasan", "Masser Solutions"],
+  area: ["Mantenimiento", "Taller Banasan", "Almacén", "Ingeniería", "Operaciones Marítimas (Granel)", "Patio Masser Solutions", "Administración", "SST"],
+  tipo: ["Bien", "Servicio", "Servicio en sitio"],
+  io: [[3, "3 - Operación detenida"], [2, "2 - Riesgo de parada"], [1, "1 - Programado"]],
+  ss: [[3, "3 - Seguridad crítica"], [2, "2 - Químico / alto riesgo"], [1, "1 - Sin impacto"]],
+  unidad: ["Unidad", "Galón", "Litro", "Cuarto", "Kg", "Metro", "Par", "Juego", "Tanque", "Servicio", "Caja", "Rollo"],
+};
+const MAX_ITEMS = 5;
+
 async function vNueva() {
   const prods = await q(sb.from("v_existencias").select("*").order("nombre"));
-  const items = [{ k: 1, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", link: "", foto: null, quim: false }];
-  let io = 2, ss = 1, nk = 2;
+  const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false });
+  let nk = 1;
+  const items = [nuevo()];
+  const opts = (arr, sel) => arr.map(x => Array.isArray(x) ? `<option value="${x[0]}" ${x[0] == sel ? "selected" : ""}>${x[1]}</option>` : `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+  const R = '<span class="req">*</span>';
   setView(`
-  <div class="top"><div><h1>Nueva solicitud</h1><p>Elija del catálogo para ver si hay en bodega. Si hay, Almacén se lo despacha y no se compra.</p></div></div>
-  <form id="fN" class="split">
+  <div class="top"><div><span class="eyebrow">Requisición</span><h1 style="margin-top:12px">Nueva solicitud</h1><p>El mismo formato de siempre. Si el producto está en el catálogo, verá cuánto hay en bodega.</p></div></div>
+  <div class="howto"><span><b>1</b>Datos de la solicitud</span><span><b>2</b>Impacto</span><span><b>3</b>Ítems (máximo 5)</span><span><b>4</b>Revise «Así queda» y envíe</span></div>
+  <form id="fN" class="split" novalidate>
     <div class="stack">
-      <div class="card"><div class="hd"><h3>1 · Qué necesita</h3><button type="button" class="btn sm" id="addIt">${ico("plus")}Agregar ítem</button></div><div class="bd stack" id="its"></div></div>
-      <div class="card"><div class="hd"><h3>2 · Para qué y para cuándo</h3></div><div class="bd fgrid">
-        <label class="f full">Descripción corta<input class="in" name="descripcion" required maxlength="140" placeholder="Ej.: Filtros para el mantenimiento preventivo del tractocamión 08"></label>
-        <label class="f">Área<input class="in" name="area" required list="areas" placeholder="Ej.: Mantenimiento"></label>
-        <label class="f"><span>Centro de costo <span class="opt">opcional</span></span><input class="in" name="centro_costo" list="ccs"></label>
-        <label class="f">Fecha en que lo necesita<input class="in" type="date" name="fecha_necesaria" required min="${today()}"></label>
-        <label class="f full"><span>Justificación <span class="opt">opcional</span></span><textarea class="in" name="justificacion" placeholder="Equipo, placa, orden de trabajo o motivo"></textarea></label>
+      <div class="card"><div class="hd"><h3><span class="sec-n">1</span>Solicitud</h3></div><div class="bd fgrid">
+        <label class="f"><span>Empresa ${R}</span><select class="in" name="empresa" required><option value="">Seleccione…</option>${opts(LV1.empresa)}</select></label>
+        <label class="f"><span>Área solicitante ${R}</span><select class="in" name="area" required><option value="">Seleccione…</option>${opts(LV1.area)}</select></label>
+        <label class="f"><span>Solicitante ${R}</span><input class="in" name="solicitante" required value="${esc(S.perfil.nombre || "")}" placeholder="Nombre de quien pide"></label>
+        <label class="f"><span>Centro de costo o equipo ${R}</span><input class="in" name="centro_costo" required placeholder="Ej. WCU 322, TZV 950"></label>
+        <label class="f"><span>Tipo de compra ${R}</span><select class="in" name="tipo" required><option value="">Seleccione…</option>${opts(LV1.tipo)}</select></label>
+        <label class="f"><span>Fecha necesaria ${R}</span><input class="in" type="date" name="fecha_necesaria" required min="${today()}"></label>
+        <label class="f full"><span>Descripción general ${R}</span><input class="in" name="descripcion" required maxlength="160" placeholder="Ej. Filtros para mantenimiento preventivo del tractocamión 08"></label>
       </div></div>
+      <div class="card"><div class="hd"><h3><span class="sec-n">2</span>Impacto</h3></div><div class="bd fgrid">
+        <label class="f"><span>Impacto operativo ${R}</span><select class="in" name="io" required><option value="">Seleccione…</option>${opts(LV1.io)}</select></label>
+        <label class="f"><span>Impacto SSTA ${R}</span><select class="in" name="ss" required><option value="">Seleccione…</option>${opts(LV1.ss)}</select></label>
+        <label class="f full"><span>Justificación de urgencia <span class="opt" id="jReq">obligatoria si queda en P1</span></span><textarea class="in" name="justificacion" placeholder="Por qué no puede esperar: equipo parado, orden de trabajo, riesgo…"></textarea></label>
+        <label class="f full"><span>Proveedor sugerido <span class="opt">opcional</span></span><input class="in" name="proveedor_sugerido" list="provs" placeholder="Si conoce a quién comprarle"></label>
+      </div></div>
+      <div class="card"><div class="hd"><h3><span class="sec-n">3</span>Ítems <span class="muted" style="font-weight:400;font-size:13px">(máximo ${MAX_ITEMS})</span></h3><button type="button" class="btn sm" id="addIt">${ico("plus")}Agregar ítem</button></div>
+        <div class="bd"><div class="items-hd"><span>Producto o servicio *</span><span>Cant. *</span><span>Unidad</span><span>Especificación</span><span>Precio unit. *</span><span>Químico</span><span></span></div><div id="its"></div></div></div>
     </div>
-    <div class="stack" style="position:sticky;top:20px">
-      <div class="card"><div class="hd"><h3>3 · Impacto</h3></div><div class="bd stack">
-        <div><div class="f" style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px">Impacto en la operación</div>
-          <div class="seg" data-seg="io"><button type="button" data-v="1">Bajo</button><button type="button" data-v="2">Medio</button><button type="button" data-v="3">Alto</button></div>
-          <div class="hint" style="margin-top:5px" id="hio"></div></div>
-        <div><div class="f" style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px">Impacto en seguridad y salud (SSTA)</div>
-          <div class="seg" data-seg="ss"><button type="button" data-v="1">Bajo</button><button type="button" data-v="2">Medio</button><button type="button" data-v="3">Alto</button></div>
-          <div class="hint" style="margin-top:5px" id="hss"></div></div>
-        <div class="item-card"><div class="row between"><span class="small muted">Prioridad calculada</span><span id="pv"></span></div><div class="small ink2" id="pvd" style="margin-top:4px"></div></div>
-        <div class="err" id="eN"></div>
-        <button class="btn pri" style="height:42px">Enviar solicitud</button>
-      </div></div>
+    <div class="stack" style="position:sticky;top:84px">
+      <div class="card preview"><div class="hd"><h3>Así queda</h3><span class="small muted">se actualiza solo</span></div><div class="bd stack" id="pv"></div></div>
+      <div class="err" id="eN"></div>
+      <button class="btn pri" style="height:46px">Enviar solicitud</button>
     </div>
   </form>
-  <datalist id="areas"><option>Mantenimiento</option><option>Operaciones</option><option>Logística</option><option>HSEQ</option><option>Administración</option><option>Almacén</option></datalist>
-  <datalist id="ccs"><option>Mantenimiento flota</option><option>Operación portuaria</option><option>Administración</option></datalist>`);
-  const HIO = { 1: "Se puede seguir operando con normalidad.", 2: "Afecta o retrasa una parte de la operación.", 3: "Detiene un equipo o una operación crítica." };
-  const HSS = { 1: "Sin relación con seguridad o salud.", 2: "Mejora condiciones o es requisito preventivo.", 3: "Hay un riesgo directo para las personas o el ambiente." };
-  const drawPrio = () => {
-    $$("[data-seg=io] button").forEach(b => b.classList.toggle("on", +b.dataset.v === io));
-    $$("[data-seg=ss] button").forEach(b => b.classList.toggle("on", +b.dataset.v === ss));
-    $("#hio").textContent = HIO[io]; $("#hss").textContent = HSS[ss];
-    const fn = $("[name=fecha_necesaria]").value, pr = prioridad(io, ss, today(), fn || null);
-    $("#pv").innerHTML = chipPrio(pr.p) + ` <span class="mono small">${pr.pts.toFixed(2)}</span>`;
-    $("#pvd").textContent = `Compras tiene ${pr.sla} día${pr.sla == 1 ? "" : "s"} para emitir la orden.` + (io === 3 ? " Impacto alto en la operación: siempre es P1." : "");
+  <datalist id="provs"></datalist>`);
+  q(sb.from("proveedores").select("razon_social").order("razon_social")).then(ps => { $("#provs").innerHTML = ps.map(p => `<option value="${esc(p.razon_social)}">`).join(""); }).catch(() => { });
+  const fN = $("#fN");
+  const cfg = (k, d) => S.cfg[k] ?? d;
+  const preview = () => {
+    const E = fN.elements, io = +E.io.value || 0, ss = +E.ss.value || 0, fn = E.fecha_necesaria.value || null;
+    const total = items.reduce((s, it) => s + (+it.cantidad || 0) * (+it.precio || 0), 0);
+    const enBodega = items.filter(it => it.producto && +it.producto.saldo > 0).length;
+    const quim = items.filter(it => it.producto ? it.producto.es_quimico : it.quim).length;
+    const nivel = total >= cfg("ap_nivel3", 10e6) ? "Gerencia general" : total >= cfg("ap_nivel2", 2e6) ? "Gerente de operaciones" : "Jefe de área";
+    const cot = total >= cfg("cotiz_3", 5e6) ? 3 : total >= cfg("cotiz_2", 1e6) ? 2 : 1;
+    const pr = io && ss ? prioridad(io, ss, today(), fn) : null;
+    $("#jReq").textContent = pr?.p === "P1" ? "obligatoria: queda en P1" : "obligatoria si queda en P1";
+    $("#jReq").style.color = pr?.p === "P1" ? "var(--bad)" : "";
+    const plazo = fn ? Math.round((new Date(fn + "T12:00") - new Date(today() + "T12:00")) / 864e5) : null;
+    const ocMax = pr ? new Date(Date.now() + pr.sla * 864e5).toLocaleDateString("en-CA") : null;
+    $("#pv").innerHTML = `
+      <div class="row between" style="align-items:flex-end"><div><div class="small muted">Prioridad</div><div class="big ${pr?.p || ""}">${pr ? pr.p : "—"}</div></div>
+        <div style="text-align:right"><div class="small muted">Puntaje</div><div class="mono" style="font-size:18px">${pr ? pr.pts.toFixed(2) : "—"}</div></div></div>
+      ${pr ? `<div class="small ink2">${io === 3 ? "Operación detenida: siempre es P1." : pr.p === "P1" ? "Urgente: Compras debe actuar en " + pr.sla + " día." : `Compras tiene ${pr.sla} días para emitir la orden.`}</div>` : `<div class="small muted">Elija el impacto operativo y SSTA para calcularla.</div>`}
+      <dl class="kv" style="border-top:1px solid var(--line);padding-top:12px">
+        <dt>Plazo pedido</dt><dd>${plazo == null ? "—" : plazo + " día" + (plazo == 1 ? "" : "s")}</dd>
+        <dt>OC a más tardar</dt><dd>${ocMax ? fdate(ocMax) : "—"}</dd>
+        <dt>Valor estimado</dt><dd class="tnum">${money(total)}</dd>
+        <dt>Aprueba</dt><dd>${total ? nivel : "—"}</dd>
+        <dt>Cotizaciones</dt><dd>${total ? cot : "—"}</dd>
+        <dt>Químicos</dt><dd>${quim ? `${quim} · requieren FDS` : "No"}</dd>
+        <dt>En bodega</dt><dd>${enBodega ? `<span class="chip c-ok">${enBodega} ítem${enBodega == 1 ? "" : "s"} con existencias</span>` : "—"}</dd>
+      </dl>
+      ${enBodega ? `<div class="banner ok small">Almacén revisa primero la bodega: lo que haya se le despacha y no se compra.</div>` : ""}`;
   };
-  $$("[data-seg] button").forEach(b => b.onclick = () => { if (b.parentElement.dataset.seg === "io") io = +b.dataset.v; else ss = +b.dataset.v; drawPrio(); });
-  $("[name=fecha_necesaria]").oninput = drawPrio;
   const drawItems = () => {
+    $("#addIt").disabled = items.length >= MAX_ITEMS;
     $("#its").innerHTML = items.map((it, ix) => {
       const p = it.producto;
-      const stock = p ? (p.saldo > 0 ? `<span class="chip c-ok">${num(p.saldo, 2)} ${esc(p.unidad)} en bodega</span>` : `<span class="chip">Sin existencias</span>`) : "";
-      return `<div class="item-card" data-k="${it.k}">
-        <div class="row between" style="margin-bottom:8px"><b class="small">Ítem ${ix + 1}</b>${items.length > 1 ? `<button type="button" class="btn ghost sm" data-del="${it.k}" aria-label="Quitar ítem">${ico("x")}</button>` : ""}</div>
-        <div class="fgrid">
-          <label class="f full" style="position:relative">Producto
-            <input class="in" data-f="buscar" value="${esc(p ? p.nombre : it.descripcion)}" placeholder="Busque en el catálogo o escriba uno nuevo" autocomplete="off" required>
-            <div class="sug hidden"></div>
-            <div class="row" style="margin-top:4px">${p ? `<span class="chip c-brand mono">${esc(p.codigo)}</span>${stock}${p.es_quimico ? '<span class="chip c-warn">Químico: requiere FDS</span>' : ""}` : it.descripcion ? '<span class="chip">Fuera de catálogo: se cotiza</span>' : ""}</div>
-          </label>
-          <label class="f">Cantidad<input class="in" type="number" min="0.01" step="any" data-f="cantidad" value="${esc(it.cantidad)}" required></label>
-          <label class="f">Unidad<input class="in" data-f="unidad" value="${esc(p ? p.unidad : it.unidad)}" ${p ? "readonly" : ""}></label>
-          <label class="f full"><span>Especificación <span class="opt">opcional</span></span><input class="in" data-f="especificacion" value="${esc(it.especificacion)}" placeholder="Marca, referencia, medida, color…"></label>
-          <label class="f"><span>Link de referencia <span class="opt">opcional</span></span><input class="in" type="url" data-f="link" value="${esc(it.link)}" placeholder="https://…"></label>
-          <label class="f"><span>Foto del producto <span class="opt">opcional</span></span><input class="in" type="file" accept="image/*" data-f="foto" style="padding-top:6px"></label>
-          ${!p ? `<label class="row small full" style="gap:6px;font-weight:500"><input type="checkbox" data-f="quim" ${it.quim ? "checked" : ""}> Es un químico (aceite, solvente, gas, pintura…)</label>` : ""}
-        </div></div>`;
+      const stock = p ? (+p.saldo > 0 ? `<span class="chip c-ok">${num(p.saldo, 2)} ${esc(p.unidad)} en bodega</span>` : `<span class="chip">Sin existencias: se compra</span>`) : it.descripcion ? '<span class="chip">Fuera de catálogo: se cotiza</span>' : "";
+      return `<div class="irow" data-k="${it.k}">
+        <div class="pcell" style="position:relative"><input class="in" data-f="buscar" value="${esc(p ? p.nombre : it.descripcion)}" placeholder="Ítem ${ix + 1}: busque o escriba" autocomplete="off" aria-label="Producto o servicio"><div class="sug hidden"></div></div>
+        <input class="in" type="number" min="0.01" step="any" data-f="cantidad" value="${esc(it.cantidad)}" placeholder="Cant." aria-label="Cantidad">
+        <select class="in" data-f="unidad" aria-label="Unidad" ${p ? "disabled" : ""}>${opts(p && !LV1.unidad.includes(p.unidad) ? [p.unidad, ...LV1.unidad] : LV1.unidad, p ? p.unidad : it.unidad)}</select>
+        <input class="in esp" data-f="especificacion" value="${esc(it.especificacion)}" placeholder="Marca, referencia, medida" aria-label="Especificación">
+        <input class="in" type="number" min="0" step="any" data-f="precio" value="${esc(it.precio)}" placeholder="$" aria-label="Precio unitario">
+        <select class="in" data-f="quim" aria-label="Químico" ${p ? "disabled" : ""}><option value="">No</option><option value="1" ${(p ? p.es_quimico : it.quim) ? "selected" : ""}>Sí</option></select>
+        <button type="button" class="iconbtn" data-del="${it.k}" aria-label="Quitar ítem" ${items.length === 1 ? "disabled style='opacity:.35'" : ""}>${ico("x")}</button>
+        <div class="xtra">${p ? `<span class="chip c-brand mono">${esc(p.codigo)}</span>` : ""}${stock}
+          ${it.extra ? `<input class="in" type="url" data-f="link" value="${esc(it.link)}" placeholder="Link de referencia (opcional)"><input class="in" type="file" accept="image/*" data-f="foto" style="padding-top:5px" aria-label="Foto del producto (opcional)">`
+          : `<button type="button" class="linkbtn" data-extra>+ Foto o link de referencia (opcional)</button>`}</div>
+      </div>`;
     }).join("");
-    $$("#its [data-k]").forEach(card => {
-      const it = items.find(x => x.k == card.dataset.k), inp = $("[data-f=buscar]", card), sug = $(".sug", card);
+    $$("#its [data-k]").forEach(row => {
+      const it = items.find(x => x.k == row.dataset.k), inp = $("[data-f=buscar]", row), sug = $(".sug", row);
+      const pick = p => { it.producto = p; it.descripcion = p.nombre; it.unidad = p.unidad; it.quim = p.es_quimico; if (!it.precio && +p.costo_promedio > 0) it.precio = Math.round(+p.costo_promedio); drawItems(); preview(); };
       const show = () => {
         const t = inp.value.trim().toLowerCase();
         const m = prods.filter(p => !t || (p.nombre + " " + p.codigo + " " + (p.categoria || "")).toLowerCase().includes(t)).slice(0, 8);
-        sug.innerHTML = m.map(p => `<div data-p="${p.producto_id}"><span>${esc(p.nombre)} <span class="muted small mono">${esc(p.codigo)}</span></span><span class="small ${p.saldo > 0 ? "" : "muted"}">${p.saldo > 0 ? num(p.saldo, 2) + " " + esc(p.unidad) : "sin stock"}</span></div>`).join("")
-          + (t ? `<div data-new="1"><span>Usar «${esc(inp.value.trim())}» como producto nuevo</span><span class="small muted">se cotiza</span></div>` : "");
+        sug.innerHTML = m.map(p => `<div data-p="${p.producto_id}"><span>${esc(p.nombre)} <span class="muted small mono">${esc(p.codigo)}</span></span><span class="small ${+p.saldo > 0 ? "" : "muted"}">${+p.saldo > 0 ? num(p.saldo, 2) + " " + esc(p.unidad) : "sin stock"}</span></div>`).join("")
+          + (t && !m.some(p => p.nombre.toLowerCase() === t) ? `<div data-new="1"><span>Usar «${esc(inp.value.trim())}» (no está en catálogo)</span><span class="small muted">se cotiza</span></div>` : "");
         sug.classList.toggle("hidden", !sug.innerHTML);
-        $$("[data-p]", sug).forEach(d => d.onmousedown = e => { e.preventDefault(); it.producto = prods.find(p => p.producto_id == d.dataset.p); it.descripcion = it.producto.nombre; it.unidad = it.producto.unidad; it.quim = it.producto.es_quimico; drawItems(); });
-        $$("[data-new]", sug).forEach(d => d.onmousedown = e => { e.preventDefault(); it.producto = null; it.descripcion = inp.value.trim(); drawItems(); });
+        $$("[data-p]", sug).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(prods.find(p => p.producto_id == d.dataset.p)); });
+        $$("[data-new]", sug).forEach(d => d.onmousedown = e => { e.preventDefault(); it.producto = null; it.descripcion = inp.value.trim(); drawItems(); preview(); });
       };
-      inp.onfocus = show; inp.oninput = () => { if (it.producto && inp.value !== it.producto.nombre) { it.producto = null; } it.descripcion = inp.value; show(); };
+      inp.onfocus = show; inp.oninput = () => { if (it.producto && inp.value !== it.producto.nombre) it.producto = null; it.descripcion = inp.value; show(); };
       inp.onblur = () => setTimeout(() => sug.classList.add("hidden"), 120);
-      $$("[data-f]", card).forEach(el => { if (el.dataset.f === "buscar") return; el.oninput = el.onchange = () => { it[el.dataset.f] = el.type === "file" ? el.files[0] || null : el.type === "checkbox" ? el.checked : el.value; }; });
-      const del = $("[data-del]", card); if (del) del.onclick = () => { items.splice(items.indexOf(it), 1); drawItems(); };
+      $$("[data-f]", row).forEach(el => {
+        if (el.dataset.f === "buscar") return;
+        el.oninput = el.onchange = () => { it[el.dataset.f] = el.type === "file" ? el.files[0] || null : el.dataset.f === "quim" ? !!el.value : el.value; preview(); };
+      });
+      const ex = $("[data-extra]", row); if (ex) ex.onclick = () => { it.extra = true; drawItems(); };
+      const del = $("[data-del]", row); if (del && items.length > 1) del.onclick = () => { items.splice(items.indexOf(it), 1); drawItems(); preview(); };
     });
   };
-  $("#addIt").onclick = () => { items.push({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", link: "", foto: null, quim: false }); drawItems(); };
-  drawItems(); drawPrio();
-  $("#fN").onsubmit = async e => {
-    e.preventDefault(); const f = new FormData(e.target), btn = e.submitter; $("#eN").textContent = "";
-    if (items.some(it => !it.descripcion?.trim() || !(+it.cantidad > 0))) return $("#eN").textContent = "Complete producto y cantidad de cada ítem.";
+  $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); } };
+  ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
+  drawItems(); preview();
+  fN.onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(fN), btn = e.submitter; $("#eN").textContent = "";
+    const falta = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]]
+      .filter(([k]) => !String(f.get(k) || "").trim());
+    if (falta.length) { $("#eN").textContent = "Falta: " + falta.map(x => x[1]).join(", ") + "."; fN.elements[falta[0][0]].focus(); return; }
+    const io = +f.get("io"), ss = +f.get("ss"), pr = prioridad(io, ss, today(), f.get("fecha_necesaria"));
+    if (pr.p === "P1" && !f.get("justificacion").trim()) { $("#eN").textContent = "Queda en P1: escriba la justificación de urgencia."; fN.elements.justificacion.focus(); return; }
+    if (items.some(it => !it.descripcion?.trim() || !(+it.cantidad > 0) || it.precio === "" || +it.precio < 0)) return $("#eN").textContent = "Complete producto, cantidad y precio unitario de cada ítem.";
     busy(btn, true);
     try {
+      const solic = f.get("solicitante").trim();
       const r = await q(sb.from("requisiciones").insert({
-        area: f.get("area").trim(), centro_costo: f.get("centro_costo").trim() || null, descripcion: f.get("descripcion").trim(),
-        justificacion: f.get("justificacion").trim() || null, fecha_necesaria: f.get("fecha_necesaria"), io, ssta: ss,
+        empresa: f.get("empresa"), area: f.get("area"), tipo: f.get("tipo"), centro_costo: f.get("centro_costo").trim(),
+        descripcion: f.get("descripcion").trim(), justificacion: f.get("justificacion").trim() || null,
+        proveedor_sugerido: f.get("proveedor_sugerido").trim() || null,
+        solicitante_externo: solic && solic !== (S.perfil.nombre || "") ? solic : null,
+        fecha_necesaria: f.get("fecha_necesaria"), io, ssta: ss,
       }).select("id,numero").single());
       for (const it of items) {
         const row = await q(sb.from("requisicion_items").insert({
           requisicion_id: r.id, producto_id: it.producto?.producto_id || null, descripcion: (it.producto?.nombre || it.descripcion).trim(),
           cantidad: +it.cantidad, unidad: it.producto?.unidad || it.unidad || null, especificacion: it.especificacion?.trim() || null,
           link_referencia: it.link?.trim() || null, es_quimico: it.producto ? it.producto.es_quimico : !!it.quim,
-          precio_estimado: it.producto && it.producto.costo_promedio > 0 ? +it.producto.costo_promedio : null,
+          precio_estimado: it.precio === "" ? null : +it.precio,
         }).select("id").single());
         if (it.foto) await subirArchivo(r.id, it.foto, "foto_producto", row.id);
       }
@@ -755,11 +996,13 @@ async function vDetalle() {
   const adjHtml = adj.length ? adj.map(a => `<div class="att"><div class="ic">${/pdf/.test(a.mime || "") ? "PDF" : "IMG"}</div><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nombre_archivo || a.ruta_storage.split("/").pop())}</div><div class="small muted">${TIPO[a.tipo]} · ${fdt(a.fecha)}</div></div><button class="btn sm" data-open="${esc(a.ruta_storage)}">Ver</button></div>`).join("") : `<div class="muted small">Sin archivos.</div>`;
 
   const info = `<dl class="kv">
-    <dt>Solicitante</dt><dd>${esc(r.solicitante_nombre || "—")}</dd><dt>Área</dt><dd>${esc(r.area)}${r.centro_costo ? " · " + esc(r.centro_costo) : ""}</dd>
+    <dt>Solicitante</dt><dd>${esc(r.solicitante_nombre || "—")}</dd>${r.empresa ? `<dt>Empresa</dt><dd>${esc(r.empresa)}</dd>` : ""}<dt>Área</dt><dd>${esc(r.area)}</dd>
+    ${r.centro_costo ? `<dt>Centro de costo</dt><dd>${esc(r.centro_costo)}</dd>` : ""}${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
     <dt>Creada</dt><dd>${fdate(r.fecha_solicitud)}</dd><dt>Necesaria</dt><dd>${fdate(r.fecha_necesaria)}</dd>
     <dt>Prioridad</dt><dd>${chipPrio(r.prioridad)} <span class="mono small muted">${(+r.puntaje).toFixed(2)} · IO ${r.io} · SSTA ${r.ssta}</span></dd>
     <dt>Plazo para OC</dt><dd>${r.sla_dias} día${r.sla_dias == 1 ? "" : "s"}</dd>
     ${r.valor_compra != null ? `<dt>Valor a comprar</dt><dd>${money(r.valor_compra)} · valida nivel ${r.nivel_requerido}</dd>` : ""}
+    ${r.proveedor_sugerido ? `<dt>Proveedor sugerido</dt><dd>${esc(r.proveedor_sugerido)}</dd>` : ""}
     ${r.proveedor ? `<dt>Proveedor</dt><dd>${esc(r.proveedor)}</dd>` : ""}
     ${r.oc_numero ? `<dt>OC</dt><dd class="mono">${esc(r.oc_numero)} · entrega ${fdate(r.fecha_compromiso)}</dd>` : ""}
     ${r.factura_numero ? `<dt>Factura</dt><dd class="mono">${esc(r.factura_numero)} · ${money(r.factura_valor)}</dd>` : ""}
