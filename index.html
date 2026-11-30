@@ -338,6 +338,46 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 .auth .credit{font-size:11px;opacity:.5;margin-top:12px}
 .auth .credit a{color:inherit}
 @media (max-width:900px){.auth .body{grid-template-columns:1fr;gap:24px;padding:18px 0}.auth .head .links{display:none}.auth .strip{grid-template-columns:1fr}.auth .box{padding:22px}}
+
+/* ---------- asistente ---------- */
+.as-btn{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);box-shadow:0 10px 30px rgba(15,20,25,.18);cursor:pointer;font-weight:600;color:var(--ink);animation:up .4s ease}
+.as-btn img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#1B3A6B}
+.as-btn:hover{transform:translateY(-2px)}
+.as-panel{position:fixed;right:22px;bottom:22px;z-index:55;width:390px;max-width:calc(100vw - 24px);height:min(620px,calc(100vh - 44px));display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.25);overflow:hidden;animation:up .25s ease}
+.as-panel header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:linear-gradient(120deg,#0E2740,#1F4E8C);color:#fff}
+.as-panel header img{width:44px;height:44px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.35)}
+.as-panel header div{flex:1;line-height:1.2}.as-panel header b{display:block;font-size:15px}.as-panel header span{font-size:12px;opacity:.8}
+.as-panel header .iconbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.as-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface-2)}
+.as-msg{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.as-msg img{width:28px;height:28px;border-radius:9px;object-fit:cover;flex:none}
+.as-msg>div{padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.as-msg.bot>div{background:var(--surface);border:1px solid var(--line);border-top-left-radius:5px}
+.as-msg.yo{justify-content:flex-end}.as-msg.yo>div{background:var(--ink);color:var(--surface);border-top-right-radius:5px}
+.as-msg p{margin:0 0 6px}.as-msg p:last-child{margin:0}
+.as-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.as-list li{display:flex;gap:8px;align-items:flex-start}
+.as-list li>span{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10.5px var(--mono);margin-top:1px;background:var(--info-soft);color:var(--info)}
+.as-list .as-ok>span{background:var(--ok-soft);color:var(--ok)}.as-list .as-warn>span{background:var(--warn-soft);color:var(--warn)}.as-list .as-bad>span{background:var(--bad-soft);color:var(--bad)}
+.as-ia{margin-top:6px;font-size:11px;color:var(--ink-3)}
+.as-chips{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none;background:var(--surface)}
+.as-chips button{flex:none;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.as-chips button:hover{border-color:var(--brand-2);color:var(--brand-2)}
+.as-in{display:flex;gap:8px;padding:10px 12px 12px;background:var(--surface)}
+.as-in .in{height:42px;border-radius:999px}.as-in .btn{width:42px;height:42px;padding:0;flex:none}
+@media (max-width:980px){.as-btn{bottom:calc(92px + env(safe-area-inset-bottom));right:14px;padding:4px}.as-btn span{display:none}.as-panel{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:calc(100vh - 24px)}}
+/* ---------- organigrama ---------- */
+.org{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr);gap:22px;align-items:start}
+.org-col h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:0 0 12px;font-family:var(--font);font-weight:600}
+.org-chain,.org-flow{display:flex;flex-direction:column}
+.org-chain>i,.org-flow>i{display:block;width:2px;height:16px;background:var(--line-2);margin-left:26px}
+.org-box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid var(--brand-2)}
+.org-box p{margin:6px 0 10px;font-size:12.5px;color:var(--ink-2)}
+.org-box.validador{border-left-color:var(--warn)}.org-box.compras{border-left-color:var(--brand-2)}.org-box.almacen{border-left-color:var(--ok)}.org-box.facturacion{border-left-color:var(--accent)}.org-box.admin{border-left-color:var(--ink)}.org-box.solicitante{border-left-color:var(--ink-3)}
+.org-box.ghost{box-shadow:none;border-style:dashed;border-left-style:solid;background:transparent}
+.org-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.org-ppl span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+@media (max-width:1100px){.org{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -576,6 +616,311 @@ function viewLogin(msg = "") {
 }
 const logoSvg = (s = 26, c = "currentColor") => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="${c}" stroke-width="2.5"/><path d="M8 22c4 0 5-12 9-12s4 6 7 6" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="16" r="2.6" fill="#E07A1F"/></svg>`;
 
+/* =====================================================================
+   ASISTENTE TRAZO
+   Funciona con reglas propias (validar, recomendar, responder) usando los
+   datos reales de la base. Si existe la función de IA "trazo-asistente"
+   en Supabase (con clave configurada), las preguntas libres se le pasan a ella.
+   ===================================================================== */
+const AS = { open: false, msgs: [], cache: {}, iaOff: false, busy: false };
+const raiz = w => w.length > 4 ? w.replace(/(es|s)$/, "") : w;
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ$ ]/g, " ").replace(/\s+/g, " ").trim();
+const ROL_DESC = {
+  solicitante: "Pide lo que necesita, corrige si se la devuelven y confirma que recibió.",
+  almacen: "Verifica si hay en bodega y despacha, recibe las compras, exige la FDS de los químicos y lleva el kárdex.",
+  compras: "Registra precios y cotizaciones, envía a validación, emite la orden de compra y evalúa proveedores.",
+  validador: "Aprueba o devuelve según el valor: nivel 1 jefe de área (solo su área), nivel 2 gerente de operaciones, nivel 3 gerencia general.",
+  facturacion: "Carga el PDF o la foto de la factura y registra número, fecha y valor.",
+  admin: "Puede hacer todo lo anterior y asigna los roles a los usuarios.",
+};
+const NIVEL_TXT = { 1: "Jefe de área", 2: "Gerente de operaciones", 3: "Gerencia general" };
+async function asData(k) {
+  if (AS.cache[k]) return AS.cache[k];
+  const f = {
+    org: () => rpc("organigrama").catch(() => []),
+    prods: () => q(sb.from("v_existencias").select("*")),
+    rank: () => isInterno() ? q(sb.from("v_ranking_proveedores").select("*").order("posicion")).catch(() => []) : Promise.resolve([]),
+    mias: () => q(sb.from("v_bandeja").select("id,numero,estado,descripcion,solicitante_id,prioridad,nivel_requerido,dias_para_fecha_necesaria").not("estado", "in", "(entregada,rechazada,anulada)")),
+  }[k];
+  AS.cache[k] = await f();
+  setTimeout(() => delete AS.cache[k], 60000);
+  return AS.cache[k];
+}
+const personas = (org, rol, nivel = 0, area = null) => {
+  let p = org.filter(o => o.rol === rol);
+  if (rol === "validador" && nivel) p = org.filter(o => (o.rol === "validador" && (o.nivel_aprobacion || 1) >= nivel && (nivel >= 2 || !o.area || !area || norm(o.area) === norm(area))) || o.rol === "admin");
+  return [...new Map(p.map(o => [o.user_id, o])).values()];
+};
+const nombres = arr => arr.length ? arr.slice(0, 4).map(o => `<b>${esc(o.nombre)}</b>`).join(", ") + (arr.length > 4 ? ` y ${arr.length - 4} más` : "") : "<i>nadie asignado todavía (el administrador debe asignar el rol)</i>";
+const nivelPorValor = v => v >= (S.cfg.ap_nivel3 ?? 1e7) ? 3 : v >= (S.cfg.ap_nivel2 ?? 2e6) ? 2 : 1;
+const cotizPorValor = v => v >= (S.cfg.cotiz_3 ?? 5e6) ? 3 : v >= (S.cfg.cotiz_2 ?? 1e6) ? 2 : 1;
+const L = (tipo, txt) => `<li class="as-${tipo}"><span>${{ ok: "✓", warn: "!", bad: "✕", info: "i" }[tipo]}</span><div>${txt}</div></li>`;
+
+/* ---------- 1. VALIDAR la solicitud que se está llenando ---------- */
+async function asValidar() {
+  const N = window.__nueva;
+  if (!N || S.route !== "nueva") return { html: `Para revisar una solicitud, ábrala en <a href="#/nueva">Nueva solicitud</a>, llénela y pídame <i>«Revisar mi solicitud»</i>.` };
+  const E = N.fN.elements, v = k => (E[k]?.value || "").trim();
+  const [prods, mias, rank] = await Promise.all([asData("prods"), asData("mias"), asData("rank")]);
+  const out = []; let errores = 0;
+  const req = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]].filter(([k]) => !v(k));
+  if (req.length) { errores++; out.push(L("bad", `Faltan datos: ${req.map(x => x[1]).join(", ")}.`)); }
+  const io = +v("io"), ss = +v("ss"), fn = v("fecha_necesaria");
+  if (io && ss) {
+    const pr = prioridad(io, ss, today(), fn || null);
+    out.push(L("info", `Prioridad calculada: <b>${pr.p}</b> (puntaje ${pr.pts.toFixed(2)}). Compras tiene ${pr.sla} día${pr.sla == 1 ? "" : "s"} para emitir la orden.`));
+    if (pr.p === "P1" && !v("justificacion")) { errores++; out.push(L("bad", "Queda en P1: escriba la <b>justificación de urgencia</b> (qué equipo está parado o qué riesgo hay).")); }
+    if (fn) {
+      const plazo = Math.round((new Date(fn + "T12:00") - new Date(today() + "T12:00")) / 864e5);
+      if (plazo < pr.sla) out.push(L("warn", `La necesita en ${plazo} día${plazo == 1 ? "" : "s"}, pero el plazo normal para la orden es de ${pr.sla}. Si es así de urgente, márquelo en el impacto o avise a Compras.`));
+      if (io === 1 && plazo <= 2) out.push(L("warn", "Dice que es <i>programado</i> pero la necesita en menos de 3 días. Revise si el impacto operativo es correcto."));
+    }
+    if (io === 3 && !/(parad|deten|varad|dañ|falla|averi)/.test(norm(v("justificacion") + " " + v("descripcion")))) out.push(L("warn", "Marcó <i>operación detenida</i>. Ayuda que la justificación diga qué equipo está parado."));
+  }
+  if (v("tipo") === "Servicio en sitio") out.push(L("info", "Servicio en sitio: el proveedor debe cumplir los requisitos de SST (RUC) antes de entrar a la operación."));
+  if (v("centro_costo") && v("centro_costo").length < 3) out.push(L("warn", "El centro de costo o equipo parece incompleto (ej. «WCU 322», «TZV 950»)."));
+  // ítems
+  const its = N.items.filter(it => (it.producto?.nombre || it.descripcion || "").trim());
+  if (!its.length) { errores++; out.push(L("bad", "No hay ítems. Agregue al menos un producto o servicio.")); }
+  let total = 0;
+  for (const it of its) {
+    const nom = it.producto?.nombre || it.descripcion.trim(), cant = +it.cantidad || 0, precio = it.precio === "" ? null : +it.precio;
+    if (!(cant > 0)) { errores++; out.push(L("bad", `«${esc(nom)}»: falta la cantidad.`)); }
+    if (precio == null) { errores++; out.push(L("bad", `«${esc(nom)}»: falta el precio unitario (un estimado sirve).`)); }
+    total += cant * (precio || 0);
+    if (it.producto) {
+      const p = it.producto, saldo = +p.saldo || 0;
+      if (saldo >= cant && cant > 0) out.push(L("ok", `«${esc(nom)}»: hay <b>${num(saldo, 2)} ${esc(p.unidad)}</b> en bodega. Almacén se lo despacha y <b>no se compra</b>.`));
+      else if (saldo > 0) out.push(L("info", `«${esc(nom)}»: hay ${num(saldo, 2)} de ${num(cant, 2)} en bodega. Se despacha eso y se compran ${num(cant - saldo, 2)}.`));
+      if (precio && +p.costo_promedio > 0) {
+        const d = (precio - p.costo_promedio) / p.costo_promedio;
+        if (Math.abs(d) > .3) out.push(L("warn", `«${esc(nom)}»: el precio está ${Math.round(Math.abs(d) * 100)} % ${d > 0 ? "por encima" : "por debajo"} del costo promedio de la bodega (${money(p.costo_promedio)}).`));
+      }
+      if (p.es_quimico) out.push(L("info", `«${esc(nom)}» es químico: al recibirlo se exige la ficha de datos de seguridad (FDS).`));
+    } else {
+      const pal = norm(nom).split(" ").filter(w => w.length > 3).map(raiz);
+      const sim = prods.map(p => ({ p, s: pal.filter(w => norm(p.nombre).includes(w)).length })).filter(x => x.s).sort((a, b) => b.s - a.s)[0];
+      if (sim) out.push(L("warn", `«${esc(nom)}» no está en el catálogo. ¿Es <b>${esc(sim.p.nombre)}</b> (${esc(sim.p.codigo)})? ${+sim.p.saldo > 0 ? `Hay ${num(sim.p.saldo, 2)} ${esc(sim.p.unidad)} en bodega.` : "No tiene existencias."} Si es ese, elíjalo de la lista.`));
+      else out.push(L("info", `«${esc(nom)}» no está en el catálogo: Compras lo cotiza.`));
+      if (it.quim) out.push(L("info", `«${esc(nom)}» marcado como químico: se exige la FDS al recibir.`));
+      if (!it.especificacion?.trim()) out.push(L("warn", `«${esc(nom)}»: agregue una especificación (marca, referencia, medida) para que Compras cotice lo correcto.`));
+    }
+    // duplicados en solicitudes abiertas propias
+    const dup = mias.filter(r => r.solicitante_id === S.uid && norm(r.descripcion).includes(norm(nom).split(" ").slice(0, 2).join(" ")));
+    if (dup.length) out.push(L("warn", `Ya tiene abierta ${dup.slice(0, 2).map(r => `<a href="#/req/${r.id}">${REQ(r.numero)}</a>`).join(", ")} con algo parecido a «${esc(nom)}». Revise que no esté pidiendo dos veces.`));
+  }
+  if (total > 0) {
+    const nv = nivelPorValor(total), ct = cotizPorValor(total), org = await asData("org");
+    out.push(L("info", `Valor estimado <b>${money(total)}</b>: necesita <b>${ct} cotizaci${ct > 1 ? "ones" : "ón"}</b> y la aprueba <b>${NIVEL_TXT[nv]}</b> (${nombres(personas(org, "validador", nv, v("area")))}).`));
+  }
+  const ps = v("proveedor_sugerido");
+  if (ps && rank.length) {
+    const m = rank.find(r => norm(r.razon_social).includes(norm(ps)) || norm(ps).includes(norm(r.razon_social)));
+    if (!m) out.push(L("info", `«${esc(ps)}» no está registrado como proveedor. Compras debe evaluarlo antes de comprarle.`));
+    else if (m.estado === "no_apto") out.push(L("warn", `El proveedor sugerido «${esc(m.razon_social)}» está <b>no apto</b> en la evaluación. Compras buscará otro.`));
+    else out.push(L("ok", `Proveedor sugerido «${esc(m.razon_social)}»: ${PROV_EST[m.estado]?.[0] || m.estado}${m.puntaje != null ? ` (${m.puntaje} pts)` : ""}.`));
+  }
+  const resumen = errores ? `<p><b>Hay ${errores} cosa${errores > 1 ? "s" : ""} por corregir</b> antes de enviar:</p>` : `<p><b>Todo en orden.</b> Puede enviarla.${out.some(x => x.includes("as-warn")) ? " Revise las recomendaciones:" : ""}</p>`;
+  return { html: resumen + `<ul class="as-list">${out.join("")}</ul>`, chips: errores ? ["Revisar de nuevo", "¿Qué es P1, P2, P3?"] : ["¿Quién la aprueba?", "Revisar de nuevo"] };
+}
+
+/* ---------- 2. QUÉ SIGUE en la requisición abierta ---------- */
+async function asSiguiente() {
+  const D = window.__req;
+  if (!D || S.route !== "req") {
+    const mias = await asData("mias"), toca = mias.filter(leToca);
+    if (!toca.length) return { html: "No tiene requisiciones esperando su acción. Abra una requisición y pregúnteme «¿Qué sigue?» para ver en qué va." };
+    return { html: `Tiene <b>${toca.length}</b> esperando su acción:<ul class="as-list">${toca.slice(0, 6).map(r => L(r.prioridad === "P1" ? "bad" : "info", `<a href="#/req/${r.id}">${REQ(r.numero)}</a> ${esc(r.descripcion)} · ${esc(ESTADOS[r.estado]?.t || r.estado)}`)).join("")}</ul>` };
+  }
+  const { r, items, cot, adj, hist } = D, org = await asData("org"), e = r.estado, out = [];
+  const who = ESTADOS[e]?.who;
+  if (!who) return { html: `${REQ(r.numero)} está <b>${esc(ESTADOS[e]?.t || e)}</b>. Ya no tiene pasos pendientes.` };
+  let quien;
+  if (who === "solicitante") quien = e === "por_entregar" ? `el solicitante (<b>${esc(r.solicitante_nombre || "—")}</b>) o Almacén, al confirmar la entrega` : `el solicitante (<b>${esc(r.solicitante_nombre || "—")}</b>)`;
+  else if (who === "validador") quien = `${NIVEL_TXT[r.nivel_requerido || 1]}: ${nombres(personas(org, "validador", r.nivel_requerido || 1, r.area))}`;
+  else quien = `${ROLES[who]}: ${nombres(personas(org, who))}`;
+  out.push(L("info", `Le toca a ${quien}.${leToca(r) ? " <b>Es usted.</b>" : ""}`));
+  const venceOC = new Date(new Date(r.fecha_solicitud + "T12:00").getTime() + r.sla_dias * 864e5);
+  const tarde = new Date() > venceOC && ["solicitada", "en_compras", "por_validar", "por_emitir_oc"].includes(e);
+  if (e === "solicitada") out.push(L("info", "Almacén revisa cuánto hay en bodega de cada ítem. Lo que haya se despacha; lo demás pasa a Compras."));
+  if (e === "en_compras") {
+    const valor = items.reduce((s, i) => s + (+(i.cant_compra ?? i.cantidad) || 0) * (+i.precio_estimado || 0), 0), nec = cotizPorValor(valor);
+    out.push(L(cot.length >= nec ? "ok" : "warn", `Cotizaciones: ${cot.length} de ${nec} necesarias para ${money(valor)}.`));
+    if (items.some(i => !(+i.precio_estimado > 0))) out.push(L("warn", "Hay ítems sin precio: Compras debe registrarlos antes de enviar a validación."));
+  }
+  if (e === "por_validar") out.push(L("info", `Valor a comprar ${money(r.valor_compra)}: valida nivel ${r.nivel_requerido} o superior.`));
+  if (e === "por_emitir_oc") out.push(L("info", "Compras emite la orden de compra con el proveedor elegido y la fecha de entrega comprometida."));
+  if (e === "por_facturar") out.push(L(adj.some(a => a.tipo === "factura") ? "ok" : "warn", adj.some(a => a.tipo === "factura") ? "La factura ya está cargada; falta registrar número, fecha y valor." : "Falta cargar el PDF o la foto de la factura."));
+  if (e === "por_recibir") { const q2 = items.some(i => i.es_quimico && +(i.cant_compra ?? 0) > 0); out.push(L("info", `Almacén recibe y revisa que llegue conforme${q2 ? ". Hay químicos: <b>exija la FDS</b>" : ""}.`)); }
+  if (e === "devuelta_solicitante") { const d = [...hist].reverse().find(h => h.a_estado === "devuelta_solicitante"); out.push(L("warn", `Se la devolvieron${d?.nombre ? " (" + esc(d.nombre) + ")" : ""}: ${esc(d?.comentario || d?.accion || "revise el historial")}. Corrija y pulse <b>Reenviar</b>.`)); }
+  if (tarde) out.push(L("bad", `Pasó el plazo para la orden de compra (${fdate(venceOC.toLocaleDateString("en-CA"))}, ${r.prioridad}).`));
+  const chips = ["¿Quién hace qué?"];
+  if (isInterno() && ["en_compras", "por_emitir_oc", "solicitada"].includes(e)) chips.unshift("Recomiéndame proveedor");
+  return { html: `<p><b>${REQ(r.numero)}</b> · ${esc(ESTADOS[e].t)}</p><ul class="as-list">${out.join("")}</ul>`, chips };
+}
+
+/* ---------- 3. RECOMENDAR proveedor ---------- */
+async function asProveedor(texto = "") {
+  if (!isInterno()) return { html: "La evaluación de proveedores la ve el equipo de Compras. Si conoce uno, escríbalo en <b>Proveedor sugerido</b> al hacer la solicitud." };
+  const rank = await asData("rank");
+  if (!rank.length) return { html: "No hay proveedores evaluados todavía." };
+  const D = S.route === "req" ? window.__req : null;
+  let cat = null;
+  const pal = norm(texto + " " + (D ? D.items.map(i => i.descripcion).join(" ") : "")).split(" ").filter(w => w.length > 3);
+  const cats = [...new Set(rank.map(r => r.categoria).filter(Boolean))];
+  cat = cats.find(c => pal.some(w => norm(c).includes(w)));
+  let lista = rank.filter(r => r.estado === "apto" && (!cat || r.categoria === cat));
+  if (!lista.length) lista = rank.filter(r => r.estado === "apto");
+  const top = lista.slice(0, 3), out = top.map((r, i) => L(i ? "info" : "ok", `<b>${esc(r.razon_social)}</b> · ${r.puntaje} pts${r.categoria ? " · " + esc(r.categoria) : ""}${r.recepciones ? ` · ${Math.round(r.pct_a_tiempo * 100)} % a tiempo en ${r.recepciones} entrega${r.recepciones > 1 ? "s" : ""}` : ""}`));
+  if (D?.r.proveedor_sugerido) {
+    const m = rank.find(x => norm(x.razon_social).includes(norm(D.r.proveedor_sugerido)) || norm(D.r.proveedor_sugerido).includes(norm(x.razon_social)));
+    out.push(L(m?.estado === "no_apto" ? "warn" : "info", `El solicitante sugirió «${esc(D.r.proveedor_sugerido)}»: ${m ? (PROV_EST[m.estado]?.[0] || m.estado) + (m.puntaje != null ? ` (${m.puntaje} pts)` : "") : "no está registrado; hay que evaluarlo antes de comprarle"}.`));
+  }
+  const cond = rank.filter(r => r.estado === "condicionado").length, sinEv = rank.filter(r => r.estado === "sin_evaluar").length;
+  return { html: `<p>Mejores proveedores aptos${cat ? ` en <b>${esc(cat)}</b>` : ""} según la evaluación AHP${rank.some(r => r.recepciones) ? " y las entregas medidas en Trazo" : ""}:</p><ul class="as-list">${out.join("")}</ul><p class="small muted">Además hay ${cond} condicionado${cond == 1 ? "" : "s"} y ${sinEv} sin evaluar. <a href="#/proveedores">Ver ranking completo</a>.</p>` };
+}
+
+/* ---------- 4. INVENTARIO ---------- */
+async function asStock(texto) {
+  const prods = await asData("prods"), pal = norm(texto).split(" ").filter(w => w.length > 3 && !["hay", "bodega", "inventario", "stock", "cuanto", "cuantos", "tiene", "existencias", "queda", "quedan", "tenemos"].includes(w)).map(raiz);
+  if (/bajo|minimo|reponer|agotad/.test(norm(texto))) {
+    const b = prods.filter(p => p.bajo_minimo);
+    return { html: b.length ? `<p>${b.length} producto${b.length > 1 ? "s" : ""} bajo el stock mínimo:</p><ul class="as-list">${b.slice(0, 8).map(p => L("warn", `${esc(p.nombre)}: ${num(p.saldo, 2)} de mínimo ${num(p.stock_minimo, 2)} ${esc(p.unidad)}`)).join("")}</ul>` : "Ningún producto está bajo el mínimo." };
+  }
+  if (!pal.length) return { html: `Hay <b>${prods.filter(p => +p.saldo > 0).length}</b> de ${prods.length} productos con existencias. Pregúnteme por uno, por ejemplo <i>«¿hay aceite hidráulico?»</i>, o vea el <a href="#/inventario">inventario</a>.` };
+  const m = prods.map(p => ({ p, s: pal.filter(w => norm(p.nombre + " " + p.codigo + " " + (p.categoria || "")).includes(w)).length })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 5);
+  if (!m.length) return { html: `No encontré «${esc(pal.join(" "))}» en el catálogo. Si lo necesita, pídalo en una <a href="#/nueva">nueva solicitud</a> y Compras lo cotiza.` };
+  return { html: `<ul class="as-list">${m.map(({ p }) => L(+p.saldo > 0 ? "ok" : "warn", `<b>${esc(p.nombre)}</b> (${esc(p.codigo)}): ${+p.saldo > 0 ? num(p.saldo, 2) + " " + esc(p.unidad) + " en bodega" : "sin existencias"}${p.ubicacion ? " · " + esc(p.ubicacion) : ""}`)).join("")}</ul>` };
+}
+
+/* ---------- 5. ORGANIGRAMA ---------- */
+async function asOrg(texto = "") {
+  const org = await asData("org"), t = norm(texto);
+  const rolPreg = Object.keys(ROLES).find(k => t.includes(norm(ROLES[k])) || t.includes(k));
+  if (/aprueba|valida|autoriza/.test(t) || rolPreg === "validador") {
+    return { html: `<p>Quién aprueba depende del valor de la compra:</p><ul class="as-list">${[1, 2, 3].map(n => L("info", `<b>Nivel ${n} · ${NIVEL_TXT[n]}</b> ${n === 1 ? `(menos de ${money(S.cfg.ap_nivel2 ?? 2e6)}, solo su área)` : n === 2 ? `(menos de ${money(S.cfg.ap_nivel3 ?? 1e7)})` : `(desde ${money(S.cfg.ap_nivel3 ?? 1e7)})`}: ${nombres(org.filter(o => o.rol === "validador" && (o.nivel_aprobacion || 1) === n))}`)).join("")}</ul><p class="small muted">Un nivel alto también puede aprobar lo de los niveles bajos.</p>` };
+  }
+  const roles = rolPreg && rolPreg !== "solicitante" ? [rolPreg] : ["almacen", "compras", "validador", "facturacion", "admin"];
+  return { html: `<ul class="as-list">${roles.map(k => L("info", `<b>${ROLES[k]}</b>: ${ROL_DESC[k]}<br><span class="small">${nombres(personas(org, k))}</span>`)).join("")}</ul><p class="small"><a href="#/organigrama">Ver el organigrama completo</a></p>` };
+}
+
+/* ---------- 6. PREGUNTAS FRECUENTES ---------- */
+const FAQ = [
+  [/\bp ?[123]\b|prioridad|urgen|puntaje|que tan rapido/, () => `<p>La prioridad se calcula sola con tres datos:</p><ul class="as-list">${L("info", "Impacto operativo (50 %), impacto SSTA (30 %) y anticipación (20 %): con cuántos días de margen la pide.")}${L("bad", `<b>P1</b>: operación detenida o puntaje ≥ ${S.cfg.p1 ?? 2.4}. Compras tiene ${S.cfg.sla_p1 ?? 1} día para la orden. Exige justificación.`)}${L("warn", `<b>P2</b>: puntaje ≥ ${S.cfg.p2 ?? 1.7}. ${S.cfg.sla_p2 ?? 3} días.`)}${L("ok", `<b>P3</b>: lo demás, programado. ${S.cfg.sla_p3 ?? 7} días.`)}</ul>`],
+  [/cotizaci/, () => `Las cotizaciones dependen del valor: <b>1</b> por debajo de ${money(S.cfg.cotiz_2 ?? 1e6)}, <b>2</b> desde ${money(S.cfg.cotiz_2 ?? 1e6)} y <b>3</b> desde ${money(S.cfg.cotiz_3 ?? 5e6)}. Las registra Compras en la requisición.`],
+  [/(como|donde).*(pido|pedir|solicit|requisici|crear|hago)|nueva solicitud/, () => `<ul class="as-list">${L("info", "Vaya a <a href=\"#/nueva\">Nueva solicitud</a>.")}${L("info", "<b>1 Solicitud</b>: empresa, área, solicitante, centro de costo o equipo, tipo, fecha y descripción.")}${L("info", "<b>2 Impacto</b>: operativo y SSTA. Si queda en P1, escriba la justificación.")}${L("info", "<b>3 Ítems</b> (máximo 5): busque en el catálogo para ver si hay en bodega; cantidad y precio estimado. Foto o link son opcionales.")}${L("ok", "Pídame <i>«Revisar mi solicitud»</i> antes de enviarla.")}</ul>`],
+  [/ahp|evalua.*proveedor|ranking|criterio/, () => `Los proveedores se evalúan con <b>AHP</b>: se comparan los criterios de a pares (calidad, entrega, precio, SST, pago, servicio) para sacar sus pesos, con razón de consistencia menor a 0,10. Cada proveedor se califica de 1 a 5; desde 3 entregas, calidad y entrega se miden solas con las recepciones. <b>Apto</b> ≥ 70 pts y SST ≥ 3; <b>condicionado</b> ≥ 50.`],
+  [/devuel|corregir|rectific/, () => "Si Almacén, Compras o un validador le devuelve la solicitud, le aparece en <b>Le toca a usted</b> con el motivo. Abra la requisición, corrija lo que le piden y pulse <b>Reenviar</b>: vuelve al paso donde estaba."],
+  [/rechaz|anul/, () => "<b>Rechazada</b>: un validador decidió no comprarla. <b>Anulada</b>: se canceló (por ejemplo, ya no se necesita). En ambos casos se cierra y queda en el historial; lo despachado de bodega se reintegra."],
+  [/factura/, () => "Facturación carga el PDF o la foto de la factura y registra número, fecha y valor. Si difiere más de 10 % del valor estimado, Trazo lo marca en el historial."],
+  [/fds|quimic|ficha/, () => "Los químicos (aceites, solventes, gases, pinturas…) necesitan la <b>ficha de datos de seguridad (FDS)</b>. Almacén no puede recibirlos sin cargarla."],
+  [/estado|flujo|pasos|proceso|como funciona/, () => `<p>El recorrido de una requisición:</p><ul class="as-list">${FLOW.map(([k, t, w]) => L("info", `<b>${t}</b>${w ? " · " + ROLES[w] : ""}`)).join("")}${L("ok", "<b>Entregada</b>")}</ul>`],
+  [/inventario|kardex|kárdex/, () => `En <a href="#/inventario">Inventario</a> ve las existencias y el kárdex de cada producto. Cuando pide algo que hay en bodega, Almacén lo despacha y eso cuenta como <b>compra evitada</b>.`],
+  [/admin|administrador|asign.*rol|cambiar.*rol/, async () => `Los roles los asigna el administrador en <b>Usuarios y roles</b>. Administrador${(await asData("org")).filter(o => o.rol === "admin").length > 1 ? "es" : ""}: ${nombres(personas(await asData("org"), "admin"))}.`],
+  [/hola|buenas|buenos|hey|saludo/, () => `¡Hola${S.perfil.nombre ? ", " + esc(S.perfil.nombre.split(" ")[0]) : ""}! ¿En qué le ayudo?`],
+  [/gracias|listo|perfecto|ok$/, () => "Con gusto. Aquí estoy si necesita algo más."],
+];
+
+/* ---------- enrutador de intenciones ---------- */
+async function asResponder(texto) {
+  const t = norm(texto);
+  if (/revis|valid.*(mi|la|esta)|verific.*solicit|esta bien|puedo enviar|antes de enviar/.test(t)) return asValidar();
+  if (/que sigue|siguiente paso|en que va|donde va|por que no avanza|estado de (esta|la|mi)|pendiente|me toca|tengo que hacer/.test(t)) return asSiguiente();
+  if (/proveedor|a quien (le )?compr|recomiend|recomendame|donde compr/.test(t) && !/sugerido$/.test(t)) return asProveedor(texto);
+  if (/\bhay\b|bodega|stock|existenc|cuanto(s)? (hay|queda|tenemos)|bajo (el )?minimo/.test(t)) return asStock(texto);
+  if (/quien|organigrama|rol(es)?\b|aprueba|responsable|encargad|a quien/.test(t)) return asOrg(texto);
+  for (const [re, f] of FAQ) if (re.test(t)) return { html: await f() };
+  return null;
+}
+async function asIA(texto) {
+  if (AS.iaOff) return null;
+  try {
+    const ctx = { pagina: S.route, roles: S.roles.map(r => r.rol), nombre: S.perfil.nombre, config: S.cfg };
+    if (S.route === "req" && window.__req) { const { r, items } = window.__req; ctx.requisicion = { numero: REQ(r.numero), estado: ESTADOS[r.estado]?.t, prioridad: r.prioridad, area: r.area, descripcion: r.descripcion, valor_compra: r.valor_compra, items: items.map(i => ({ d: i.descripcion, c: i.cantidad, u: i.unidad })) }; }
+    ctx.organigrama = (await asData("org")).map(o => ({ n: o.nombre, rol: o.rol, nivel: o.nivel_aprobacion, area: o.area }));
+    const hist = AS.msgs.slice(-8).map(m => ({ role: m.who === "yo" ? "user" : "assistant", text: m.plain || "" }));
+    const { data, error } = await sb.functions.invoke("trazo-asistente", { body: { pregunta: texto, contexto: ctx, historial: hist } });
+    if (error || !data?.respuesta) { AS.iaOff = true; return null; }  // sin función o sin clave: se queda con las reglas
+    return { html: esc(data.respuesta).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"), ia: true };
+  } catch { AS.iaOff = true; return null; }
+}
+const asChipsBase = () => S.route === "nueva" ? ["Revisar mi solicitud", "¿Qué es P1, P2, P3?", "¿Quién la aprueba?"]
+  : S.route === "req" ? ["¿Qué sigue?", ...(isInterno() ? ["Recomiéndame proveedor"] : []), "¿Quién hace qué?"]
+  : S.route === "inventario" ? ["Productos bajo el mínimo", "¿Hay aceite?", "¿Cómo pido algo?"]
+  : S.route === "proveedores" ? ["Recomiéndame proveedor", "¿Cómo funciona el AHP?"]
+  : ["¿Qué tengo pendiente?", "¿Cómo pido algo?", "¿Quién hace qué?", "¿Qué es P1, P2, P3?"];
+
+/* ---------- interfaz ---------- */
+function asMount() {
+  if ($("#asBtn")) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `
+  <button id="asBtn" class="as-btn" aria-label="Abrir el asistente"><img src="asistente.jpg" alt=""><span>¿Le ayudo?</span></button>
+  <section id="asPanel" class="as-panel hidden" role="dialog" aria-label="Asistente Trazo">
+    <header><img src="asistente.jpg" alt=""><div><b>Asistente Trazo</b><span>Valida, recomienda y responde</span></div><button class="iconbtn" id="asX" aria-label="Cerrar">${ico("x")}</button></header>
+    <div class="as-body" id="asBody"></div>
+    <div class="as-chips" id="asChips"></div>
+    <form id="asF" class="as-in"><input class="in" id="asQ" placeholder="Escriba su pregunta…" autocomplete="off" maxlength="500"><button class="btn pri" aria-label="Enviar">${ico("arr")}</button></form>
+  </section>`;
+  document.body.append(...wrap.children);
+  $("#asBtn").onclick = () => asToggle(true);
+  $("#asX").onclick = () => asToggle(false);
+  $("#asF").onsubmit = e => { e.preventDefault(); const v = $("#asQ").value.trim(); if (v) { $("#asQ").value = ""; asPreguntar(v); } };
+}
+function asToggle(on) {
+  AS.open = on; $("#asPanel").classList.toggle("hidden", !on); $("#asBtn").classList.toggle("hidden", on);
+  if (on) {
+    if (!AS.msgs.length) asAgregar("bot", `¡Hola${S.perfil.nombre ? ", " + esc(S.perfil.nombre.split(" ")[0]) : ""}! Soy el asistente de Trazo. Puedo <b>revisar su solicitud</b> antes de enviarla, <b>recomendarle</b> productos de bodega o proveedores, decirle <b>qué sigue</b> en una requisición y <b>quién hace qué</b>.`);
+    asChips(); setTimeout(() => $("#asQ").focus(), 50);
+  }
+}
+function asChips(extra) { $("#asChips").innerHTML = (extra || asChipsBase()).map(c => `<button type="button">${esc(c)}</button>`).join(""); $$("#asChips button").forEach(b => b.onclick = () => asPreguntar(b.textContent)); }
+function asAgregar(who, html, plain) {
+  AS.msgs.push({ who, html, plain: plain ?? html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() });
+  const b = $("#asBody"); if (!b) return;
+  b.innerHTML = AS.msgs.map(m => `<div class="as-msg ${m.who}">${m.who === "bot" ? '<img src="asistente.jpg" alt="">' : ""}<div>${m.html}</div></div>`).join("");
+  b.scrollTop = b.scrollHeight;
+}
+async function asPreguntar(texto) {
+  if (AS.busy) return; AS.busy = true;
+  asAgregar("yo", esc(texto), texto);
+  $("#asBody").insertAdjacentHTML("beforeend", `<div class="as-msg bot" id="asTyping"><img src="asistente.jpg" alt=""><div><span class="spin"></span></div></div>`); $("#asBody").scrollTop = 1e6;
+  let r = null;
+  try { r = await asResponder(texto); if (!r) r = await asIA(texto); }
+  catch (e) { r = { html: "No pude consultar los datos: " + esc(e.message) }; }
+  $("#asTyping")?.remove();
+  if (!r) r = { html: `No tengo esa respuesta todavía. Puedo ayudarle con:<ul class="as-list">${L("info", "<b>Revisar su solicitud</b> antes de enviarla")}${L("info", "<b>¿Qué sigue?</b> en una requisición")}${L("info", "<b>¿Hay …?</b> existencias en bodega")}${L("info", "<b>Proveedores</b> recomendados")}${L("info", "<b>¿Quién hace qué?</b> y quién aprueba")}${L("info", "Prioridad, cotizaciones, devoluciones, facturas, FDS")}</ul>` };
+  asAgregar("bot", r.html + (r.ia ? '<div class="as-ia">Respuesta generada con IA · verifique los datos</div>' : ""));
+  asChips(r.chips); AS.busy = false;
+}
+// Abre el asistente y hace una pregunta (lo usan los botones de la app)
+window.asPreguntarDesde = t => { asToggle(true); asPreguntar(t); };
+
+/* =====================================================================
+   ORGANIGRAMA · quién hace qué
+   ===================================================================== */
+async function vOrganigrama() {
+  let org = await rpc("organigrama").catch(() => null); const sinOrg = !org; org = org || [];
+  const caja = (k, extra = "") => `<div class="org-box ${k}"><div class="row between"><b>${ROLES[k]}</b>${extra}</div><p>${ROL_DESC[k]}</p><div class="org-ppl">${personas(org, k).filter(o => k === "admin" || o.rol === k).map(o => `<span title="${esc(o.email)}">${esc(o.nombre)}${o.area ? ` · ${esc(o.area)}` : ""}</span>`).join("") || '<span class="muted">Sin asignar</span>'}</div></div>`;
+  const vali = n => { const ppl = org.filter(o => o.rol === "validador" && (o.nivel_aprobacion || 1) === n); return `<div class="org-box validador"><div class="row between"><b>Nivel ${n} · ${NIVEL_TXT[n]}</b><span class="chip">${n === 1 ? "< " + money(S.cfg.ap_nivel2 ?? 2e6) : n === 2 ? "< " + money(S.cfg.ap_nivel3 ?? 1e7) : "≥ " + money(S.cfg.ap_nivel3 ?? 1e7)}</span></div><p>${n === 1 ? "Aprueba las compras de su propia área." : n === 2 ? "Aprueba compras medianas de cualquier área." : "Aprueba las compras más grandes."}</p><div class="org-ppl">${ppl.map(o => `<span title="${esc(o.email)}">${esc(o.nombre)}${o.area ? ` · ${esc(o.area)}` : ""}</span>`).join("") || '<span class="muted">Sin asignar</span>'}</div></div>`; };
+  setView(`
+  <div class="top"><div><span class="eyebrow">Organigrama</span><h1 style="margin-top:12px">Quién hace qué</h1><p>Cada paso de una compra tiene un responsable. Pase el cursor sobre un nombre para ver su correo.</p></div>
+    <button class="btn" onclick="asPreguntarDesde('¿Quién aprueba?')">${ico("users")}Preguntarle al asistente</button></div>
+  <div class="org">
+    <div class="org-col"><h3>Aprobación</h3><div class="org-chain">${vali(3)}<i></i>${vali(2)}<i></i>${vali(1)}</div></div>
+    <div class="org-col"><h3>Recorrido de una compra</h3><div class="org-flow">
+      <div class="org-box solicitante"><div class="row between"><b>1 · Solicitante</b></div><p>${ROL_DESC.solicitante}</p><div class="org-ppl"><span>Cualquier persona con cuenta</span></div></div><i></i>
+      ${caja("almacen", '<span class="chip">2 · Inventario</span>')}<i></i>
+      ${caja("compras", '<span class="chip">3 · Cotiza y OC</span>')}<i></i>
+      <div class="org-box ghost"><b>4 · Validación</b><p>La aprueba el nivel que corresponde al valor (columna de la izquierda).</p></div><i></i>
+      ${caja("facturacion", '<span class="chip">5 · Factura</span>')}<i></i>
+      ${caja("almacen", '<span class="chip">6 · Recibe y entrega</span>')}
+    </div></div>
+    <div class="org-col"><h3>Administración</h3>${caja("admin")}
+      <div class="card" style="margin-top:14px"><div class="bd small ink2">Si su rol no aparece o está mal, pídale al administrador que lo cambie en <b>Usuarios y roles</b>. Las cuentas nuevas entran como solicitantes.</div></div></div>
+  </div>${sinOrg ? '<div class="banner warn" style="margin-top:16px">Los nombres aparecen cuando el administrador ejecute <b>06_organigrama.sql</b> en Supabase.</div>' : ""}`);
+}
+
 async function boot() {
   if (!sb) { $("#app").innerHTML = `<div class="empty">Falta configurar la conexión en <b>config.js</b>.</div>`; return; }
   $("#app").innerHTML = loading();
@@ -597,14 +942,14 @@ async function boot() {
   } catch (e) {
     $("#app").innerHTML = `<div class="empty">No se pudo conectar con la base de datos v2.<br><span class="small">${esc(e.message)}</span><br><br>¿Ya se ejecutó <b>01_esquema_v2.sql</b> en Supabase?</div>`; return;
   }
-  window.onhashchange = route; route();
+  asMount(); window.onhashchange = route; route();
 }
 
 /* =====================================================================
    ESTRUCTURA Y NAVEGACIÓN
    ===================================================================== */
 function navItems() {
-  const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"]];
+  const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"], ["organigrama", "Quién hace qué", "users"]];
   if (isInterno()) n.push(["proveedores", "Proveedores", "truck"], ["indicadores", "Indicadores", "chart"]);
   if (has("admin")) n.push(["admin", "Usuarios y roles", "users"]);
   return n;
@@ -640,8 +985,9 @@ try { const t = localStorage.getItem("trazo-theme"); if (t) document.documentEle
 
 async function route() {
   const [, r = "inicio", p = null] = (location.hash || "#/inicio").split("/");
-  S.route = r; S.param = p;
-  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin };
+  S.route = r; S.param = p; window.__nueva = window.__req = null;
+  if (AS.open) setTimeout(() => asChips(), 0);
+  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin, organigrama: vOrganigrama };
   const v = views[r] || vInicio;
   $("#app").innerHTML = frame(`<div id="view">${loading()}</div>`); bindFrame();
   try { await v(); } catch (e) { $("#view").innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
@@ -799,6 +1145,7 @@ async function vNueva() {
   const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false });
   let nk = 1;
   const items = [nuevo()];
+  setTimeout(() => window.__nueva = { fN: $("#fN"), items }, 0);
   const opts = (arr, sel) => arr.map(x => Array.isArray(x) ? `<option value="${x[0]}" ${x[0] == sel ? "selected" : ""}>${x[1]}</option>` : `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
   const R = '<span class="req">*</span>';
   setView(`
@@ -827,6 +1174,7 @@ async function vNueva() {
     <div class="stack" style="position:sticky;top:84px">
       <div class="card preview"><div class="hd"><h3>Así queda</h3><span class="small muted">se actualiza solo</span></div><div class="bd stack" id="pv"></div></div>
       <div class="err" id="eN"></div>
+      <button type="button" class="btn" style="height:44px" onclick="asPreguntarDesde('Revisar mi solicitud')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">Revisar con el asistente</button>
       <button class="btn pri" style="height:46px">Enviar solicitud</button>
     </div>
   </form>
@@ -951,6 +1299,7 @@ async function vDetalle() {
     q(sb.from("recepciones").select("*").eq("requisicion_id", id).order("id")),
   ]);
   if (!r) return setView(`<div class="empty">No encontramos esa requisición o no tiene permiso para verla.</div>`);
+  window.__req = { r, items, hist, adj, cot, recs };
   const uname = h => h.nombre || (h.usuario === S.uid ? "Usted" : "—");
   const prodIds = items.map(i => i.producto_id).filter(Boolean);
   const exist = prodIds.length ? await q(sb.from("v_existencias").select("producto_id,saldo,codigo,ubicacion").in("producto_id", prodIds)) : [];
@@ -1014,7 +1363,8 @@ async function vDetalle() {
   setView(`
   <div class="top"><div><a href="#/requisiciones" class="small muted" style="text-decoration:none">${ico("back", 'width="14" height="14" style="vertical-align:-2px"')} Requisiciones</a>
     <h1 style="margin-top:6px">${esc(r.descripcion)}</h1>
-    <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${r.v1_id ? `<span class="chip" title="Requisición registrada en la versión 1 de Trazo">Histórico v1</span>` : ""}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div></div>
+    <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${r.v1_id ? `<span class="chip" title="Requisición registrada en la versión 1 de Trazo">Histórico v1</span>` : ""}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div>
+    ${ESTADOS[r.estado]?.who ? `<button class="btn" onclick="asPreguntarDesde('¿Qué sigue?')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">¿Qué sigue?</button>` : ""}</div>
   <div class="card" style="margin-bottom:16px"><div class="bd"><div class="steps">${steps}</div></div></div>
   <div class="split">
     <div class="stack">
@@ -1427,7 +1777,7 @@ async function vAdmin() {
       <label class="f">Rol<select class="in" id="ar">${Object.entries(ROLES).filter(([k]) => k !== "solicitante").map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
       <div class="fgrid" id="av"><label class="f">Nivel de validación<select class="in" id="an"><option value="1">1 · Jefe de área (hasta ${money(S.cfg.ap_nivel2 ?? 2e6)})</option><option value="2">2 · Gerente de operaciones (hasta ${money(S.cfg.ap_nivel3 ?? 1e7)})</option><option value="3">3 · Gerencia general</option></select></label>
       <label class="f"><span>Área que valida <span class="opt">solo nivel 1</span></span><input class="in" id="aa" list="areas2"></label></div>
-      <datalist id="areas2"><option>Mantenimiento</option><option>Operaciones</option><option>Logística</option><option>HSEQ</option><option>Administración</option></datalist></div>`,
+      <datalist id="areas2">${LV1.area.map(a => `<option>${esc(a)}</option>`).join("")}</datalist></div>`,
       [{ t: "Cancelar", v: false }, { t: "Asignar", cls: "pri", run: async ov => { const rol = $("#ar", ov).value; await q(sb.from("usuarios_roles").upsert({ user_id: b.dataset.add, rol, nivel_aprobacion: rol === "validador" ? +$("#an", ov).value : null, area: rol === "validador" ? ($("#aa", ov).value.trim() || null) : null })); toast("Rol asignado"); vAdmin(); } }]) && (() => { const s = $(".ov #ar"), v = $(".ov #av"); if (s) { const up = () => v.classList.toggle("hidden", s.value !== "validador"); s.onchange = up; up(); } })());
   };
   $("#uq").oninput = draw; draw();
