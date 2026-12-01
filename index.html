@@ -450,7 +450,8 @@ tbody tr.click td{transition:background .2s}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes fadein{from{opacity:.4}to{opacity:1}}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
+.rv.visto{opacity:1;transform:none}
+.userpill .who span{display:block;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .skel{display:grid;gap:14px}
 .skel i{display:block;height:var(--h,18px);width:var(--w,100%);border-radius:14px;background:linear-gradient(90deg,var(--muted-soft) 0%,color-mix(in srgb,var(--muted-soft) 40%,var(--surface)) 50%,var(--muted-soft) 100%);background-size:200% 100%;animation:shim 1.2s linear infinite}
 @keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
@@ -1124,7 +1125,7 @@ function glide() {
 let rvObs;
 function revelar(root) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  rvObs = rvObs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rvObs.unobserve(e.target); } }), { threshold: .12 });
+  rvObs = rvObs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); rvObs.unobserve(e.target); } }), { threshold: .12 });
   $$(".proc .intro, .plist li, .darksec, .mods .mcard, .feats .feat, .org-box, .grid > .card", root).forEach((el, i) => {
     if (el.getBoundingClientRect().top < innerHeight * .92) return;
     el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 0.07 + "s"); rvObs.observe(el);
