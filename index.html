@@ -378,6 +378,97 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 .org-ppl{display:flex;flex-wrap:wrap;gap:6px}
 .org-ppl span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
 @media (max-width:1100px){.org{grid-template-columns:1fr}}
+
+/* =====================================================================
+   ESTILO "VIDRIO" (tipo Apple) Y MOVIMIENTO
+   ===================================================================== */
+:root{--ink-3:#69717B;--glass:color-mix(in srgb,var(--surface) 68%,transparent);--glass-line:color-mix(in srgb,var(--ink) 9%,transparent);
+  --hi:inset 0 1px 0 rgba(255,255,255,.75);--spring:cubic-bezier(.3,1.4,.5,1);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme="dark"]{--ink-3:#8E98A2;--hi:inset 0 1px 0 rgba(255,255,255,.08)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink-3:#8E98A2;--hi:inset 0 1px 0 rgba(255,255,255,.08)}}
+/* botones */
+.btn,.iconbtn{position:relative;overflow:hidden;isolation:isolate;background:var(--glass);border:1px solid var(--glass-line);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:var(--hi),0 1px 2px rgba(15,20,25,.05),0 4px 14px rgba(15,20,25,.05);
+  transition:transform .4s var(--spring),box-shadow .25s,background .25s,color .2s,border-color .2s}
+.btn::after,.iconbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand-2) 16%,transparent),transparent 70%)}
+.btn:hover,.iconbtn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--surface) 86%,transparent);box-shadow:var(--hi),0 2px 4px rgba(15,20,25,.06),0 10px 26px rgba(15,20,25,.09)}
+.btn:hover::after,.iconbtn:hover::after{opacity:1}
+.btn:active,.iconbtn:active{transform:scale(.95);transition-duration:.12s}
+.btn:focus-visible,.iconbtn:focus-visible,.pillnav a:focus-visible,.tabs button:focus-visible,.seg button:focus-visible{outline:none;box-shadow:var(--hi),0 0 0 4px color-mix(in srgb,var(--brand-2) 32%,transparent)}
+.btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 84%,#fff) 0%,var(--ink) 55%);border-color:transparent;color:var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(15,20,25,.2),0 8px 22px rgba(15,20,25,.22)}
+.btn.pri::after{background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 70%)}
+.btn.pri:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 78%,#fff) 0%,var(--ink) 60%)}
+.btn.blue,.btn.acc{border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px color-mix(in srgb,var(--brand-2) 30%,transparent)}
+.btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad-soft) 70%,transparent)}
+.btn.ghost{background:transparent;box-shadow:none;border-color:transparent;backdrop-filter:none}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none}
+.btn .arr{transition:transform .4s var(--spring)}
+.btn:hover .arr{transform:rotate(45deg)}
+.iconbtn{width:38px;height:38px}
+.hero .btn.white{background:rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(0,0,0,.25)}
+.darksec .btn.out,.auth .box .btn.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.auth .box .btn.pri{background:#fff;color:#0F1419;box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(0,0,0,.3)}
+.auth .box .btn.pri::after{background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(37,99,201,.18),transparent 70%)}
+/* píldoras con indicador que se desliza */
+.pillnav,.tabs,.seg{position:relative;isolation:isolate}
+.mobbar{isolation:isolate}
+.pillnav{background:var(--glass);border-color:var(--glass-line);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--hi),var(--shadow)}
+.glide{position:absolute;z-index:-1;border-radius:999px;background:var(--ink);pointer-events:none;opacity:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 12px rgba(15,20,25,.2);
+  transition:left .5s var(--spring),width .5s var(--spring),top .5s var(--spring),height .5s var(--spring),opacity .2s}
+.glide.show{opacity:1}
+.pillnav a.on,.tabs button.on,.seg button.on{background:transparent}
+.pillnav a,.tabs button,.seg button{transition:color .3s,background .2s}
+.mobbar .glide{border-radius:15px}
+.mobbar a.on{background:transparent}
+.auth .box .tabs .glide{background:#fff}
+.userpill{background:var(--glass);border-color:var(--glass-line);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--hi),var(--shadow)}
+.tabs{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--hi)}
+/* tarjetas y filas */
+.card{box-shadow:var(--hi),var(--shadow)}
+.mcard,.hero .gcard,.plist li a,.feat{transition:transform .5s var(--spring),box-shadow .3s,background .3s}
+.mcard:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.mcard{background-size:cover;transition:transform .5s var(--spring),box-shadow .3s,background-size .8s var(--ease)}
+.plist li a:hover{transform:translateX(6px)}
+.feat:hover{transform:translateY(-2px)}
+.feat .ico{background:var(--glass);box-shadow:var(--hi);transition:transform .5s var(--spring)}
+.feat:hover .ico{transform:scale(1.08) rotate(-4deg)}
+tbody tr.click td{transition:background .2s}
+.chip{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.in,select.in,textarea.in{transition:border-color .2s,box-shadow .25s,background .2s}
+.in:focus,textarea.in:focus,select.in:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--brand-2) 22%,transparent)}
+/* transición entre secciones */
+#view{transition:opacity .18s,transform .18s,filter .18s}
+#view.out{opacity:.35;transform:scale(.995);filter:blur(3px)}
+#view.enter>*{animation:rise .7s var(--ease) both}
+#view.enter>*:nth-child(2){animation-delay:.06s}#view.enter>*:nth-child(3){animation-delay:.12s}#view.enter>*:nth-child(4){animation-delay:.18s}
+#view.enter>*:nth-child(5){animation-delay:.24s}#view.enter>*:nth-child(n+6){animation-delay:.3s}
+#view.soft>*{animation:fadein .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fadein{from{opacity:.4}to{opacity:1}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.skel{display:grid;gap:14px}
+.skel i{display:block;height:var(--h,18px);width:var(--w,100%);border-radius:14px;background:linear-gradient(90deg,var(--muted-soft) 0%,color-mix(in srgb,var(--muted-soft) 40%,var(--surface)) 50%,var(--muted-soft) 100%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+.modal{animation:pop .45s var(--spring)}
+.ov{animation:fadein .25s ease both;background:rgba(8,12,16,.38);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.toast{background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:toastin .5s var(--spring) both;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 12px 30px rgba(0,0,0,.25)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+.as-panel{transform-origin:bottom right;animation:pop .45s var(--spring)}
+.as-btn{background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--hi),0 10px 30px rgba(15,20,25,.18);transition:transform .45s var(--spring)}
+.as-btn:hover{transform:translateY(-3px) scale(1.03)}
+.as-msg{animation:rise .45s var(--ease) both}
+.as-chips button{background:var(--glass);box-shadow:var(--hi);transition:transform .35s var(--spring),border-color .2s,color .2s}
+.as-chips button:active{transform:scale(.94)}
+.draft{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-6px 0 18px;padding:12px 14px 12px 16px;border-radius:18px;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--hi),var(--shadow);backdrop-filter:blur(16px);animation:pop .5s var(--spring)}
+@media (max-width:980px){.iconbtn{width:44px;height:44px}.btn{min-height:44px}.btn.sm{min-height:38px}.mobbar a{min-height:48px;justify-content:center}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
 </style>
 
 </head>
@@ -607,6 +698,7 @@ function viewLogin(msg = "") {
     if (!data.session) return $("#eUp").textContent = "Revise su correo para confirmar la cuenta y luego ingrese.";
     boot();
   };
+  requestAnimationFrame(glide);
   $("#olv").onclick = async () => {
     const email = $("#fIn [name=email]").value.trim();
     if (!email) return $("#eIn").textContent = "Escriba su correo y vuelva a pulsar «Olvidé mi contraseña».";
@@ -974,6 +1066,7 @@ function frame(inner) {
   </div>`;
 }
 function bindFrame() {
+  $$(".pillnav, .mobbar").forEach(n => roGlide?.observe(n));
   const out = async () => { try { await sb.auth.signOut(); } catch { } location.hash = ""; location.reload(); };
   $("#bOut") && ($("#bOut").onclick = out);
   $("#bTheme") && ($("#bTheme").onclick = () => {
@@ -983,18 +1076,70 @@ function bindFrame() {
 }
 try { const t = localStorage.getItem("trazo-theme"); if (t) document.documentElement.dataset.theme = t; } catch { }
 
+let navSeq = 0;
 async function route() {
   const [, r = "inicio", p = null] = (location.hash || "#/inicio").split("/");
+  const mismo = S.route === r && S.param === p;
   S.route = r; S.param = p; window.__nueva = window.__req = null;
   if (AS.open) setTimeout(() => asChips(), 0);
   const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin, organigrama: vOrganigrama };
-  const v = views[r] || vInicio;
-  $("#app").innerHTML = frame(`<div id="view">${loading()}</div>`); bindFrame();
-  try { await v(); } catch (e) { $("#view").innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
-  window.scrollTo(0, 0);
+  const v = views[r] || vInicio, seq = ++navSeq;
+  if (!$(".shell")) { $("#app").innerHTML = frame(`<div id="view"></div>`); bindFrame(); } else syncNav();
+  const view = $("#view"); S.soft = mismo;
+  if (!mismo) view.classList.add("out");
+  const sk = setTimeout(() => { if (seq === navSeq && view.classList.contains("out")) { view.classList.remove("out", "enter"); view.innerHTML = skeleton(); } }, 320);
+  try { await v(); } catch (e) { setView(`<div class="banner bad">${esc(e.message)}</div>`); } finally { clearTimeout(sk); }
+  if (seq !== navSeq) return;
+  if (!mismo) window.scrollTo(0, 0);
   pendientes();
 }
-const setView = html => { $("#view").innerHTML = html; };
+// Marca la sección activa sin redibujar el marco (así el menú no parpadea)
+function syncNav() {
+  const r = S.route, on = k => r === k || (r === "req" && k === "requisiciones");
+  $$(".pillnav a, .mobbar a").forEach(a => a.classList.toggle("on", on(a.getAttribute("href").slice(2))));
+  glide();
+}
+const skeleton = () => `<div class="skel" aria-label="Cargando"><i style="--h:34px;--w:40%"></i><i style="--h:16px;--w:60%"></i><div class="grid g3"><i style="--h:110px"></i><i style="--h:110px"></i><i style="--h:110px"></i></div><i style="--h:240px"></i></div>`;
+const setView = html => {
+  const v = $("#view"); if (!v) return;
+  v.classList.remove("out", "enter", "soft"); v.innerHTML = html; void v.offsetWidth;
+  v.classList.add(S.soft ? "soft" : "enter"); S.soft = true;
+  requestAnimationFrame(() => { glide(); revelar(v); });
+};
+// Indicador que se desliza bajo la opción activa (menú, pestañas, segmentos)
+function glide() {
+  $$(".pillnav, .tabs, .seg, .mobbar").forEach(box => {
+    let g = box.querySelector(":scope > .glide");
+    if (!g) { g = document.createElement("span"); g.className = "glide"; box.prepend(g); }
+    const a = box.querySelector(":scope > .on:not(.glide)");
+    if (!a || !a.offsetWidth) { g.classList.remove("show"); return; }
+    const primera = !g.classList.contains("show");
+    if (primera) g.style.transition = "none";
+    Object.assign(g.style, { left: a.offsetLeft + "px", top: a.offsetTop + "px", width: a.offsetWidth + "px", height: a.offsetHeight + "px" });
+    if (primera) { void g.offsetWidth; g.style.transition = ""; }
+    g.classList.add("show");
+  });
+}
+// Lo que está más abajo aparece al llegar a él
+let rvObs;
+function revelar(root) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  rvObs = rvObs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rvObs.unobserve(e.target); } }), { threshold: .12 });
+  $$(".proc .intro, .plist li, .darksec, .mods .mcard, .feats .feat, .org-box, .grid > .card", root).forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight * .92) return;
+    el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 0.07 + "s"); rvObs.observe(el);
+  });
+}
+// Brillo que sigue al cursor en botones y tarjetas
+document.addEventListener("pointermove", e => {
+  const b = e.target.closest?.(".btn, .iconbtn"); if (!b) return;
+  const r = b.getBoundingClientRect(); b.style.setProperty("--mx", e.clientX - r.left + "px"); b.style.setProperty("--my", e.clientY - r.top + "px");
+}, { passive: true });
+document.addEventListener("click", e => { if (e.target.closest?.(".tabs button, .seg button")) requestAnimationFrame(() => requestAnimationFrame(glide)); });
+addEventListener("resize", () => glide());
+document.fonts?.ready.then(() => glide());
+const roGlide = "ResizeObserver" in window ? new ResizeObserver(() => glide()) : null;
+roGlide?.observe(document.documentElement);
 const leToca = row => {
   const w = ESTADOS[row.estado]?.who; if (!w) return false;
   if (w === "solicitante") return row.solicitante_id === S.uid || (row.estado === "por_entregar" && has("almacen"));
@@ -1006,6 +1151,7 @@ async function pendientes() {
     const rows = await q(sb.from("v_bandeja").select("estado,solicitante_id,nivel_requerido").not("estado", "in", "(entregada,rechazada,anulada)"));
     const n = rows.filter(leToca).length, el = $("#nPend");
     if (el) { el.textContent = n; el.classList.toggle("hidden", !n); }
+    glide();
   } catch { }
 }
 
@@ -1252,6 +1398,31 @@ async function vNueva() {
   $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); } };
   ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
   drawItems(); preview();
+  // Borrador automático: se guarda solo en este navegador y se ofrece al volver
+  const DK = "trazo-borrador-" + S.uid;
+  const campos = ["empresa", "area", "solicitante", "centro_costo", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "justificacion", "proveedor_sugerido"];
+  const guardarBorrador = () => {
+    try {
+      const f = Object.fromEntries(campos.map(k => [k, fN.elements[k].value]));
+      const its = items.map(it => ({ pid: it.producto?.producto_id || null, descripcion: it.descripcion, cantidad: it.cantidad, unidad: it.unidad, especificacion: it.especificacion, precio: it.precio, quim: it.quim, link: it.link, extra: it.extra }));
+      const vacio = !campos.some(k => k !== "solicitante" && f[k]) && !its.some(i => i.pid || (i.descripcion || "").trim());
+      if (vacio) localStorage.removeItem(DK); else localStorage.setItem(DK, JSON.stringify({ t: Date.now(), f, its }));
+    } catch { }
+  };
+  let tBorr; const programar = () => { clearTimeout(tBorr); tBorr = setTimeout(guardarBorrador, 400); };
+  ["input", "change", "click"].forEach(ev => fN.addEventListener(ev, programar));
+  let bor = null; try { bor = JSON.parse(localStorage.getItem(DK) || "null"); } catch { }
+  if (bor && Date.now() - bor.t < 14 * 864e5) {
+    $(".howto").insertAdjacentHTML("afterend", `<div class="draft" id="drf"><div><b>Tiene una solicitud sin enviar</b><div class="small muted">Guardada el ${new Date(bor.t).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })} en este navegador. Las fotos no se guardan.</div></div>
+      <div class="row"><button type="button" class="btn sm ghost" id="drNo">Descartar</button><button type="button" class="btn sm pri" id="drSi">Seguir donde iba</button></div></div>`);
+    $("#drSi").onclick = () => {
+      campos.forEach(k => { if (bor.f[k] != null) fN.elements[k].value = bor.f[k]; });
+      items.splice(0, items.length, ...bor.its.map(i => ({ ...nuevo(), ...i, producto: i.pid ? prods.find(p => p.producto_id == i.pid) || null : null })));
+      if (!items.length) items.push(nuevo());
+      drawItems(); preview(); $("#drf").remove(); toast("Recuperamos su solicitud");
+    };
+    $("#drNo").onclick = () => { try { localStorage.removeItem(DK); } catch { } $("#drf").remove(); };
+  }
   fN.onsubmit = async e => {
     e.preventDefault(); const f = new FormData(fN), btn = e.submitter; $("#eN").textContent = "";
     const falta = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]]
@@ -1279,6 +1450,7 @@ async function vNueva() {
         }).select("id").single());
         if (it.foto) await subirArchivo(r.id, it.foto, "foto_producto", row.id);
       }
+      clearTimeout(tBorr); try { localStorage.removeItem(DK); } catch { }
       toast(`${REQ(r.numero)} enviada. Almacén revisará si hay en bodega.`);
       location.hash = "#/req/" + r.id;
     } catch (err) { $("#eN").textContent = err.message; busy(btn, false); }
