@@ -526,6 +526,42 @@ tbody tr.click td{transition:background .2s}
 .vz-kpi .vl{font-size:32px}
 @media (max-width:600px){.vz-kpi .vl{font-size:23px}.vz-ax{font-size:10.5px}}
 [data-tip]{cursor:default}
+
+/* ---------- inventario ---------- */
+.inv-acc .btn{height:44px}
+.inv-sec{margin:-10px 0 18px;gap:8px}
+.fx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fx-stats>div{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.fx-stats span{font-size:11.5px;color:var(--ink-3)}.fx-stats b{font:600 22px var(--display);letter-spacing:-.02em}.fx-stats small{font-size:11.5px;color:var(--ink-3)}
+@media (max-width:600px){.fx-stats{grid-template-columns:1fr 1fr}}
+.fx-h{font-size:13px;margin:16px 0 8px;color:var(--ink-2);font-family:var(--font)}
+.modal .tblwrap{border:1px solid var(--line);border-radius:12px}
+.mv .seg{align-self:flex-start}
+.scan{max-width:460px}
+.scan-v{position:relative;width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:18px;overflow:hidden;background:#0B0F14;display:grid;place-items:center}
+.scan-v video{width:100%!important;height:100%!important;object-fit:cover}
+.scan-msg{color:#C9D2DC;font-size:13.5px;padding:20px;text-align:center}
+#qrv img[alt="Info icon"],#qrv img[alt="Camera based scan"]{display:none!important}
+.imp-step{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:13.5px}
+.imp-step>b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font:600 12px var(--mono)}
+.print-wrap{position:fixed;inset:0;z-index:95;background:var(--bg);overflow:auto;padding:0 20px 40px}
+.print-bar{position:sticky;top:0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0;background:var(--bg);z-index:1}
+.etq-grid{display:grid;gap:8px;background:#fff;color:#111;padding:12px;border-radius:12px;max-width:820px}
+.etq-grid.m{grid-template-columns:repeat(3,1fr)}.etq-grid.s{grid-template-columns:repeat(4,1fr)}
+.etq{display:flex;gap:10px;align-items:center;border:1px dashed #BFC5CC;border-radius:8px;padding:8px;break-inside:avoid;min-width:0}
+.etq-qr{flex:none;width:30mm;height:30mm}.etq-grid.s .etq-qr{width:22mm;height:22mm}
+.etq-qr svg{width:100%;height:100%;display:block}
+.etq-t{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.etq-t b{font-size:14px;color:#000}.etq-t span{font-size:11px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.etq-t small{font-size:10px;color:#444;margin-top:2px}.etq-t em{font-style:normal;font-size:8.5px;color:#777;margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
+.etq-grid.s .etq-t b{font-size:12px}.etq-grid.s .etq-t span{font-size:9.5px}
+@media print{
+  body.imprimiendo>*:not(.print-wrap){display:none!important}
+  .print-wrap{position:static;overflow:visible;padding:0;background:#fff}
+  .print-bar{display:none}
+  .etq-grid{max-width:none;padding:0;border-radius:0}
+  @page{size:letter;margin:10mm}
+}
 </style>
 
 </head>
@@ -592,6 +628,11 @@ const I = {
   arr: '<path d="M7 17L17 7M8 7h9v9"/>',
   clock: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
+  qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/>',
+  down: '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',
+  up: '<path d="M12 20V8M6 13l6-6 6 6M5 4h14"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  print: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
@@ -1091,7 +1132,7 @@ async function boot() {
   } catch (e) {
     $("#app").innerHTML = `<div class="empty">No se pudo conectar con la base de datos v2.<br><span class="small">${esc(e.message)}</span><br><br>¿Ya se ejecutó <b>01_esquema_v2.sql</b> en Supabase?</div>`; return;
   }
-  asMount(); window.onhashchange = route; route();
+  asMount(); tiempoReal(); window.onhashchange = route; route();
 }
 
 /* =====================================================================
@@ -1105,7 +1146,7 @@ function navItems() {
 }
 function frame(inner) {
   const items = navItems(), r = S.route;
-  const on = k => r === k || (r === "req" && k === "requisiciones");
+  const on = k => r === k || (r === "req" && k === "requisiciones") || (r === "producto" && k === "inventario");
   const rolTxt = S.roles.map(x => ROLES[x.rol] + (x.rol === "validador" ? " N" + (x.nivel_aprobacion || 1) : "")).join(" · ");
   return `<div class="shell">
     <header class="topbar">
@@ -1139,7 +1180,7 @@ async function route() {
   const mismo = S.route === r && S.param === p;
   S.route = r; S.param = p; window.__nueva = window.__req = null;
   if (AS.open) setTimeout(() => asChips(), 0);
-  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin, organigrama: vOrganigrama };
+  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin, organigrama: vOrganigrama, producto: vProducto };
   const v = views[r] || vInicio, seq = ++navSeq;
   if (!$(".shell")) { $("#app").innerHTML = frame(`<div id="view"></div>`); bindFrame(); } else syncNav();
   const view = $("#view"); S.soft = mismo;
@@ -1152,7 +1193,7 @@ async function route() {
 }
 // Marca la sección activa sin redibujar el marco (así el menú no parpadea)
 function syncNav() {
-  const r = S.route, on = k => r === k || (r === "req" && k === "requisiciones");
+  const r = S.route, on = k => r === k || (r === "req" && k === "requisiciones") || (r === "producto" && k === "inventario");
   $$(".pillnav a, .mobbar a").forEach(a => a.classList.toggle("on", on(a.getAttribute("href").slice(2))));
   glide();
 }
@@ -1455,6 +1496,12 @@ async function vNueva() {
   $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); } };
   ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
   drawItems(); preview();
+  if (window.__prefill?.length) {
+    const pf = window.__prefill.slice(0, MAX_ITEMS); window.__prefill = null;
+    items.splice(0, items.length, ...pf.map(x => { const p = prods.find(p => p.producto_id == x.producto_id); return { ...nuevo(), producto: p || null, descripcion: p?.nombre || "", cantidad: String(x.cantidad), unidad: p?.unidad || "Unidad", precio: p && +p.costo_promedio > 0 ? Math.round(+p.costo_promedio) : "" }; }));
+    fN.elements.descripcion.value = "Reposición de inventario"; fN.elements.area.value = "Almacén"; fN.elements.tipo.value = "Bien";
+    drawItems(); preview(); toast("Ítems de reposición cargados: complete el impacto y la fecha");
+  }
   // Borrador automático: se guarda solo en este navegador y se ofrece al volver
   const DK = "trazo-borrador-" + S.uid;
   const campos = ["empresa", "area", "solicitante", "centro_costo", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "justificacion", "proveedor_sugerido"];
@@ -1809,58 +1856,404 @@ function bindAccion({ r, items, cot }) {
 /* =====================================================================
    INVENTARIO
    ===================================================================== */
+/* =====================================================================
+   INVENTARIO EN TIEMPO REAL
+   Existencias, reposición (punto de reorden), lotes y vencimientos, movimientos,
+   entradas y salidas directas, escáner de QR/código de barras, etiquetas y carga desde Excel.
+   ===================================================================== */
+const INV = { tab: "existencias", q: "", cat: "", solo: false, lotes: "alerta", todos: false, live: false, ex: [], abrir: null, t: null };
+const TIPO_MOV = { entrada_inicial: "Carga inicial", entrada_compra: "Entrada por compra (OC)", compra_directa: "Compra directa", devolucion: "Devolución",
+  salida_despacho: "Salida por requisición", salida_directa: "Entrega directa", baja: "Baja", ajuste: "Ajuste por conteo" };
+const LOTE_EST = { vencido: ["Vencido", "c-bad"], por_vencer: ["Por vencer", "c-warn"], vigente: ["Vigente", "c-ok"], sin_fecha: ["Sin fecha", ""] };
+const urlProducto = c => location.origin + location.pathname + "#/producto/" + encodeURIComponent(c);
+const scripts = {};
+const cargarScript = src => scripts[src] ||= new Promise((ok, mal) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete scripts[src]; mal(new Error("No se pudo cargar " + src)); }; document.head.append(s); });
+
+async function vProducto() { INV.abrir = decodeURIComponent(S.param || ""); S.param = null; await vInventario(); }
+
 async function vInventario() {
-  const ex = await q(sb.from("v_existencias").select("*").order("nombre"));
-  const cats = [...new Set(ex.map(e => e.categoria).filter(Boolean))].sort();
-  const valor = ex.reduce((s, e) => s + +e.valor_inventario, 0), bajo = ex.filter(e => e.bajo_minimo), quietos = ex.filter(e => e.dias_sin_movimiento > 60 && e.saldo > 0);
+  if (["existencias", "reponer", "lotes", "movimientos"].includes(S.param)) INV.tab = S.param;
+  const [ex, ro, lt] = await Promise.all([
+    q(sb.from("v_existencias").select("*").order("nombre")),
+    q(sb.from("v_reorden").select("*")).catch(() => []),
+    q(sb.from("v_lotes").select("*").order("vence", { ascending: true, nullsFirst: false })).catch(() => []),
+  ]);
+  INV.ex = ex;
+  const R = Object.fromEntries(ro.map(r => [r.producto_id, r]));
+  const alm = has("almacen"), cats = [...new Set(ex.map(e => e.categoria).filter(Boolean))].sort();
+  const valor = ex.reduce((s, e) => s + +e.valor_inventario, 0), reponer = ro.filter(r => r.reponer);
+  const ltVivos = lt.filter(l => +l.saldo > 0), alerta = ltVivos.filter(l => ["vencido", "por_vencer"].includes(l.estado));
   setView(`
-  <div class="top"><div><h1>Inventario</h1><p>Lo que hay en bodega hoy. El saldo sale del kárdex: nunca se edita a mano.</p></div>
-    ${has("almacen") ? `<div class="row"><button class="btn" id="nProd">${ico("plus")}Nuevo producto</button><button class="btn pri" id="nMov">Registrar movimiento</button></div>` : ""}</div>
+  <div class="top"><div><h1>Inventario <span class="chip ${INV.live ? "c-ok" : ""}" id="invLive" style="vertical-align:middle;font-family:var(--font);letter-spacing:0">${INV.live ? "<i></i>En vivo" : "Actualice para ver cambios"}</span></h1>
+    <p>Lo que hay en bodega ahora. Cada entrada y salida queda en el kárdex; el saldo nunca se edita a mano.</p></div>
+    <div class="row inv-acc">
+      <button class="btn pri" id="bScan">${ico("qr")}Escanear</button>
+      ${alm ? `<button class="btn" id="bEnt">${ico("down")}Entrada</button><button class="btn" id="bSal">${ico("up")}Salida</button>` : ""}
+    </div></div>
+  ${alm ? `<div class="row inv-sec"><button class="btn sm" id="bNuevo">${ico("plus")}Nuevo producto</button><button class="btn sm" id="bImp">${ico("upload")}Cargar desde Excel</button><button class="btn sm" id="bEtq">${ico("print")}Etiquetas QR</button></div>` : ""}
   <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="lb">Productos</div><div class="vl tnum">${ex.length}</div><div class="sub">${cats.length} categorías</div></div>
+    <div class="card kpi"><div class="lb">Productos</div><div class="vl tnum">${ex.length}</div><div class="sub">${ex.filter(e => +e.saldo > 0).length} con existencias</div></div>
     ${isInterno() ? `<div class="card kpi"><div class="lb">Valor en bodega</div><div class="vl tnum">${money(valor)}</div><div class="sub">a costo promedio</div></div>` : ""}
-    <div class="card kpi"><div class="lb">Bajo el mínimo</div><div class="vl tnum" style="color:${bajo.length ? "var(--bad)" : "inherit"}">${bajo.length}</div><div class="sub">conviene reponer</div></div>
-    <div class="card kpi"><div class="lb">Sin movimiento</div><div class="vl tnum">${quietos.length}</div><div class="sub">más de 60 días con saldo</div></div>
+    <div class="card kpi"><div class="lb">Por reponer</div><div class="vl tnum" style="color:${reponer.length ? "var(--bad)" : "inherit"}">${reponer.length}</div><div class="sub">en o bajo el punto de reorden</div></div>
+    <div class="card kpi"><div class="lb">Lotes en alerta</div><div class="vl tnum" style="color:${alerta.length ? "var(--warn)" : "inherit"}">${alerta.length}</div><div class="sub">${ltVivos.filter(l => l.estado === "vencido").length} vencidos · ${ltVivos.filter(l => l.estado === "por_vencer").length} por vencer</div></div>
   </div>
-  <div class="card"><div class="hd" style="flex-wrap:wrap"><input class="in" id="iq" placeholder="Buscar producto, código o ubicación" style="max-width:380px">
-    <div class="row"><select class="in" id="ic" style="width:auto"><option value="">Todas las categorías</option>${cats.map(c => `<option>${esc(c)}</option>`).join("")}</select>
-    <label class="row small" style="gap:6px"><input type="checkbox" id="ib"> Solo bajo mínimo</label></div></div>
-  <div id="itb"></div></div>
-  <div class="banner info" style="margin-top:14px">Cantidades de ejemplo (simuladas) hasta que Almacén cargue el inventario real de Masser.</div>`);
-  const draw = () => {
-    const t = $("#iq").value.toLowerCase(), c = $("#ic").value, b = $("#ib").checked;
-    const f = ex.filter(e => (!c || e.categoria === c) && (!b || e.bajo_minimo) && (!t || [e.nombre, e.codigo, e.ubicacion].join(" ").toLowerCase().includes(t)));
-    $("#itb").innerHTML = f.length ? `<div class="tblwrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Ubicación</th><th class=r>Saldo</th><th class=r>Mínimo</th>${isInterno() ? "<th class=r>Costo prom.</th><th class=r>Valor</th>" : ""}<th>Estado</th></tr></thead><tbody>
-      ${f.map(e => `<tr class="click" data-p="${e.producto_id}"><td class="mono small">${esc(e.codigo)}</td><td><div style="font-weight:600">${esc(e.nombre)}</div><div class="small muted">${esc(e.categoria || "")}${e.es_quimico ? " · químico" : ""}</div></td>
-        <td class="small ink2">${esc(e.ubicacion || "—")}</td><td class="r tnum"><b>${num(e.saldo, 2)}</b> <span class="small muted">${esc(e.unidad)}</span></td><td class="r tnum muted">${num(e.stock_minimo, 2)}</td>
-        ${isInterno() ? `<td class="r tnum">${money(e.costo_promedio)}</td><td class="r tnum">${money(e.valor_inventario)}</td>` : ""}
-        <td>${+e.saldo <= 0 ? '<span class="chip c-bad"><i></i>Agotado</span>' : e.bajo_minimo ? '<span class="chip c-warn"><i></i>Bajo mínimo</span>' : e.dias_sin_movimiento > 60 ? '<span class="chip"><i></i>Sin movimiento</span>' : '<span class="chip c-ok"><i></i>Disponible</span>'}</td></tr>`).join("")}
-      </tbody></table></div>` : `<div class="empty">Sin productos con esos filtros.</div>`;
-    $$("[data-p]").forEach(tr => tr.onclick = () => kardex(ex.find(e => e.producto_id == tr.dataset.p)));
+  <div class="tabs" id="invTabs">${[["existencias", "Existencias"], ["reponer", `Por reponer${reponer.length ? ` (${reponer.length})` : ""}`], ["lotes", `Lotes y vencimientos${alerta.length ? ` (${alerta.length})` : ""}`], ["movimientos", "Movimientos"]].map(([k, t]) => `<button data-t="${k}" class="${INV.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+  <div id="invBody"></div>
+  ${ex.length && ex.every(e => /^(FIL|LUB|BAT|ELE|SEG|HER|QUI|LLA|TOR|REP)-0/.test(e.codigo)) ? `<div class="banner info" style="margin-top:14px">Cantidades de ejemplo hasta que Almacén cargue el inventario real con «Cargar desde Excel».</div>` : ""}`);
+
+  const tabla = () => {
+    const t = INV.q.toLowerCase();
+    const f = ex.filter(e => (!INV.cat || e.categoria === INV.cat) && (!INV.solo || R[e.producto_id]?.reponer) && (!t || [e.nombre, e.codigo, e.ubicacion, e.codigo_barras].join(" ").toLowerCase().includes(t)));
+    const chip = e => { const r = R[e.producto_id]; return +e.saldo <= 0 ? '<span class="chip c-bad"><i></i>Agotado</span>' : r?.reponer ? '<span class="chip c-warn"><i></i>Reponer</span>' : e.dias_sin_movimiento > 60 ? '<span class="chip"><i></i>Sin movimiento</span>' : '<span class="chip c-ok"><i></i>Disponible</span>'; };
+    $("#invRows").innerHTML = f.length ? `<div class="tblwrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Ubicación</th><th class=r>Saldo</th><th class=r>Reorden</th>${isInterno() ? "<th class=r>Valor</th>" : ""}<th>Estado</th></tr></thead><tbody>
+      ${f.map(e => `<tr class="click" data-p="${e.producto_id}"><td class="mono small">${esc(e.codigo)}</td><td><div style="font-weight:600">${esc(e.nombre)}</div><div class="small muted">${esc(e.categoria || "")}${e.maneja_lotes ? " · por lote" : ""}${e.es_quimico ? " · químico" : ""}</div></td>
+        <td class="small ink2">${esc(e.ubicacion || "—")}</td><td class="r tnum"><b>${num(e.saldo, 2)}</b> <span class="small muted">${esc(e.unidad)}</span></td>
+        <td class="r tnum muted">${R[e.producto_id] ? num(R[e.producto_id].punto_efectivo, 1) : "—"}</td>
+        ${isInterno() ? `<td class="r tnum">${money(e.valor_inventario)}</td>` : ""}<td>${chip(e)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Sin productos con esos filtros.</div>`;
+    $$("#invRows [data-p]").forEach(tr => tr.onclick = () => ficha(ex.find(e => e.producto_id == tr.dataset.p)));
   };
-  ["#iq", "#ic", "#ib"].forEach(s => $(s).addEventListener("input", draw)); draw();
-  if (has("almacen")) {
-    $("#nMov").onclick = () => modal("Registrar movimiento", `<div class="stack">
-      <label class="f">Producto<select class="in" id="mp">${ex.map(e => `<option value="${e.producto_id}">${esc(e.codigo)} · ${esc(e.nombre)} (saldo ${num(e.saldo, 2)})</option>`).join("")}</select></label>
-      <label class="f">Tipo<select class="in" id="mt"><option value="entrada_inicial">Carga inicial / entrada</option><option value="ajuste">Ajuste por conteo físico (+ o −)</option><option value="devolucion">Devolución a bodega</option></select></label>
-      <div class="fgrid"><label class="f">Cantidad<input class="in" type="number" step="any" id="mc"></label><label class="f"><span>Costo unitario <span class="opt">opcional</span></span><input class="in" type="number" min="0" step="any" id="mu"></label></div>
-      <label class="f"><span>Nota <span class="opt" id="mno">opcional</span></span><input class="in" id="mn" placeholder="Ej.: conteo físico del 30 de noviembre"></label>
-      <p class="hint" style="margin:0">Las entradas por compra y las salidas por despacho las registra el flujo automáticamente.</p></div>`,
-      [{ t: "Cancelar", v: false }, { t: "Registrar", cls: "pri", run: async ov => { await rpc("registrar_movimiento", { p_producto: +$("#mp", ov).value, p_tipo: $("#mt", ov).value, p_cantidad: +$("#mc", ov).value, p_costo: $("#mu", ov).value === "" ? null : +$("#mu", ov).value, p_nota: $("#mn", ov).value || null }); toast("Movimiento registrado"); vInventario(); } }]);
-    $("#nProd").onclick = () => modal("Nuevo producto", `<div class="fgrid">
-      <label class="f">Código<input class="in mono" id="pc" placeholder="FIL-003"></label><label class="f">Unidad<input class="in" id="pu" value="Unidad"></label>
-      <label class="f full">Nombre<input class="in" id="pn"></label><label class="f">Categoría<input class="in" id="pk" list="pcats"></label>
-      <label class="f">Ubicación<input class="in" id="pl" placeholder="Estantería C-03"></label><label class="f">Stock mínimo<input class="in" type="number" min="0" id="pm" value="0"></label>
-      <label class="row small" style="gap:6px;align-self:end;padding-bottom:10px"><input type="checkbox" id="pq"> Es químico (exige FDS)</label>
-      <datalist id="pcats">${cats.map(c => `<option>${esc(c)}</option>`).join("")}</datalist></div>`,
-      [{ t: "Cancelar", v: false }, { t: "Crear", cls: "pri", run: async ov => { if (!$("#pc", ov).value.trim() || !$("#pn", ov).value.trim()) throw new Error("Código y nombre son obligatorios"); await q(sb.from("productos").insert({ codigo: $("#pc", ov).value.trim().toUpperCase(), nombre: $("#pn", ov).value.trim(), unidad: $("#pu", ov).value.trim() || "Unidad", categoria: $("#pk", ov).value.trim() || null, ubicacion: $("#pl", ov).value.trim() || null, stock_minimo: +$("#pm", ov).value || 0, es_quimico: $("#pq", ov).checked })); toast("Producto creado"); vInventario(); } }]);
+
+  const pintar = () => {
+    const B = $("#invBody");
+    if (INV.tab === "existencias") {
+      B.innerHTML = `<div class="card"><div class="hd" style="flex-wrap:wrap"><input class="in" id="iq" placeholder="Buscar por nombre, código, código de barras o ubicación" style="max-width:420px" value="${esc(INV.q)}">
+        <div class="row"><select class="in" id="ic" style="width:auto"><option value="">Todas las categorías</option>${cats.map(c => `<option ${c === INV.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="ib" ${INV.solo ? "checked" : ""}> Solo por reponer</label></div></div><div id="invRows"></div></div>`;
+      $("#iq").oninput = e => { INV.q = e.target.value; tabla(); };
+      $("#ic").onchange = e => { INV.cat = e.target.value; tabla(); };
+      $("#ib").onchange = e => { INV.solo = e.target.checked; tabla(); };
+      tabla();
+    }
+    if (INV.tab === "reponer") {
+      const lista = ro.filter(r => INV.todos || r.reponer).sort((a, b) => (b.reponer - a.reponer) || (a.dias_de_cobertura ?? 1e9) - (b.dias_de_cobertura ?? 1e9));
+      B.innerHTML = `<div class="card"><div class="hd" style="flex-wrap:wrap"><div><h3>Qué conviene pedir</h3><div class="small muted">Seleccione hasta 5 y cree la requisición de reposición con las cantidades sugeridas.</div></div>
+        <div class="row"><label class="row small" style="gap:6px"><input type="checkbox" id="rTodos" ${INV.todos ? "checked" : ""}> Ver todos los productos</label><button class="btn pri sm" id="rPedir" disabled>Pedir seleccionados</button></div></div>
+        ${lista.length ? `<div class="tblwrap"><table><thead><tr><th></th><th>Producto</th><th class=r>Saldo</th><th class=r>Consumo / semana</th><th class=r>Días de entrega</th><th class=r>Stock de seguridad</th><th class=r>Punto de reorden</th><th class=r>Alcanza para</th><th class=r>Sugerido</th></tr></thead><tbody>
+        ${lista.map(r => `<tr><td><input type="checkbox" data-sel="${r.producto_id}" aria-label="Seleccionar ${esc(r.nombre)}"></td>
+          <td><div style="font-weight:600">${esc(r.nombre)}</div><div class="small muted mono">${esc(r.codigo)}${r.con_historia ? "" : ' · <span style="font-family:var(--font)">sin historia: usa el stock mínimo</span>'}</div></td>
+          <td class="r tnum"><b style="color:${r.reponer ? "var(--bad)" : "inherit"}">${num(r.saldo, 2)}</b></td><td class="r tnum">${num(r.consumo_semanal, 2)}</td><td class="r tnum">${num(r.lead_time)}</td>
+          <td class="r tnum">${num(r.stock_seguridad, 1)}</td><td class="r tnum"><b>${num(r.punto_efectivo, 1)}</b></td><td class="r tnum">${r.dias_de_cobertura == null ? "—" : num(r.dias_de_cobertura) + " días"}</td>
+          <td class="r tnum"><b>${num(r.sugerido)}</b> <span class="small muted">${esc(r.unidad)}</span></td></tr>`).join("")}</tbody></table></div>`
+        : `<div class="empty">Nada por reponer: todos los productos están sobre su punto de reorden.</div>`}
+        <div class="bd small ink2" style="border-top:1px solid var(--line)"><b>Cómo se calcula.</b> Con el consumo de las últimas ${S.cfg.inv_semanas ?? 12} semanas: <span class="mono">punto de reorden = consumo diario × días de entrega + stock de seguridad</span>, y <span class="mono">stock de seguridad = ${num(S.cfg.inv_z ?? 1.65, 2)} × desviación del consumo diario × √días de entrega</span> (95 % de nivel de servicio). Se usa el mayor entre ese punto y el stock mínimo. La cantidad sugerida cubre ${S.cfg.inv_cobertura_dias ?? 30} días de consumo.</div></div>`;
+      $("#rTodos").onchange = e => { INV.todos = e.target.checked; pintar(); };
+      const sel = () => $$("[data-sel]:checked").map(c => c.dataset.sel);
+      $$("[data-sel]").forEach(c => c.onchange = () => { const s = sel(); if (s.length > 5) { c.checked = false; toast("Máximo 5 ítems por requisición", true); } $("#rPedir").disabled = !sel().length; });
+      $("#rPedir").onclick = () => { window.__prefill = sel().map(id => ({ producto_id: +id, cantidad: Math.max(R[id].sugerido || 1, 1) })); location.hash = "#/nueva"; };
+    }
+    if (INV.tab === "lotes") {
+      const f = ltVivos.filter(l => INV.lotes === "todos" || (INV.lotes === "alerta" ? ["vencido", "por_vencer"].includes(l.estado) : l.estado === INV.lotes));
+      B.innerHTML = `<div class="card"><div class="hd" style="flex-wrap:wrap"><div><h3>Lotes con existencias</h3><div class="small muted">Las salidas toman primero el lote que vence antes. Avisa ${S.cfg.inv_alerta_vence ?? 30} días antes.</div></div>
+        <div class="seg" id="lSeg">${[["alerta", "En alerta"], ["vencido", "Vencidos"], ["todos", "Todos"]].map(([k, t]) => `<button data-l="${k}" class="${INV.lotes === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+        ${f.length ? `<div class="tblwrap"><table><thead><tr><th>Producto</th><th>Lote</th><th>Vence</th><th class=r>Saldo</th><th>Estado</th>${alm ? "<th></th>" : ""}</tr></thead><tbody>
+        ${f.map(l => `<tr><td><div style="font-weight:600">${esc(l.producto)}</div><div class="small muted mono">${esc(l.producto_codigo)}</div></td><td class="mono">${esc(l.lote)}</td>
+          <td>${fdate(l.vence)}<div class="small muted">${l.dias_para_vencer == null ? "" : l.dias_para_vencer < 0 ? `hace ${-l.dias_para_vencer} días` : `en ${l.dias_para_vencer} días`}</div></td>
+          <td class="r tnum"><b>${num(l.saldo, 2)}</b> <span class="small muted">${esc(l.unidad)}</span></td><td><span class="chip ${LOTE_EST[l.estado][1]}"><i></i>${LOTE_EST[l.estado][0]}</span></td>
+          ${alm ? `<td class="r">${l.estado === "vencido" ? `<button class="btn sm danger" data-baja="${l.lote_id}">Dar de baja</button>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`
+        : `<div class="empty">${INV.lotes === "alerta" ? "Ningún lote vencido ni por vencer." : "No hay lotes con existencias."}</div>`}</div>`;
+      $$("#lSeg button").forEach(b => b.onclick = () => { INV.lotes = b.dataset.l; pintar(); });
+      $$("[data-baja]").forEach(b => b.onclick = () => { const l = lt.find(x => x.lote_id == b.dataset.baja); movimiento({ modo: "salida", sub: "baja", producto: ex.find(e => e.producto_id === l.producto_id), lote_id: l.lote_id, cantidad: +l.saldo, nota: `Lote ${l.lote} vencido el ${fdate(l.vence)}` }); });
+    }
+    if (INV.tab === "movimientos") {
+      B.innerHTML = `<div class="card"><div class="hd"><h3>Últimos movimientos</h3><span class="small muted">${INV.live ? "Se actualiza solo" : ""}</span></div><div id="movRows">${loading()}</div></div>`;
+      q(sb.from("movimientos_inventario").select("id,fecha,tipo,cantidad,nota,recibe,centro_costo,factura_numero,requisicion_id,producto_id,lote_id,productos(codigo,nombre,unidad),lotes(codigo)").order("fecha", { ascending: false }).order("id", { ascending: false }).limit(80))
+        .then(ms => { $("#movRows") && ($("#movRows").innerHTML = ms.length ? `<div class="tblwrap"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Movimiento</th><th class=r>Cantidad</th><th>Detalle</th></tr></thead><tbody>
+          ${ms.map(m => `<tr><td class="small">${fdt(m.fecha)}</td><td><div style="font-weight:600">${esc(m.productos?.nombre || "")}</div><div class="small muted mono">${esc(m.productos?.codigo || "")}${m.lotes ? ` · lote ${esc(m.lotes.codigo)}` : ""}</div></td>
+            <td><span class="chip ${m.cantidad > 0 ? "c-ok" : "c-info"}">${TIPO_MOV[m.tipo] || m.tipo}</span></td>
+            <td class="r tnum" style="color:${m.cantidad > 0 ? "var(--ok)" : "var(--ink)"};font-weight:600">${m.cantidad > 0 ? "+" : ""}${num(m.cantidad, 2)}</td>
+            <td class="small ink2">${[m.recibe && "Recibe: " + esc(m.recibe), m.centro_costo && esc(m.centro_costo), m.factura_numero && "Factura " + esc(m.factura_numero), m.nota && esc(m.nota)].filter(Boolean).join(" · ") || "—"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Aún no hay movimientos.</div>`); })
+        .catch(e => $("#movRows") && ($("#movRows").innerHTML = `<div class="banner bad">${esc(e.message)}</div>`));
+    }
+  };
+  $$("#invTabs button").forEach(b => b.onclick = () => { INV.tab = b.dataset.t; $$("#invTabs button").forEach(x => x.classList.toggle("on", x === b)); history.replaceState(null, "", "#/inventario/" + INV.tab); pintar(); });
+  pintar();
+  $("#bScan").onclick = async () => { const p = await escanear(); if (p) ficha(INV.ex.find(e => e.producto_id === p.producto_id) || p); };
+  if (alm) {
+    $("#bEnt").onclick = () => movimiento({ modo: "entrada" });
+    $("#bSal").onclick = () => movimiento({ modo: "salida" });
+    $("#bNuevo").onclick = () => editarProducto();
+    $("#bImp").onclick = () => importarExcel();
+    $("#bEtq").onclick = () => etiquetas(INV.tab === "existencias" ? ex.filter(e => (!INV.cat || e.categoria === INV.cat) && (!INV.q || [e.nombre, e.codigo, e.ubicacion].join(" ").toLowerCase().includes(INV.q.toLowerCase()))) : ex);
+  }
+  if (INV.abrir) {
+    const c = INV.abrir.toUpperCase(); INV.abrir = null;
+    const p = ex.find(e => e.codigo.toUpperCase() === c || e.codigo_barras === c);
+    if (p) ficha(p); else toast(`El código ${c} no está en el inventario`, true);
   }
 }
-async function kardex(p) {
-  const movs = await q(sb.from("movimientos_inventario").select("*").eq("producto_id", p.producto_id).order("fecha", { ascending: false }).limit(50));
-  const T = { entrada_inicial: "Entrada inicial", entrada_compra: "Entrada por compra", devolucion: "Devolución", salida_despacho: "Salida", ajuste: "Ajuste" };
-  modal(`${p.codigo} · ${p.nombre}`, `<div class="row" style="margin-bottom:12px">${'<span class="chip c-brand">Saldo ' + num(p.saldo, 2) + " " + esc(p.unidad) + "</span>"}${p.ubicacion ? `<span class="chip">${esc(p.ubicacion)}</span>` : ""}${isInterno() ? `<span class="chip">Costo prom. ${money(p.costo_promedio)}</span>` : ""}</div>
-    ${movs.length ? `<div class="tblwrap"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class=r>Cant.</th></tr></thead><tbody>${movs.map(m => `<tr><td class="small">${fdt(m.fecha)}</td><td><div>${T[m.tipo]}${m.evita_compra ? ' <span class="chip c-ok">evitó compra</span>' : ""}</div><div class="small muted">${esc(m.nota || "")}</div></td><td class="r tnum" style="color:${m.cantidad > 0 ? "var(--ok)" : "var(--bad)"}">${m.cantidad > 0 ? "+" : ""}${num(m.cantidad, 2)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Sin movimientos.</div>'}`, [{ t: "Cerrar", v: true }]);
+
+/* ---------- ficha del producto ---------- */
+async function ficha(p) {
+  if (!p) return;
+  const [ro, lt, movs] = await Promise.all([
+    q(sb.from("v_reorden").select("*").eq("producto_id", p.producto_id)).then(r => r[0]).catch(() => null),
+    q(sb.from("v_lotes").select("*").eq("producto_id", p.producto_id).gt("saldo", 0).order("vence", { ascending: true, nullsFirst: false })).catch(() => []),
+    q(sb.from("movimientos_inventario").select("fecha,tipo,cantidad,nota,recibe,centro_costo,factura_numero,lotes(codigo)").eq("producto_id", p.producto_id).order("fecha", { ascending: false }).order("id", { ascending: false }).limit(40)),
+  ]);
+  const alm = has("almacen");
+  const body = `
+    <div class="row" style="margin-bottom:12px"><span class="chip c-brand mono">${esc(p.codigo)}</span>${p.ubicacion ? `<span class="chip">${esc(p.ubicacion)}</span>` : ""}${p.codigo_barras ? `<span class="chip mono">${esc(p.codigo_barras)}</span>` : ""}${p.maneja_lotes ? '<span class="chip c-warn">Por lote</span>' : ""}${p.es_quimico ? '<span class="chip c-warn">Químico · FDS</span>' : ""}</div>
+    <div class="fx-stats">
+      <div><span>Saldo</span><b class="tnum">${num(p.saldo, 2)}</b><small>${esc(p.unidad)}</small></div>
+      <div><span>Punto de reorden</span><b class="tnum">${ro ? num(ro.punto_efectivo, 1) : "—"}</b><small>${ro?.con_historia ? "calculado" : "stock mínimo"}</small></div>
+      <div><span>Stock de seguridad</span><b class="tnum">${ro ? num(ro.stock_seguridad, 1) : "—"}</b><small>${ro ? num(ro.lead_time) + " días de entrega" : ""}</small></div>
+      <div><span>Consumo</span><b class="tnum">${ro ? num(ro.consumo_semanal, 1) : "—"}</b><small>por semana${ro?.dias_de_cobertura != null ? ` · alcanza ${num(ro.dias_de_cobertura)} d` : ""}</small></div>
+    </div>
+    ${alm ? `<div class="row" style="margin:14px 0"><button class="btn sm pri" data-f="entrada">${ico("down")}Entrada</button><button class="btn sm" data-f="salida">${ico("up")}Salida</button><button class="btn sm" data-f="ajuste">Ajustar por conteo</button><button class="btn sm" data-f="etq">${ico("print")}Etiqueta</button><button class="btn sm ghost" data-f="editar">Editar</button></div>` : `<div style="height:12px"></div>`}
+    ${lt.length ? `<h4 class="fx-h">Lotes</h4><div class="tblwrap"><table><thead><tr><th>Lote</th><th>Vence</th><th class=r>Saldo</th><th>Estado</th></tr></thead><tbody>${lt.map(l => `<tr><td class="mono">${esc(l.lote)}</td><td>${fdate(l.vence)}</td><td class="r tnum">${num(l.saldo, 2)}</td><td><span class="chip ${LOTE_EST[l.estado][1]}"><i></i>${LOTE_EST[l.estado][0]}</span></td></tr>`).join("")}</tbody></table></div>` : ""}
+    <h4 class="fx-h">Kárdex</h4>
+    ${movs.length ? `<div class="tblwrap" style="max-height:300px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class=r>Cant.</th></tr></thead><tbody>${movs.map(m => `<tr><td class="small">${fdt(m.fecha)}</td><td><div>${TIPO_MOV[m.tipo] || m.tipo}${m.lotes ? ` <span class="chip mono">${esc(m.lotes.codigo)}</span>` : ""}</div><div class="small muted">${[m.recibe && "Recibe: " + esc(m.recibe), m.centro_costo && esc(m.centro_costo), m.factura_numero && "Factura " + esc(m.factura_numero), m.nota && esc(m.nota)].filter(Boolean).join(" · ")}</div></td><td class="r tnum" style="color:${m.cantidad > 0 ? "var(--ok)" : "var(--ink)"};font-weight:600">${m.cantidad > 0 ? "+" : ""}${num(m.cantidad, 2)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="muted small">Sin movimientos.</div>`}`;
+  const pr = modal(`${p.nombre}`, body, [{ t: "Cerrar", v: false }]);
+  const ov = $$(".ov").at(-1);
+  $$("[data-f]", ov).forEach(b => b.onclick = () => {
+    const f = b.dataset.f; ov.querySelector("[data-x]").click();
+    if (f === "etq") etiquetas([p]); else if (f === "editar") editarProducto(p); else movimiento({ modo: f, producto: p });
+  });
+  return pr;
+}
+
+/* ---------- registrar entrada / salida / ajuste ---------- */
+async function movimiento({ modo = "entrada", sub, producto, lote_id, cantidad, nota } = {}) {
+  const ex = INV.ex.length ? INV.ex : await q(sb.from("v_existencias").select("*").order("nombre"));
+  const provs = await q(sb.from("proveedores").select("id,razon_social").eq("activo", true).order("razon_social")).catch(() => []);
+  let P = producto ? ex.find(e => e.producto_id === producto.producto_id) || producto : null, M = modo, lotes = [];
+  const subs = { entrada: [["compra_directa", "Compra directa"], ["entrada_inicial", "Carga inicial"], ["devolucion", "Devolución a bodega"]], salida: [["salida_directa", "Entrega directa"], ["baja", "Baja (daño, vencido, pérdida)"]], ajuste: [["ajuste", "Conteo físico"]] };
+  let T = sub || subs[M][0][0];
+  const body = `<div class="stack mv">
+    <div class="seg" id="mvM">${[["entrada", "Entrada"], ["salida", "Salida"], ["ajuste", "Ajuste"]].map(([k, t]) => `<button type="button" data-m="${k}" class="${M === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="f"><span class="small" style="font-weight:500;color:var(--ink-2)">Producto</span><div class="row" style="flex-wrap:nowrap;gap:8px">
+      <input class="in" id="mvP" list="mvPl" placeholder="Busque por nombre o código" value="${P ? esc(P.codigo + " · " + P.nombre) : ""}" autocomplete="off">
+      <button type="button" class="iconbtn" id="mvScan" title="Escanear" aria-label="Escanear">${ico("qr")}</button></div>
+      <datalist id="mvPl">${ex.map(e => `<option value="${esc(e.codigo + " · " + e.nombre)}">`).join("")}</datalist><div class="small muted" id="mvSaldo"></div></div>
+    <div id="mvF"></div></div>`;
+  const run = async ov => {
+    if (!P) throw new Error("Elija el producto");
+    const v = id => ($("#" + id, ov)?.value ?? "").trim();
+    let cant = +v("mvC"), nt = v("mvN");
+    if (M === "ajuste") { if (v("mvC") === "") throw new Error("Escriba cuánto contó"); cant = +v("mvC") - +P.saldo; if (!cant) throw new Error("El conteo coincide con el saldo: no hay nada que ajustar"); }
+    const pay = { producto: P.producto_id, tipo: M === "ajuste" ? "ajuste" : T, cantidad: cant, nota: nt, costo: v("mvU"), lote: v("mvL"), vence: v("mvV"), lote_id: v("mvLs"), proveedor: v("mvPr"), factura: v("mvFa"), recibe: v("mvR"), centro: v("mvCc") };
+    const r = await rpc("mover_inventario", { p: pay });
+    toast(`${TIPO_MOV[pay.tipo]} registrada · nuevo saldo ${num(r.saldo, 2)} ${P.unidad}`);
+    if (["inventario", "producto"].includes(S.route)) vInventario();
+  };
+  modal("Registrar movimiento", body, [{ t: "Cancelar", v: false }, { t: "Registrar", cls: "pri", run }]);
+  const ov = $$(".ov").at(-1);
+  const campos = async () => {
+    if (P?.maneja_lotes || M !== "entrada") lotes = P ? await q(sb.from("v_lotes").select("*").eq("producto_id", P.producto_id).gt("saldo", 0).order("vence", { ascending: true, nullsFirst: false })).catch(() => []) : [];
+    $("#mvSaldo", ov).innerHTML = P ? `Saldo actual: <b>${num(P.saldo, 2)} ${esc(P.unidad)}</b>${P.ubicacion ? " · " + esc(P.ubicacion) : ""}${P.maneja_lotes ? " · se controla por lote" : ""}` : "";
+    const u = P ? esc(P.unidad) : "";
+    const tipos = subs[M].length > 1 ? `<div class="seg" id="mvT" style="flex-wrap:wrap">${subs[M].map(([k, t]) => `<button type="button" data-t="${k}" class="${T === k ? "on" : ""}">${t}</button>`).join("")}</div>` : "";
+    let h = tipos;
+    if (M === "ajuste") h += `<label class="f">Cantidad contada físicamente <span class="opt">en ${u || "unidades"}</span><input class="in" type="number" min="0" step="any" id="mvC"></label><div class="small" id="mvDif"></div>
+      <label class="f">Motivo<input class="in" id="mvN" value="${esc(nota || "Conteo físico del " + fdate(today()))}"></label>`;
+    else h += `<label class="f">Cantidad${u ? ` <span class="opt">en ${u}</span>` : ""}<input class="in" type="number" min="0.01" step="any" id="mvC" value="${cantidad ?? ""}"></label>`;
+    if (M === "entrada") {
+      if (T === "compra_directa") h += `<div class="fgrid"><label class="f">Costo unitario<input class="in" type="number" min="0" step="any" id="mvU" value="${P && +P.costo_promedio > 0 ? Math.round(P.costo_promedio) : ""}"></label><label class="f">Factura <span class="opt">número</span><input class="in" id="mvFa"></label></div>
+        <label class="f">Proveedor <span class="opt">opcional si hay factura</span><select class="in" id="mvPr"><option value="">—</option>${provs.map(p => `<option value="${p.id}">${esc(p.razon_social)}</option>`).join("")}</select></label>`;
+      if (T === "entrada_inicial") h += `<label class="f">Costo unitario <span class="opt">opcional</span><input class="in" type="number" min="0" step="any" id="mvU"></label>`;
+      if (T !== "devolucion" || P?.maneja_lotes) h += `<div class="fgrid"><label class="f">Lote ${P?.maneja_lotes && T !== "devolucion" ? '<span class="req">*</span>' : '<span class="opt">opcional</span>'}<input class="in mono" id="mvL" list="mvLl" placeholder="Ej. L2411-07"><datalist id="mvLl">${lotes.map(l => `<option value="${esc(l.lote)}">`).join("")}</datalist></label>
+        <label class="f">Vence ${P?.maneja_lotes && T !== "devolucion" ? '<span class="req">*</span>' : '<span class="opt">opcional</span>'}<input class="in" type="date" id="mvV"></label></div>`;
+    }
+    if (M === "salida") {
+      if (T === "salida_directa") h += `<div class="fgrid"><label class="f">Quién recibe <span class="req">*</span><input class="in" id="mvR" placeholder="Nombre"></label><label class="f">Equipo o centro de costo <span class="req">*</span><input class="in" id="mvCc" placeholder="Ej. WCU 322"></label></div>`;
+      if (lotes.length) h += `<label class="f">Lote<select class="in" id="mvLs"><option value="">Automático: primero el que vence antes</option>${lotes.map(l => `<option value="${l.lote_id}" ${l.lote_id == lote_id ? "selected" : ""}>${esc(l.lote)} · vence ${fdate(l.vence)} · quedan ${num(l.saldo, 2)}</option>`).join("")}</select></label>`;
+    }
+    if (M !== "ajuste") h += `<label class="f">${T === "baja" ? 'Motivo <span class="req">*</span>' : 'Nota <span class="opt">opcional</span>'}<input class="in" id="mvN" value="${esc(nota || "")}" placeholder="${T === "baja" ? "Ej. envase roto, vencido" : ""}"></label>`;
+    $("#mvF", ov).innerHTML = h;
+    $$("#mvT button", ov).forEach(b => b.onclick = () => { T = b.dataset.t; campos(); });
+    const c = $("#mvC", ov); if (M === "ajuste" && c && P) c.oninput = () => { const d = +c.value - +P.saldo; $("#mvDif", ov).innerHTML = c.value === "" ? "" : d === 0 ? "Coincide con el saldo." : `Diferencia: <b style="color:${d < 0 ? "var(--bad)" : "var(--ok)"}">${d > 0 ? "+" : ""}${num(d, 2)} ${esc(P.unidad)}</b>`; };
+    requestAnimationFrame(glide);
+  };
+  $$("#mvM button", ov).forEach(b => b.onclick = () => { M = b.dataset.m; T = subs[M][0][0]; $$("#mvM button", ov).forEach(x => x.classList.toggle("on", x === b)); campos(); });
+  $("#mvP", ov).onchange = () => { const c = $("#mvP", ov).value.split(" · ")[0].trim().toUpperCase(); const n = ex.find(e => e.codigo.toUpperCase() === c || e.codigo_barras === c) || null; if (n?.producto_id === P?.producto_id) return; P = n; campos(); };
+  $("#mvScan", ov).onclick = async () => { const p = await escanear(); if (p) { P = ex.find(e => e.producto_id === p.producto_id) || p; $("#mvP", ov).value = P.codigo + " · " + P.nombre; campos(); } };
+  campos();
+}
+
+/* ---------- producto nuevo / editar ---------- */
+function editarProducto(p = null, pre = {}) {
+  const cats = [...new Set(INV.ex.map(e => e.categoria).filter(Boolean))].sort();
+  const v = (k, d = "") => esc(p?.[k] ?? pre[k] ?? d);
+  modal(p ? "Editar producto" : "Nuevo producto", `<div class="fgrid">
+    <label class="f">Código <span class="req">*</span><input class="in mono" id="pc" value="${v("codigo")}" placeholder="FIL-003" ${p ? "disabled" : ""}></label><label class="f">Unidad<input class="in" id="pu" value="${v("unidad", "Unidad")}" list="pul"></label>
+    <label class="f full">Nombre <span class="req">*</span><input class="in" id="pn" value="${v("nombre")}"></label>
+    <label class="f">Categoría<input class="in" id="pk" list="pcats" value="${v("categoria")}"></label><label class="f">Ubicación<input class="in" id="pl" placeholder="Estantería C-03" value="${v("ubicacion")}"></label>
+    <label class="f">Stock mínimo<input class="in" type="number" min="0" id="pm" value="${v("stock_minimo", 0)}"></label><label class="f">Días de entrega del proveedor<input class="in" type="number" min="0" id="pt" value="${v("lead_time_dias")}" placeholder="${S.cfg.inv_lead_dias ?? 5}"></label>
+    <label class="f full">Código de barras del fabricante <span class="opt">opcional</span><div class="row" style="flex-wrap:nowrap;gap:8px"><input class="in mono" id="pb" value="${v("codigo_barras")}"><button type="button" class="iconbtn" id="pbs" aria-label="Escanear código de barras">${ico("qr")}</button></div></label>
+    <label class="row small" style="gap:6px"><input type="checkbox" id="pq" ${(p?.es_quimico ?? pre.es_quimico) ? "checked" : ""}> Es químico (exige FDS)</label>
+    <label class="row small" style="gap:6px"><input type="checkbox" id="pL" ${(p?.maneja_lotes ?? pre.maneja_lotes) ? "checked" : ""}> Se controla por lote y vencimiento</label>
+    <datalist id="pcats">${cats.map(c => `<option>${esc(c)}</option>`).join("")}</datalist><datalist id="pul">${LV1.unidad.map(u => `<option>${u}</option>`).join("")}</datalist></div>`,
+    [{ t: "Cancelar", v: false }, { t: p ? "Guardar" : "Crear", cls: "pri", run: async ov => {
+      const g = id => $("#" + id, ov).value.trim();
+      if (!g("pc") || !g("pn")) throw new Error("Código y nombre son obligatorios");
+      const d = { nombre: g("pn"), unidad: g("pu") || "Unidad", categoria: g("pk") || null, ubicacion: g("pl") || null, stock_minimo: +g("pm") || 0,
+        lead_time_dias: g("pt") === "" ? null : +g("pt"), codigo_barras: g("pb") || null, es_quimico: $("#pq", ov).checked, maneja_lotes: $("#pL", ov).checked || $("#pq", ov).checked };
+      if (p) await q(sb.from("productos").update(d).eq("id", p.producto_id));
+      else await q(sb.from("productos").insert({ ...d, codigo: g("pc").toUpperCase() }));
+      toast(p ? "Producto actualizado" : "Producto creado"); vInventario();
+    } }]);
+  const ov = $$(".ov").at(-1);
+  $("#pq", ov).onchange = e => { if (e.target.checked) $("#pL", ov).checked = true; };
+  $("#pbs", ov).onclick = () => escanear({ crudo: true }).then(t => { if (t) $("#pb", ov).value = t; });
+}
+
+/* ---------- escáner con la cámara (QR y códigos de barras) ---------- */
+async function escanear({ crudo = false } = {}) {
+  const ex = crudo ? [] : (INV.ex.length ? INV.ex : await q(sb.from("v_existencias").select("*")));
+  return new Promise(resolve => {
+    const ov = document.createElement("div"); ov.className = "ov scan-ov";
+    ov.innerHTML = `<div class="modal scan"><div class="hd"><h3>${crudo ? "Escanear código de barras" : "Escanear producto"}</h3><button class="btn ghost sm" data-x aria-label="Cerrar">${ico("x")}</button></div>
+      <div class="bd"><div id="qrv" class="scan-v"><div class="scan-msg">Abriendo la cámara…</div></div>
+      <div class="small muted" style="margin:10px 0 6px">Apunte al QR de la etiqueta o al código de barras. También puede escribirlo o usar un lector USB:</div>
+      <form id="scF" class="row" style="flex-wrap:nowrap;gap:8px"><input class="in mono" id="scI" placeholder="Código" autocomplete="off"><button class="btn pri">Buscar</button></form><div id="scR" style="margin-top:10px"></div></div></div>`;
+    document.body.append(ov);
+    let lector = null, listo = false;
+    const fin = async v => { if (listo) return; listo = true; try { if (lector?.isScanning) await lector.stop(); } catch { } ov.remove(); resolve(v); };
+    const buscar = txt => {
+      let c = String(txt || "").trim(); if (!c) return;
+      if (crudo) return fin(c);
+      const m = c.match(/#\/producto\/([^?#\s]+)/); if (m) c = decodeURIComponent(m[1]);
+      const p = ex.find(e => e.codigo.toUpperCase() === c.toUpperCase() || (e.codigo_barras && e.codigo_barras === c));
+      if (p) { navigator.vibrate?.(60); return fin(p); }
+      $("#scR", ov).innerHTML = `<div class="banner warn"><div>El código <b class="mono">${esc(c)}</b> no está registrado.${has("almacen") ? ` <button type="button" class="btn sm" id="scN" style="margin-left:6px">Crear producto con este código</button>` : ""}</div></div>`;
+      $("#scN", ov)?.addEventListener("click", () => { fin(null); editarProducto(null, /^\d{8,14}$/.test(c) ? { codigo_barras: c } : { codigo: c.toUpperCase() }); });
+    };
+    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-x]")) fin(null); });
+    $("#scF", ov).onsubmit = e => { e.preventDefault(); buscar($("#scI", ov).value); };
+    setTimeout(() => $("#scI", ov)?.focus(), 50);
+    cargarScript("vendor/html5-qrcode.min.js").then(async () => {
+      if (listo) return;
+      const F = window.Html5QrcodeSupportedFormats;
+      lector = new Html5Qrcode("qrv", { verbose: false, formatsToSupport: [F.QR_CODE, F.EAN_13, F.EAN_8, F.CODE_128, F.CODE_39, F.UPC_A, F.UPC_E], experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+      let ultimo = "";
+      await lector.start({ facingMode: "environment" }, { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * .72); return { width: s, height: s }; } },
+        t => { if (t !== ultimo) { ultimo = t; buscar(t); } }, () => { });
+    }).catch(e => { const m = $(".scan-msg", ov) || $("#qrv", ov); if (m) m.innerHTML = `<div class="scan-msg">No se pudo abrir la cámara${/Permission|NotAllowed/i.test(String(e)) ? ": dé permiso de cámara al navegador" : ""}. Escriba el código abajo.</div>`; });
+  });
+}
+
+/* ---------- etiquetas QR para imprimir ---------- */
+async function etiquetas(lista) {
+  if (!lista?.length) return toast("No hay productos para imprimir", true);
+  await cargarScript("vendor/qrcode-generator.js");
+  const qr = t => { const g = qrcode(0, "M"); g.addData(t); g.make(); return g.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
+  const w = document.createElement("div"); w.className = "print-wrap";
+  const pintar = tam => { $(".etq-grid", w).className = "etq-grid " + tam; };
+  w.innerHTML = `<div class="print-bar"><b>${lista.length} etiqueta${lista.length > 1 ? "s" : ""}</b>
+    <div class="seg" id="etT"><button class="on" data-s="m">Medianas (3 por fila)</button><button data-s="s">Pequeñas (4 por fila)</button></div>
+    <span class="small muted">Al escanearlas con la cámara del celular abren el producto en Trazo.</span>
+    <div class="row" style="margin-left:auto"><button class="btn" data-c>Cerrar</button><button class="btn pri" data-p>${ico("print")}Imprimir</button></div></div>
+    <div class="etq-grid m">${lista.map(p => `<div class="etq"><div class="etq-qr">${qr(urlProducto(p.codigo))}</div><div class="etq-t"><b class="mono">${esc(p.codigo)}</b><span>${esc(p.nombre)}</span>${p.ubicacion ? `<small>${esc(p.ubicacion)}</small>` : ""}<em>Masser · Trazo</em></div></div>`).join("")}</div>`;
+  document.body.append(w); document.body.classList.add("imprimiendo");
+  $("[data-c]", w).onclick = () => { w.remove(); document.body.classList.remove("imprimiendo"); };
+  $("[data-p]", w).onclick = () => print();
+  $$("#etT button", w).forEach(b => b.onclick = () => { $$("#etT button", w).forEach(x => x.classList.toggle("on", x === b)); pintar(b.dataset.s); requestAnimationFrame(glide); });
+  requestAnimationFrame(glide);
+}
+
+/* ---------- carga masiva desde Excel ---------- */
+const PLANTILLA = [["codigo", "Código *"], ["nombre", "Nombre *"], ["unidad", "Unidad"], ["categoria", "Categoría"], ["ubicacion", "Ubicación"], ["stock_minimo", "Stock mínimo"],
+  ["es_quimico", "Es químico (Sí/No)"], ["lead_time_dias", "Días de entrega"], ["codigo_barras", "Código de barras"], ["saldo_inicial", "Saldo inicial"], ["costo_unitario", "Costo unitario"], ["lote", "Lote"], ["vence", "Vence (AAAA-MM-DD)"]];
+function columnaDe(h) {
+  const n = norm(h).replace(/ /g, "");
+  if (n.startsWith("codigodebarras") || n.startsWith("barras") || n === "ean") return "codigo_barras";
+  if (n.startsWith("codigo") || n === "cod" || n === "referencia") return "codigo";
+  if (n.startsWith("nombre") || n.startsWith("descripcion") || n.startsWith("producto")) return "nombre";
+  if (n.startsWith("unidad")) return "unidad";
+  if (n.startsWith("categoria")) return "categoria";
+  if (n.startsWith("ubicacion")) return "ubicacion";
+  if (n.startsWith("stockminimo") || n === "minimo") return "stock_minimo";
+  if (n.includes("quimico")) return "es_quimico";
+  if (n.startsWith("diasdeentrega") || n.startsWith("leadtime") || n.startsWith("tiempodeentrega")) return "lead_time_dias";
+  if (n.startsWith("saldo") || n.startsWith("cantidad") || n.startsWith("existencia")) return "saldo_inicial";
+  if (n.startsWith("costo") || n.startsWith("precio") || n.startsWith("valorunitario")) return "costo_unitario";
+  if (n === "lote" || n.startsWith("lote")) return "lote";
+  if (n.startsWith("vence") || n.startsWith("vencimiento") || n.startsWith("fechadevenc")) return "vence";
+  return null;
+}
+const aNum = v => { if (v === "" || v == null) return null; if (typeof v === "number") return v; let s = String(v).trim().replace(/[\s$]/g, "");
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else if (s.includes(",") && !s.includes(".")) s = s.replace(",", "."); else s = s.replace(/,/g, "");
+  const n = Number(s); return isNaN(n) ? NaN : n; };
+const aFecha = v => { if (v === "" || v == null) return null; if (v instanceof Date) return isNaN(v) ? NaN : new Date(v.getTime() - v.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const s = String(v).trim(); let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; return NaN; };
+async function importarExcel() {
+  await cargarScript("vendor/xlsx.mini.min.js");
+  const existentes = new Set(INV.ex.map(e => e.codigo.toUpperCase()));
+  let filas = [];
+  modal("Cargar inventario desde Excel", `<div class="stack">
+    <div class="imp-step"><b>1</b><div>Descargue la plantilla y llénela, una fila por producto. Solo <b>código</b> y <b>nombre</b> son obligatorios. Si ya tiene su propio Excel, también sirve: Trazo reconoce columnas como «Código», «Descripción», «Cantidad» o «Costo».
+      <div style="margin-top:8px"><button type="button" class="btn sm" id="impT">${ico("down")}Descargar plantilla</button></div></div></div>
+    <div class="imp-step"><b>2</b><div>Elija el archivo (.xlsx, .xls o .csv).<input type="file" class="in" id="impF" accept=".xlsx,.xls,.csv" style="margin-top:8px;padding-top:8px;height:auto"></div></div>
+    <div id="impV"></div>
+    <p class="hint" style="margin:0">Si el código ya existe, se actualizan sus datos. El saldo inicial solo se carga en productos que aún no tienen movimientos; para corregir uno existente use un ajuste por conteo.</p></div>`,
+    [{ t: "Cancelar", v: false }, { t: "Importar", cls: "pri", run: async ov => {
+      const val = filas.filter(f => !f._err.length);
+      if (!val.length) throw new Error("No hay filas válidas para importar");
+      let tot = { creados: 0, actualizados: 0, con_saldo: 0, omitidos: [] };
+      for (let i = 0; i < val.length; i += 200) {
+        const r = await rpc("importar_productos", { p_filas: val.slice(i, i + 200).map(({ _err, _warn, _fila, ...x }) => x) });
+        tot.creados += r.creados; tot.actualizados += r.actualizados; tot.con_saldo += r.con_saldo; tot.omitidos.push(...r.omitidos);
+      }
+      toast(`Listo: ${tot.creados} nuevos, ${tot.actualizados} actualizados, ${tot.con_saldo} con saldo inicial`);
+      if (tot.omitidos.length) setTimeout(() => modal("Filas con observaciones", `<ul class="small">${tot.omitidos.map(o => `<li><b class="mono">${esc(o.codigo || "—")}</b>: ${esc(o.motivo)}</li>`).join("")}</ul>`, [{ t: "Entendido", cls: "pri", v: true }]), 300);
+      vInventario();
+    } }]);
+  const ov = $$(".ov").at(-1);
+  $("#impT", ov).onclick = () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([PLANTILLA.map(c => c[1]), ["FIL-001", "Filtro de aceite motor diésel", "Unidad", "Filtros", "Estantería C-03", 4, "No", 5, "", 12, 48000, "", ""],
+      ["QUI-010", "Desengrasante industrial", "Galón", "Químicos", "Zona químicos Q-01", 2, "Sí", 7, "", 6, 65000, "L2411-07", "2027-05-31"]]);
+    ws["!cols"] = PLANTILLA.map(c => ({ wch: Math.max(c[1].length + 2, 12) }));
+    XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Cómo llenar la plantilla"], [""], ["Código y Nombre son obligatorios. Borre las dos filas de ejemplo."], ["Es químico: Sí o No. Los químicos se controlan por lote: escriba Lote y Vence."], ["Días de entrega: cuántos días tarda el proveedor (sirve para el punto de reorden)."], ["Saldo inicial y Costo unitario: lo que hay hoy en bodega y cuánto costó cada unidad."], ["Vence: fecha AAAA-MM-DD o DD/MM/AAAA."], ["Código de barras: el que trae el producto de fábrica, si lo tiene."]]), "Instrucciones");
+    XLSX.writeFile(wb, "Plantilla_inventario_Trazo.xlsx");
+  };
+  $("#impF", ov).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]], raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true });
+      const hi = raw.findIndex(r => r.some(c => columnaDe(c) === "codigo") && r.some(c => columnaDe(c) === "nombre"));
+      if (hi < 0) throw new Error("No encontré las columnas «Código» y «Nombre» en la primera hoja");
+      const map = raw[hi].map(columnaDe), vistos = new Set();
+      filas = raw.slice(hi + 1).filter(r => r.some(c => String(c).trim())).map((r, i) => {
+        const o = { _fila: hi + i + 2, _err: [], _warn: [] };
+        map.forEach((k, j) => { if (k && o[k] == null) o[k] = r[j]; });
+        o.codigo = String(o.codigo ?? "").trim().toUpperCase(); o.nombre = String(o.nombre ?? "").trim();
+        ["unidad", "categoria", "ubicacion", "codigo_barras", "lote"].forEach(k => o[k] = o[k] == null ? "" : String(o[k]).trim());
+        if (!o.codigo) o._err.push("sin código"); if (!o.nombre) o._err.push("sin nombre");
+        if (o.codigo && vistos.has(o.codigo)) o._err.push("código repetido en el archivo"); vistos.add(o.codigo);
+        ["stock_minimo", "lead_time_dias", "saldo_inicial", "costo_unitario"].forEach(k => { const n = aNum(o[k]); if (Number.isNaN(n)) { o._err.push(`${k.replace(/_/g, " ")} no es un número`); o[k] = null; } else o[k] = n; });
+        o.es_quimico = /^(si|sí|s|x|1|true|verdadero|yes)$/i.test(String(o.es_quimico ?? "").trim());
+        const fv = aFecha(o.vence); if (Number.isNaN(fv)) { o._err.push("fecha de vencimiento no válida"); o.vence = null; } else o.vence = fv;
+        if (o.es_quimico && o.saldo_inicial > 0 && (!o.lote || !o.vence)) o._warn.push("químico sin lote o vencimiento");
+        if (o.saldo_inicial > 0 && o.costo_unitario == null) o._warn.push("sin costo: no suma al valor");
+        return o;
+      });
+      const ok = filas.filter(f => !f._err.length), nuevos = ok.filter(f => !existentes.has(f.codigo)).length;
+      $("#impV", ov).innerHTML = `<div class="row" style="gap:6px;margin-bottom:8px"><span class="chip c-ok">${ok.length} válidas</span><span class="chip c-brand">${nuevos} nuevas</span><span class="chip">${ok.length - nuevos} ya existen</span>${filas.length - ok.length ? `<span class="chip c-bad">${filas.length - ok.length} con errores</span>` : ""}<span class="chip">${ok.filter(f => f.saldo_inicial > 0).length} con saldo</span></div>
+        <div class="tblwrap" style="max-height:260px;overflow:auto"><table><thead><tr><th>Fila</th><th>Código</th><th>Nombre</th><th class=r>Saldo</th><th>Observación</th></tr></thead><tbody>${filas.slice(0, 200).map(f => `<tr><td class="small muted">${f._fila}</td><td class="mono small">${esc(f.codigo)}</td><td class="small">${esc(f.nombre)}</td><td class="r tnum small">${f.saldo_inicial ?? ""}</td>
+          <td class="small">${f._err.length ? `<span style="color:var(--bad)">${f._err.join(", ")}</span>` : f._warn.length ? `<span style="color:var(--warn)">${f._warn.join(", ")}</span>` : existentes.has(f.codigo) ? "actualiza" : "nuevo"}</td></tr>`).join("")}</tbody></table></div>`;
+    } catch (err) { filas = []; $("#impV", ov).innerHTML = `<div class="banner bad">${esc(err.message)}</div>`; }
+  };
+}
+
+/* ---------- tiempo real ---------- */
+let canalInv = null;
+function tiempoReal() {
+  if (canalInv || /^(localhost|127\.)/.test(location.hostname) || !sb.channel) return;
+  const aviso = m => {
+    if (["inventario", "producto"].includes(S.route)) { clearTimeout(INV.t); INV.t = setTimeout(() => { if (!$(".ov") && !$(".print-wrap")) vInventario(); }, 700); }
+    if (m && m.usuario !== S.uid && ["inventario", "producto"].includes(S.route)) {
+      const p = INV.ex.find(e => e.producto_id === m.producto_id);
+      toast(`${TIPO_MOV[m.tipo] || "Movimiento"}: ${m.cantidad > 0 ? "+" : ""}${num(m.cantidad, 2)} ${p ? p.unidad + " · " + p.nombre : ""}`);
+    }
+  };
+  canalInv = sb.channel("trazo-inventario")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "movimientos_inventario" }, x => aviso(x.new))
+    .on("postgres_changes", { event: "*", schema: "public", table: "productos" }, () => aviso(null))
+    .subscribe(st => { INV.live = st === "SUBSCRIBED"; const c = $("#invLive"); if (c) { c.className = "chip " + (INV.live ? "c-ok" : ""); c.innerHTML = INV.live ? "<i></i>En vivo" : "Actualice para ver cambios"; } });
 }
 
 /* =====================================================================
