@@ -470,6 +470,62 @@ tbody tr.click td{transition:background .2s}
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--hi),var(--shadow);backdrop-filter:blur(16px);animation:pop .5s var(--spring)}
 @media (max-width:980px){.iconbtn{width:44px;height:44px}.btn{min-height:44px}.btn.sm{min-height:38px}.mobbar a{min-height:48px;justify-content:center}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+
+/* ---------- gráficas de indicadores ---------- */
+:root{--p1:#dc3c3d;--p2:#f2a600;--p3:#257de0;--s1:#257de0;--s2:#f47230;--st-good:#0aac23;--st-warn:#f2a600;--st-crit:#dc3c3d}
+:root[data-theme="dark"]{--p2:#d28e05;--p3:#338ced;--s1:#338ced;--s2:#e76624;--st-warn:#d28e05}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p2:#d28e05;--p3:#338ced;--s1:#338ced;--s2:#e76624;--st-warn:#d28e05}}
+.vz-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+.vz-grid2.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.vz-grid2>*{min-width:0}
+@media (max-width:1000px){.vz-grid2,.vz-grid2.wide{grid-template-columns:1fr}}
+.vz-card .hd{align-items:flex-start}
+.vz-take{font-size:13px;color:var(--ink-2);margin-top:3px}
+.vz{width:100%;height:auto;display:block;overflow:visible}
+.vz text{font-family:var(--font)}
+.vz-grid{stroke:var(--line);stroke-width:1}
+.vz-base{stroke:var(--line-2);stroke-width:1}
+.vz-ax{fill:var(--ink-3);font-size:11px}
+.vz-lab{fill:var(--ink);font-size:13px;font-weight:600}
+.vz-val{fill:var(--ink-2);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.vz-big{fill:var(--ink);font:700 30px var(--display);letter-spacing:-.03em}
+.vz-track{stroke:var(--muted-soft)}
+.vz-ref{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:4 3}
+.vz-whisk{stroke:var(--ink-2);stroke-width:1.5}
+.vz-out{fill:var(--surface);stroke-width:2}
+.vz-col{transform-box:fill-box;transform-origin:50% 100%;animation:vzgrow .8s var(--spring) both;animation-delay:calc(var(--i) * 45ms);transition:opacity .2s,filter .2s}
+.vz-arc{animation:vzdash 1s var(--ease) both;animation-delay:calc(var(--i) * 120ms);transition:stroke-width .25s}
+.vz-arc.vz-hot{stroke-width:32}
+.vz-box{animation:fadein .6s ease both;animation-delay:calc(var(--i) * 120ms)}
+.vz:has(.vz-col.vz-hot) .vz-col:not(.vz-hot){opacity:.45}
+@keyframes vzgrow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes vzdash{from{stroke-dasharray:0 100}}
+.vz-dona{display:grid;grid-template-columns:minmax(130px,170px) 1fr;gap:18px;align-items:center}
+.vz-dona svg{width:100%;height:auto}
+@media (max-width:520px){.vz-dona{grid-template-columns:1fr}.vz-dona svg{max-width:200px;margin:0 auto}}
+.vz-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.vz-leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 30px;white-space:nowrap;gap:10px;align-items:center;font-size:13.5px}
+.vz-leg i,.vz-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.vz-leg b{font-size:15px}
+.vz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+.vz-legend span{display:inline-flex;align-items:center;gap:6px}
+.vz-list{display:flex;flex-direction:column;gap:9px}
+.vz-li{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:4px 12px;align-items:center;font-size:13px;border-radius:10px;padding:3px 6px;margin:0 -6px;transition:background .2s}
+.vz-li:hover,.vz-li.vz-hot{background:var(--surface-2)}
+.vz-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vz-li b{font-size:13px;min-width:44px;text-align:right}
+.vz-sub{grid-column:2/-1;font-size:11.5px;color:var(--ink-3);margin-top:-3px}
+.vz-track-h{position:relative;height:12px;border-radius:99px;background:var(--muted-soft)}
+.vz-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transform-origin:left;animation:vzgrowx .9s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+.vz-refv{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-2);z-index:1;border-radius:2px;opacity:.6}
+@keyframes vzgrowx{from{transform:scaleX(0)}to{transform:none}}
+@media (max-width:600px){.vz-li{grid-template-columns:1fr auto}.vz-track-h{grid-column:1/-1;order:3}.vz-sub{grid-column:1/-1;order:4}}
+.vz-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.4;max-width:260px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink);border:1px solid var(--glass-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--hi),0 10px 28px rgba(15,20,25,.18)}
+.vz-tip b{display:block;margin-bottom:2px}
+.vz-kpi .vl{font-size:32px}
+@media (max-width:600px){.vz-kpi .vl{font-size:23px}.vz-ax{font-size:10.5px}}
+[data-tip]{cursor:default}
 </style>
 
 </head>
@@ -1895,38 +1951,214 @@ async function tabAhp() {
 /* =====================================================================
    INDICADORES
    ===================================================================== */
+/* =====================================================================
+   INDICADORES · gráficas en SVG propias (sin librerías)
+   Colores validados con el verificador de paletas (daltonismo y contraste)
+   ===================================================================== */
+const VZ = {
+  W: 640,
+  fmtM: v => v >= 1e6 ? (v / 1e6).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " M" : v >= 1e3 ? Math.round(v / 1e3) + " mil" : String(Math.round(v)),
+  nice(max) { if (max <= 0) return 1; const p = 10 ** Math.floor(Math.log10(max)), f = max / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; },
+  ticks(max, n = 4) { const st = Math.max(VZ.nice(max / n), 1), k = Math.max(Math.ceil(max / st), 1); return Array.from({ length: k + 1 }, (_, i) => i * st); },
+  tip: (t) => ` data-tip="${esc(t)}"`,
+};
+function vzTipInit() {
+  if ($("#vzTip")) return;
+  const d = document.createElement("div"); d.id = "vzTip"; d.className = "vz-tip hidden"; document.body.append(d);
+  const show = e => { const t = e.target.closest?.("[data-tip]"); if (!t) { d.classList.add("hidden"); $$(".vz-hot").forEach(x => x.classList.remove("vz-hot")); return; }
+    d.innerHTML = t.dataset.tip.split("|").map((x, i) => i ? `<div>${x}</div>` : `<b>${x}</b>`).join(""); d.classList.remove("hidden");
+    $$(".vz-hot").forEach(x => x.classList.remove("vz-hot")); t.classList.add("vz-hot");
+    const r = d.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    d.style.transform = `translate(${x}px,${y}px)`; };
+  document.addEventListener("pointermove", show, { passive: true });
+  document.addEventListener("pointerdown", show, { passive: true });
+  addEventListener("scroll", () => d.classList.add("hidden"), { passive: true });
+}
+// Columnas (apiladas si hay varias series)
+function vzColumnas({ cats, series, h = 240, fmt = v => v }) {
+  const W = VZ.W, L = 40, R = 8, T = 22, B = 28, ih = h - T - B, iw = W - L - R;
+  const tot = cats.map((_, i) => series.reduce((s, se) => s + (se.values[i] || 0), 0));
+  const tk = VZ.ticks(Math.max(...tot, 1)), top = tk.at(-1), bw = Math.min(46, iw / cats.length * .62), step = iw / cats.length;
+  const y = v => T + ih - v / top * ih;
+  let g = tk.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="vz-grid"/><text x="${L - 8}" y="${y(t) + 4}" class="vz-ax" text-anchor="end">${fmt(t)}</text>`).join("");
+  cats.forEach((c, i) => {
+    const x = L + step * i + (step - bw) / 2; let acc = 0;
+    series.forEach((se, k) => {
+      const v = se.values[i] || 0; if (!v) return;
+      const y1 = y(acc + v), hh = Math.max(y(acc) - y1 - (acc ? 2 : 0), 1), last = series.slice(k + 1).every(s => !(s.values[i] || 0));
+      g += `<rect class="vz-col" style="--i:${i}" x="${x}" y="${y1}" width="${bw}" height="${hh}" rx="${last ? 4 : 1.5}" fill="${se.color}"${VZ.tip(`${c}|${se.name}: ${fmt(v)}`)}/>`;
+      acc += v;
+    });
+    if (tot[i]) g += `<text x="${x + bw / 2}" y="${y(tot[i]) - 6}" text-anchor="middle" class="vz-val">${fmt(tot[i])}</text>`;
+    g += `<text x="${x + bw / 2}" y="${h - 8}" text-anchor="middle" class="vz-ax">${esc(c)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${h}" class="vz" role="img">${g}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" class="vz-base"/></svg>`;
+}
+// Dona (participación de pocas partes, con etiquetas)
+function vzDona(parts) {
+  const tot = parts.reduce((s, p) => s + p.value, 0) || 1; let off = 0;
+  const arcs = parts.filter(p => p.value).map((p, i) => {
+    const pct = p.value / tot * 100, len = Math.max(pct - (parts.filter(x => x.value).length > 1 ? .8 : 0), .1);
+    const a = `<circle class="vz-arc" style="--i:${i};--len:${len}" cx="90" cy="90" r="68" pathLength="100" fill="none" stroke="${p.color}" stroke-width="26" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-off + 25}"${VZ.tip(`${p.name}|${p.value} · ${Math.round(pct)} %`)}/>`;
+    off += pct; return a;
+  }).join("");
+  return `<div class="vz-dona"><svg viewBox="0 0 180 180" role="img"><circle cx="90" cy="90" r="68" fill="none" class="vz-track" stroke-width="26"/>${arcs}
+    <text x="90" y="88" text-anchor="middle" class="vz-big">${tot}</text><text x="90" y="108" text-anchor="middle" class="vz-ax">requisiciones</text></svg>
+    <ul class="vz-leg">${parts.map(p => `<li><i style="background:${p.color}"></i><span>${p.name}</span><b class="tnum">${Math.round(p.value / tot * 100)} %</b><span class="muted tnum">${p.value}</span></li>`).join("")}</ul></div>`;
+}
+// Histograma (barras pegadas con separación de 2 px)
+function vzHisto(bins, h = 230) {
+  const W = VZ.W, L = 34, R = 8, T = 22, B = 34, ih = h - T - B, iw = W - L - R, step = iw / bins.length;
+  const tk = VZ.ticks(Math.max(...bins.map(b => b.value), 1)), top = tk.at(-1), y = v => T + ih - v / top * ih;
+  let g = tk.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="vz-grid"/><text x="${L - 8}" y="${y(t) + 4}" class="vz-ax" text-anchor="end">${t}</text>`).join("");
+  bins.forEach((b, i) => {
+    const x = L + step * i + 1, w = step - 2;
+    if (b.value) g += `<rect class="vz-col" style="--i:${i}" x="${x}" y="${y(b.value)}" width="${w}" height="${y(0) - y(b.value)}" rx="3" fill="${b.color}"${VZ.tip(`${b.label} días|${b.value} requisiciones`)}/><text x="${x + w / 2}" y="${y(b.value) - 6}" text-anchor="middle" class="vz-val">${b.value}</text>`;
+    g += `<text x="${x + w / 2}" y="${h - 14}" text-anchor="middle" class="vz-ax">${b.label}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${h}" class="vz" role="img">${g}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" class="vz-base"/><text x="${L + iw / 2}" y="${h - 1}" text-anchor="middle" class="vz-ax">días entre la solicitud y la fecha necesaria</text></svg>`;
+}
+// Diagrama de caja horizontal, con la marca del plazo de cada prioridad
+const cuartil = (s, p) => { if (!s.length) return 0; const i = (s.length - 1) * p, a = Math.floor(i); return s[a] + (s[Math.min(a + 1, s.length - 1)] - s[a]) * (i - a); };
+function vzCajas(groups) {
+  const W = VZ.W, L = 46, R = 16, T = 10, rowH = 54, h = T + groups.length * rowH + 34, iw = W - L - R;
+  const all = groups.flatMap(g => g.values), tk = VZ.ticks(Math.max(...all, ...groups.map(g => g.ref || 0), 1), 5), mx = tk.at(-1);
+  const x = v => L + v / mx * iw;
+  let g = tk.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${h - 30}" class="vz-grid"/><text x="${x(t)}" y="${h - 14}" text-anchor="middle" class="vz-ax">${t}</text>`).join("");
+  groups.forEach((gr, i) => {
+    const cy = T + i * rowH + rowH / 2, s = [...gr.values].sort((a, b) => a - b);
+    g += `<text x="${L - 10}" y="${cy + 4}" text-anchor="end" class="vz-lab">${gr.name}</text>`;
+    if (gr.ref != null) g += `<line x1="${x(gr.ref)}" x2="${x(gr.ref)}" y1="${cy - 20}" y2="${cy + 20}" class="vz-ref"/><text x="${x(gr.ref) + 4}" y="${cy - 13}" class="vz-ax">plazo ${gr.ref} d</text>`;
+    if (!s.length) { g += `<text x="${L + 8}" y="${cy + 4}" class="vz-ax">sin órdenes</text>`; return; }
+    const q1 = cuartil(s, .25), md = cuartil(s, .5), q3 = cuartil(s, .75), iqr = q3 - q1;
+    const lo = s.find(v => v >= q1 - 1.5 * iqr), hi = [...s].reverse().find(v => v <= q3 + 1.5 * iqr);
+    const tip = VZ.tip(`${gr.name} · ${s.length} órdenes|Mediana: ${md.toFixed(1)} días|50 % central: ${q1.toFixed(1)} a ${q3.toFixed(1)} días|Rango sin atípicos: ${lo} a ${hi} días`);
+    g += `<g class="vz-box" style="--i:${i}"${tip}><line x1="${x(lo)}" x2="${x(q1)}" y1="${cy}" y2="${cy}" class="vz-whisk"/><line x1="${x(q3)}" x2="${x(hi)}" y1="${cy}" y2="${cy}" class="vz-whisk"/>
+      <line x1="${x(lo)}" x2="${x(lo)}" y1="${cy - 7}" y2="${cy + 7}" class="vz-whisk"/><line x1="${x(hi)}" x2="${x(hi)}" y1="${cy - 7}" y2="${cy + 7}" class="vz-whisk"/>
+      <rect x="${x(q1)}" y="${cy - 14}" width="${Math.max(x(q3) - x(q1), 2)}" height="28" rx="5" fill="${gr.color}" fill-opacity=".22" stroke="${gr.color}" stroke-width="2"/>
+      <line x1="${x(md)}" x2="${x(md)}" y1="${cy - 14}" y2="${cy + 14}" stroke="${gr.color}" stroke-width="3"/>
+      <rect x="${x(lo) - 6}" y="${cy - 20}" width="${x(hi) - x(lo) + 12}" height="40" fill="transparent"/></g>`;
+    s.filter(v => v < lo || v > hi).forEach(v => g += `<circle cx="${x(v)}" cy="${cy}" r="4" class="vz-out" stroke="${gr.color}"${VZ.tip(`${gr.name}|Atípico: ${v} días`)}/>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${h}" class="vz" role="img">${g}<text x="${L + iw / 2}" y="${h - 1}" text-anchor="middle" class="vz-ax">días hábiles desde la solicitud hasta la orden de compra</text></svg>`;
+}
+// Barras horizontales (lista con nombre, barra y cifra)
+function vzLista(rows, { fmt = v => v, refs = [] } = {}) {
+  const mx = Math.max(...rows.map(r => r.value), ...refs.map(r => r.v), 1);
+  return `<div class="vz-list">${rows.map((r, i) => `<div class="vz-li"${VZ.tip(r.tip || `${r.name}|${fmt(r.value)}`)}><span class="vz-n">${esc(r.name)}</span>
+    <span class="vz-track-h">${refs.map(f => `<i class="vz-refv" style="left:${f.v / mx * 100}%" title="${esc(f.t)}"></i>`).join("")}<span class="vz-fill" style="--i:${i};width:${Math.max(r.value / mx * 100, .8)}%;background:${r.color || "var(--s1)"}"></span></span>
+    <b class="tnum">${fmt(r.value)}</b>${r.sub ? `<span class="vz-sub">${r.sub}</span>` : ""}</div>`).join("")}</div>`;
+}
+const vzTabla = (heads, rows) => `<div class="tblwrap"><table><thead><tr>${heads.map((h, i) => `<th class="${i ? "r" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? "r tnum" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const vzCard = (titulo, dato, cuerpo, tabla, extra = "") => `<div class="card vz-card"><div class="hd"><div style="min-width:0"><h3>${titulo}</h3><div class="vz-take">${dato}</div></div>${tabla ? `<button class="btn sm ghost" data-tabla>Ver tabla</button>` : ""}</div>
+  <div class="bd"><div class="vz-graf">${cuerpo}</div>${tabla ? `<div class="vz-tab hidden">${tabla}</div>` : ""}${extra}</div></div>`;
+
 async function vIndicadores() {
-  const [rows, evit, hist, rk] = await Promise.all([
-    q(sb.from("v_bandeja").select("id,numero,estado,prioridad,sla_dias,creado_en,valor_compra")),
+  const [rows, its, evit, hist, rk] = await Promise.all([
+    q(sb.from("v_bandeja").select("id,numero,estado,prioridad,sla_dias,area,fecha_solicitud,fecha_necesaria,oc_fecha,valor_compra,creado_en")),
+    q(sb.from("requisicion_items").select("requisicion_id,cantidad,precio_estimado")),
     q(sb.from("v_compras_evitadas").select("*")),
     q(sb.from("historial").select("requisicion_id,accion,fecha,a_estado")),
-    q(sb.from("v_ranking_proveedores").select("estado")),
+    q(sb.from("v_ranking_proveedores").select("razon_social,estado,puntaje")).catch(() => []),
   ]);
-  const oc = {}; hist.forEach(h => { if (/^OC /.test(h.accion)) oc[h.requisicion_id] = h.fecha; });
-  const conOc = rows.filter(r => oc[r.id]);
-  const diasHab = (a, b) => { let d = 0, x = new Date(a); const y = new Date(b); while (x < y) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) d++; } return d; };
-  const enSla = conOc.filter(r => diasHab(r.creado_en, oc[r.id]) <= r.sla_dias).length;
-  const evTot = evit.reduce((s, e) => s + +e.valor_evitado, 0), evReq = evit.reduce((s, e) => s + +e.requisiciones, 0);
-  const porEst = Object.keys(ESTADOS).map(k => [k, rows.filter(r => r.estado === k).length]).filter(x => x[1]);
-  const max = Math.max(1, ...porEst.map(x => x[1]));
-  const devs = hist.filter(h => h.accion === "Devuelta para corrección").length;
+  vzTipInit();
+  const valItems = {}; its.forEach(i => valItems[i.requisicion_id] = (valItems[i.requisicion_id] || 0) + (+i.cantidad || 0) * (+i.precio_estimado || 0));
+  const ocH = {}; hist.forEach(h => { if (/^OC /.test(h.accion)) ocH[h.requisicion_id] = h.fecha.slice(0, 10); });
+  const devH = {}; hist.forEach(h => { if (h.a_estado === "devuelta_solicitante") devH[h.requisicion_id] = (devH[h.requisicion_id] || 0) + 1; });
+  const diasHab = (a, b) => { let d = 0; const x = new Date(a + "T12:00"), y = new Date(b + "T12:00"); while (x < y) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) d++; } return d; };
+  const base = rows.map(r => {
+    const oc = r.oc_fecha || ocH[r.id] || null, fs = r.fecha_solicitud || r.creado_en.slice(0, 10);
+    return { ...r, fs, oc, valor: +r.valor_compra || valItems[r.id] || 0, ciclo: oc ? diasHab(fs, oc) : null,
+      antic: r.fecha_necesaria ? Math.round((new Date(r.fecha_necesaria + "T12:00") - new Date(fs + "T12:00")) / 864e5) : null };
+  });
+  const areas = [...new Set(base.map(r => r.area).filter(Boolean))].sort();
+  const F = { per: "todo", area: "" };
   setView(`
-  <div class="top"><div><h1>Indicadores</h1><p>Calculados en vivo con los datos de Trazo.</p></div></div>
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="lb">Compras evitadas</div><div class="vl tnum">${money(evTot)}</div><div class="sub">${evReq} requisiciones atendidas con inventario</div></div>
-    <div class="card kpi"><div class="lb">OC dentro del plazo</div><div class="vl tnum">${conOc.length ? Math.round(enSla / conOc.length * 100) + " %" : "—"}</div><div class="sub">${enSla} de ${conOc.length} órdenes (días hábiles)</div></div>
-    <div class="card kpi"><div class="lb">Devoluciones</div><div class="vl tnum">${devs}</div><div class="sub">correcciones pedidas en el flujo</div></div>
-    <div class="card kpi"><div class="lb">Proveedores aptos</div><div class="vl tnum">${rk.filter(p => p.estado === "apto").length}<span style="font-size:16px;color:var(--ink-3)"> / ${rk.length}</span></div><div class="sub">según AHP y SST</div></div>
-  </div>
-  <div class="grid g2" style="align-items:start">
-    <div class="card"><div class="hd"><h3>Requisiciones por estado</h3></div><div class="bd stack">
-      ${porEst.map(([k, n]) => `<div><div class="row between small"><span>${ESTADOS[k].t}</span><b class="tnum">${n}</b></div><div class="bar" style="margin-top:4px"><span style="width:${n / max * 100}%"></span></div></div>`).join("") || '<div class="muted">Sin datos.</div>'}
-    </div></div>
-    <div class="card"><div class="hd"><h3>Compras evitadas por mes</h3></div><div class="bd">
-      ${evit.length ? (() => { const mx = Math.max(...evit.map(e => +e.valor_evitado)); return `<svg viewBox="0 0 ${Math.max(evit.length * 70, 280)} 180" width="100%" height="200" role="img" aria-label="Compras evitadas por mes">${evit.map((e, i) => { const h = +e.valor_evitado / mx * 130; return `<rect x="${i * 70 + 15}" y="${150 - h}" width="40" height="${h}" rx="4" fill="var(--ok)"/><text x="${i * 70 + 35}" y="${145 - h}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${(+e.valor_evitado / 1e6).toFixed(1)} M</text><text x="${i * 70 + 35}" y="168" text-anchor="middle" font-size="11" fill="var(--ink-3)">${new Date(e.mes + "T12:00").toLocaleDateString("es-CO", { month: "short", year: "2-digit" })}</text>`; }).join("")}</svg>`; })() : '<div class="muted">Aún no hay despachos desde inventario.</div>'}
-      <p class="hint">Valor a costo promedio de lo que salió de bodega en lugar de comprarse. No cuenta las requisiciones anuladas.</p>
-    </div></div>
-  </div>`);
+  <div class="top"><div><h1>Indicadores</h1><p>Calculados en vivo con los datos de Trazo. Pase el cursor sobre una gráfica para ver el detalle.</p></div>
+    <div class="row"><div class="seg" id="fPer"><button class="on" data-p="todo">Todo</button><button data-p="90">90 días</button><button data-p="30">30 días</button></div>
+    <select class="in" id="fArea" style="width:auto;min-width:180px;height:38px"><option value="">Todas las áreas</option>${areas.map(a => `<option>${esc(a)}</option>`).join("")}</select></div></div>
+  <div id="vzOut"></div>`);
+  const pintar = () => {
+    VZ.W = innerWidth < 600 ? 380 : 640;
+    const desde = F.per === "todo" ? "" : new Date(Date.now() - +F.per * 864e5).toLocaleDateString("en-CA");
+    const R = base.filter(r => (!desde || r.fs >= desde) && (!F.area || r.area === F.area));
+    const vivos = R.filter(r => r.estado !== "anulada");
+    const conOc = vivos.filter(r => r.ciclo != null), enSla = conOc.filter(r => r.ciclo <= (r.sla_dias || 7));
+    const urg = vivos.filter(r => r.antic != null && r.antic <= 2), conAnt = vivos.filter(r => r.antic != null);
+    const evitF = evit.filter(e => !desde || e.mes >= desde.slice(0, 7));
+    const evTot = evitF.reduce((s, e) => s + +e.valor_evitado, 0);
+    const valor = vivos.reduce((s, r) => s + r.valor, 0);
+    const P = [["P1", "var(--p1)"], ["P2", "var(--p2)"], ["P3", "var(--p3)"]];
+    const pct = (a, b) => b ? Math.round(a / b * 100) + " %" : "—";
+    // por mes
+    const meses = [...new Set(vivos.map(r => r.fs.slice(0, 7)))].sort().slice(-12);
+    const mesTxt = m => { const [a, mm] = m.split("-"); return ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+mm - 1] + " " + a.slice(2); };
+    const serMes = P.map(([p, c]) => ({ name: p, color: c, values: meses.map(m => vivos.filter(r => r.fs.startsWith(m) && r.prioridad === p).length) }));
+    // anticipación
+    const binsDef = [["< 0", v => v < 0], ["0", v => v === 0], ["1", v => v === 1], ["2", v => v === 2], ["3–5", v => v >= 3 && v <= 5], ["6–10", v => v >= 6 && v <= 10], ["11–20", v => v >= 11 && v <= 20], ["> 20", v => v > 20]];
+    const bins = binsDef.map(([l, f], i) => ({ label: l, value: conAnt.filter(r => f(r.antic)).length, color: i <= 3 ? "var(--s2)" : "var(--s1)" }));
+    // cajas
+    const cajas = P.map(([p, c]) => ({ name: p, color: c, ref: { P1: S.cfg.sla_p1 ?? 1, P2: S.cfg.sla_p2 ?? 3, P3: S.cfg.sla_p3 ?? 7 }[p], values: conOc.filter(r => r.prioridad === p).map(r => r.ciclo) }));
+    // áreas
+    const porArea = [...new Set(vivos.map(r => r.area))].map(a => { const x = vivos.filter(r => r.area === a); return { name: a || "Sin área", value: x.reduce((s, r) => s + r.valor, 0), n: x.length }; }).sort((a, b) => b.value - a.value);
+    // estados en el orden del flujo
+    const orden = ["solicitada", "en_compras", "por_validar", "por_emitir_oc", "por_facturar", "por_recibir", "por_entregar", "devuelta_solicitante", "entregada", "rechazada", "anulada"];
+    const porEst = orden.map(k => ({ name: ESTADOS[k].t, value: R.filter(r => r.estado === k).length, color: ["entregada"].includes(k) ? "var(--st-good)" : ["rechazada", "anulada", "devuelta_solicitante"].includes(k) ? "var(--ink-3)" : "var(--s1)" })).filter(x => x.value);
+    const abiertas = R.filter(r => !["entregada", "rechazada", "anulada"].includes(r.estado)).length;
+    // proveedores
+    const provCol = { apto: "var(--st-good)", condicionado: "var(--st-warn)", no_apto: "var(--st-crit)", sin_evaluar: "var(--ink-3)" };
+    const provs = rk.map(p => ({ name: p.razon_social, value: +p.puntaje || 0, color: provCol[p.estado], sub: PROV_EST[p.estado]?.[0] || p.estado, tip: `${p.razon_social}|${p.puntaje != null ? p.puntaje + " puntos" : "Sin evaluar"} · ${PROV_EST[p.estado]?.[0] || p.estado}` })).sort((a, b) => b.value - a.value);
+    const p1 = vivos.filter(r => r.prioridad === "P1").length;
+    const medTot = conOc.length ? cuartil(conOc.map(r => r.ciclo).sort((a, b) => a - b), .5) : null;
+    const devs = vivos.filter(r => devH[r.id]).length;
+    $("#vzOut").innerHTML = `
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi vz-kpi"><div class="lb">Requisiciones</div><div class="vl tnum">${vivos.length}</div><div class="sub">${money(valor)} estimados</div></div>
+      <div class="card kpi vz-kpi"><div class="lb">OC dentro del plazo</div><div class="vl tnum">${pct(enSla.length, conOc.length)}</div><div class="sub">${enSla.length} de ${conOc.length} órdenes · mediana ${medTot == null ? "—" : medTot.toFixed(1).replace(".", ",") + " días"}</div>
+        <div class="bar" style="margin-top:10px"><span style="width:${conOc.length ? enSla.length / conOc.length * 100 : 0}%;background:var(--st-good)"></span></div></div>
+      <div class="card kpi vz-kpi"><div class="lb">Pedidas con 2 días o menos</div><div class="vl tnum">${pct(urg.length, conAnt.length)}</div><div class="sub">${urg.length} de ${conAnt.length} · línea base 50 %</div>
+        <div class="bar" style="margin-top:10px"><span style="width:${conAnt.length ? urg.length / conAnt.length * 100 : 0}%;background:var(--s2)"></span></div></div>
+      <div class="card kpi vz-kpi"><div class="lb">Compras evitadas con inventario</div><div class="vl tnum">${money(evTot)}</div><div class="sub">${evitF.reduce((s, e) => s + +e.requisiciones, 0)} requisiciones · ${devs} devueltas para corregir</div></div>
+    </div>
+    <div class="vz-grid2 wide">
+      ${vzCard("Requisiciones por mes", meses.length ? `${vivos.length} en ${meses.length} ${meses.length === 1 ? "mes" : "meses"}, ${pct(p1, vivos.length)} en P1` : "Sin datos en el periodo",
+        meses.length ? vzColumnas({ cats: meses.map(mesTxt), series: serMes }) + `<div class="vz-legend">${P.map(([p, c]) => `<span><i style="background:${c}"></i>${p}</span>`).join("")}</div>` : '<div class="empty">Sin datos.</div>',
+        vzTabla(["Mes", "P1", "P2", "P3", "Total"], meses.map((m, i) => [mesTxt(m), ...serMes.map(s => s.values[i]), serMes.reduce((a, s) => a + s.values[i], 0)])))}
+      ${vzCard("Prioridad", `${pct(p1, vivos.length)} de las solicitudes son urgentes (P1)`,
+        vzDona(P.map(([p, c]) => ({ name: { P1: "P1 urgente", P2: "P2 pronto", P3: "P3 programado" }[p], color: c, value: vivos.filter(r => r.prioridad === p).length }))),
+        vzTabla(["Prioridad", "Requisiciones", "%"], P.map(([p]) => { const n = vivos.filter(r => r.prioridad === p).length; return [p, n, pct(n, vivos.length)]; })))}
+    </div>
+    <div class="vz-grid2">
+      ${vzCard("Anticipación de las solicitudes", conAnt.length ? `${pct(urg.length, conAnt.length)} se pidió con 2 días o menos (en naranja)` : "Sin fechas necesarias registradas",
+        vzHisto(bins) + `<div class="vz-legend"><span><i style="background:var(--s2)"></i>2 días o menos (urgente)</span><span><i style="background:var(--s1)"></i>3 días o más</span></div>`,
+        vzTabla(["Días de anticipación", "Requisiciones"], bins.map(b => [b.label, b.value])))}
+      ${vzCard("Tiempo hasta la orden de compra", conOc.length ? `Mediana ${medTot.toFixed(1).replace(".", ",")} días hábiles; ${pct(enSla.length, conOc.length)} dentro del plazo` : "Aún no hay órdenes de compra",
+        vzCajas(cajas) + `<p class="hint" style="margin:6px 0 0">Cada caja va del 25 % al 75 % de los casos; la raya gruesa es la mediana y la línea punteada, el plazo de esa prioridad.</p>`,
+        vzTabla(["Prioridad", "Órdenes", "Mediana", "Q1", "Q3", "Máximo"], cajas.map(c => { const s = [...c.values].sort((a, b) => a - b); return [c.name, s.length, s.length ? cuartil(s, .5).toFixed(1) : "—", s.length ? cuartil(s, .25).toFixed(1) : "—", s.length ? cuartil(s, .75).toFixed(1) : "—", s.length ? s.at(-1) : "—"]; })))}
+    </div>
+    <div class="vz-grid2">
+      ${vzCard("Valor estimado por área", porArea.length ? `${esc(porArea[0].name)} concentra ${pct(porArea[0].value, valor)} del valor` : "Sin datos",
+        vzLista(porArea.slice(0, 8).map(a => ({ name: a.name, value: a.value, sub: `${a.n} req.`, tip: `${a.name}|${money(a.value)} · ${a.n} requisiciones` })), { fmt: VZ.fmtM }),
+        vzTabla(["Área", "Requisiciones", "Valor"], porArea.map(a => [esc(a.name), a.n, money(a.value)])))}
+      ${vzCard("Dónde están las requisiciones", `${abiertas} abiertas y ${R.filter(r => r.estado === "entregada").length} entregadas`,
+        vzLista(porEst.map(e => ({ ...e, tip: `${e.name}|${e.value} requisiciones` }))), vzTabla(["Estado", "Requisiciones"], porEst.map(e => [e.name, e.value])))}
+    </div>
+    <div class="vz-grid2">
+      ${rk.length ? vzCard("Proveedores según la evaluación AHP", `${rk.filter(p => p.estado === "apto").length} de ${rk.length} aptos (70 puntos y SST ≥ 3)`,
+        vzLista(provs, { fmt: v => v ? v.toFixed(0) : "—", refs: [{ v: 50, t: "50: condicionado" }, { v: 70, t: "70: apto" }] }) + `<div class="vz-legend"><span><i style="background:var(--st-good)"></i>Apto</span><span><i style="background:var(--st-warn)"></i>Condicionado</span><span><i style="background:var(--st-crit)"></i>No apto</span><span><i style="background:var(--ink-3)"></i>Sin evaluar</span><span class="muted">Rayas: 50 y 70 puntos</span></div>`,
+        vzTabla(["Proveedor", "Puntaje", "Estado"], provs.map(p => [esc(p.name), p.value ? p.value.toFixed(1) : "—", p.sub]))) : ""}
+      ${vzCard("Compras evitadas por mes", evitF.length ? `${money(evTot)} que no se compraron porque había en bodega` : "Aún no hay despachos desde inventario",
+        evitF.length ? vzColumnas({ cats: evitF.map(e => mesTxt(e.mes.slice(0, 7))), series: [{ name: "Compras evitadas", color: "var(--st-good)", values: evitF.map(e => +e.valor_evitado) }], fmt: VZ.fmtM, h: 220 }) : '<div class="empty">Cuando Almacén despache desde la bodega, aquí se verá cuánto se dejó de comprar.</div>',
+        evitF.length ? vzTabla(["Mes", "Requisiciones", "Valor"], evitF.map(e => [mesTxt(e.mes.slice(0, 7)), e.requisiciones, money(e.valor_evitado)])) : "",
+        '<p class="hint" style="margin:8px 0 0">Valor a costo promedio de lo que salió de bodega en lugar de comprarse.</p>')}
+    </div>`;
+    $$("#vzOut [data-tabla]").forEach(b => b.onclick = () => { const c = b.closest(".card"), t = $(".vz-tab", c), g = $(".vz-graf", c), on = t.classList.toggle("hidden"); g.classList.toggle("hidden", !on); b.textContent = on ? "Ver tabla" : "Ver gráfica"; });
+    revelar($("#vzOut"));
+  };
+  $$("#fPer button").forEach(b => b.onclick = () => { $$("#fPer button").forEach(x => x.classList.toggle("on", x === b)); F.per = b.dataset.p; pintar(); });
+  $("#fArea").onchange = e => { F.area = e.target.value; pintar(); };
+  pintar();
 }
 
 /* =====================================================================
