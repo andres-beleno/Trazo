@@ -305,6 +305,13 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 .irow:first-of-type{border-top:0}
 .irow .in{height:40px}
 .irow .xtra{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.irow .xtra .in.dura{height:30px;width:auto;font-size:12.5px;padding:0 28px 0 10px}
+.repo{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.repo:first-child{border-top:0}.repo .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repo .mt{grid-column:2/-1;font-size:12.5px;color:var(--ink-3)}
+.repo-bar{grid-column:2/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}
+.repo-bar span{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.repo-bar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-2)}
 .irow .xtra .in{height:36px;max-width:320px}
 .linkbtn{border:0;background:none;color:var(--brand-2);cursor:pointer;font-size:12.5px;padding:2px 0}
 @media (max-width:900px){.items-hd{display:none}.irow{grid-template-columns:1fr 1fr;gap:8px}.irow>.pcell{grid-column:1/-1}.irow>.esp{grid-column:1/-1}}
@@ -1032,6 +1039,7 @@ const FAQ = [
   [/ahp|evalua.*proveedor|ranking|criterio/, () => `Los proveedores se evalúan con <b>AHP</b>: se comparan los criterios de a pares (calidad, entrega, precio, SST, pago, servicio) para sacar sus pesos, con razón de consistencia menor a 0,10. Cada proveedor se califica de 1 a 5; desde 3 entregas, calidad y entrega se miden solas con las recepciones. <b>Apto</b> ≥ 70 pts y SST ≥ 3; <b>condicionado</b> ≥ 50.`],
   [/devuel|corregir|rectific/, () => "Si Almacén, Compras o un validador le devuelve la solicitud, le aparece en <b>Le toca a usted</b> con el motivo. Abra la requisición, corrija lo que le piden y pulse <b>Reenviar</b>: vuelve al paso donde estaba."],
   [/rechaz|anul/, () => "<b>Rechazada</b>: un validador decidió no comprarla. <b>Anulada</b>: se canceló (por ejemplo, ya no se necesita). En ambos casos se cierra y queda en el historial; lo despachado de bodega se reintegra."],
+  [/punto de reorden|reorden|se me acab|se acaba|a tiempo|cuanto (me |le )?dura|record|avis/, () => `<p>Trazo le avisa antes de que se le acabe lo que usa seguido.</p><ul class="as-list">${L("info", "Al pedir, diga en cada ítem <b>cuánto le dura</b> (1 semana, 1 mes…).")}${L("info", "Cuando lo reciba, Trazo calcula cuándo se le acaba y le resta lo que tarda de verdad una compra, más un colchón. Ese es su <b>punto de reorden</b>.")}${L("ok", "Unos días antes le aparece en <b>Inicio</b>, en «Para que no se le acabe», con un botón para pedirlo igual que la última vez.")}${L("info", "Si lo pide seguido y le dura distinto de lo que dijo, Trazo ajusta el cálculo con sus pedidos reales.")}</ul>`],
   [/siigo|orden de compra|\boc\b/, () => `<p>La orden de compra se hace en <b>SIIGO</b>; Trazo lleva el control antes y después.</p><ul class="as-list">${L("info", "Cuando la compra está validada, Compras abre la requisición y elige el proveedor.")}${L("info", "Trazo muestra los datos listos para SIIGO: NIT, productos, cantidades, precios y la observación con el número de la requisición. Se copian con un toque.")}${L("info", "Compras guarda la OC en SIIGO, vuelve a Trazo y registra el número que le dio SIIGO, la fecha de entrega y el PDF.")}${L("ok", "Con eso pasa a Facturación, y Almacén ve la OC al recibir.")}</ul>`],
   [/factura/, () => "Facturación carga el PDF o la foto de la factura y registra número, fecha y valor. Si difiere más de 10 % del valor estimado, Trazo lo marca en el historial."],
   [/fds|quimic|ficha/, () => "Los químicos (aceites, solventes, gases, pinturas…) necesitan la <b>ficha de datos de seguridad (FDS)</b>. Almacén no puede recibirlos sin cargarla."],
@@ -1288,11 +1296,13 @@ async function pendientes() {
    INICIO
    ===================================================================== */
 async function vInicio() {
-  const [rows, exist, evit] = await Promise.all([
+  const [rows, exist, evit, repo] = await Promise.all([
     q(sb.from("v_bandeja").select("*").order("numero", { ascending: false })),
     q(sb.from("v_existencias").select("producto_id,saldo,bajo_minimo,valor_inventario")),
     isInterno() ? q(sb.from("v_compras_evitadas").select("*")) : Promise.resolve([]),
+    q(sb.from("v_reposicion").select("*").eq("solicitante_id", S.uid).neq("estado", "al_dia").order("pedir_desde")).catch(() => []),
   ]);
+  const repoYa = repo.filter(r => r.estado !== "pronto");
   const abiertas = rows.filter(r => !["entregada", "rechazada", "anulada"].includes(r.estado));
   const mias = rows.filter(r => r.solicitante_id === S.uid);
   const toca = abiertas.filter(leToca).sort((a, b) => a.prioridad.localeCompare(b.prioridad) || (a.dias_para_fecha_necesaria ?? 99) - (b.dias_para_fecha_necesaria ?? 99));
@@ -1328,13 +1338,13 @@ async function vInicio() {
     ["Inventario", "Existencias, kardex y lo que se dejó de comprar gracias a la bodega.", ["Kardex", "Stock mínimo"], "#/inventario", "var(--foto-bodega)", "center"],
     isInterno()
       ? ["Proveedores", "Ranking con AHP, evaluación y desempeño medido en las entregas.", ["AHP", "Desempeño"], "#/proveedores", "var(--foto-puerto)", "85% 40%"]
-      : ["Nueva solicitud", "Con el mismo formato de siempre: solicitud, impacto e ítems.", ["Máximo 5 ítems", "Foto o link"], "#/nueva", "var(--foto-puerto)", "85% 40%"],
+      : ["Nueva solicitud", "Con el mismo formato de siempre: solicitud, impacto e ítems.", ["Hasta 150 ítems", "Desde Excel"], "#/nueva", "var(--foto-puerto)", "85% 40%"],
   ];
   setView(`
   <section class="hero">
     <div>
       <span class="eyebrow" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)">${esc(S.roles.map(x => ROLES[x.rol]).join(" · "))}</span>
-      <h1 style="margin-top:16px">Hola${nombre ? ", " + esc(nombre) : ""}.<br>${toca.length ? `Tiene ${toca.length} ${toca.length === 1 ? "pendiente" : "pendientes"}.` : "Todo al día."}</h1>
+      <h1 style="margin-top:16px">Hola${nombre ? ", " + esc(nombre) : ""}.<br>${toca.length ? `Tiene ${toca.length} ${toca.length === 1 ? "pendiente" : "pendientes"}.` : repoYa.length ? `Le toca pedir ${repoYa.length === 1 ? "1 producto" : repoYa.length + " productos"}.` : "Todo al día."}</h1>
       <p class="lead">${toca.length ? "Abajo están las requisiciones que esperan su acción, primero las más urgentes." : "No hay nada esperando por usted. Puede crear una solicitud o revisar el inventario."}</p>
       <a class="btn white" href="#/nueva">Nueva solicitud <span class="arr">${ico("arr")}</span></a>
     </div>
@@ -1342,6 +1352,7 @@ async function vInicio() {
       ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
     <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}</nav>
   </section>
+  ${repo.length ? repoCard(repo) : ""}
   <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
   <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start">
     <div class="card"><div class="hd"><h3>Le toca a usted</h3><span class="chip c-acc">${toca.length}</span></div>${tablaReq(toca, "Nada pendiente. Buen trabajo.", true)}</div>
@@ -1366,7 +1377,38 @@ async function vInicio() {
       <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
       <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
   </section>`);
-  bindRows();
+  bindRows(); bindRepo(repo);
+}
+/* ---------- punto de reorden personal: avisa antes de que se acabe ---------- */
+const REPO_EST = { pronto: ["Pida pronto", "c-info"], pida_ya: ["Pida ya", "c-warn"], tarde: ["Va tarde", "c-bad"], agotado: ["Ya se le debió acabar", "c-bad"] };
+function repoCard(repo) {
+  const hoy = new Date(today() + "T12:00");
+  const dd = f => Math.round((new Date(f + "T12:00") - hoy) / 864e5);
+  return `<div class="card" id="repoCard" style="margin-bottom:16px"><div class="hd"><div><h3>Para que no se le acabe</h3><div class="small muted">Calculado con lo que le dura cada producto y lo que tarda en llegar una compra.</div></div>
+    <button class="btn sm pri" id="repoPedir">${ico("plus")}Pedir los marcados</button></div><div class="bd" style="padding-top:4px">
+    ${repo.map(r => { const tot = r.dias_efectivos, rest = dd(r.se_acaba), usado = Math.min(100, Math.max(0, (tot - rest) / tot * 100));
+      const pedir = dd(r.pedir_desde), [t, c] = REPO_EST[r.estado] || ["", ""];
+      const msg = r.estado === "pronto" ? `Pídalo a más tardar el ${fdate(r.pedir_desde)} (en ${pedir} día${pedir === 1 ? "" : "s"})`
+        : r.estado === "pida_ya" ? `Si lo pide hoy, le llega antes de que se acabe (~${fdate(r.se_acaba)})`
+        : r.estado === "tarde" ? `Se le acaba ~${fdate(r.se_acaba)} y una compra tarda ~${String(r.plazo_entrega).replace(".", ",")} días: pídalo hoy`
+        : `Según lo que le dura, se le acabó ~${fdate(r.se_acaba)}`;
+      const pos = Math.min(100, Math.max(0, (tot - (dd(r.se_acaba) - dd(r.pedir_desde)) ) / tot * 100));
+      return `<label class="repo"><input type="checkbox" data-repo="${r.requisicion_id}|${r.producto_id || ""}|${esc(r.descripcion)}" ${r.estado !== "pronto" ? "checked" : ""}>
+        <span class="nm">${esc(r.descripcion)} <span class="muted small" style="font-weight:400">· ${num(r.cantidad, 2)} ${esc(r.unidad || "")} le duran ~${r.dias_efectivos} días</span></span><span class="chip ${c}">${t}</span>
+        <span class="repo-bar" title="Barra: cuánto ha pasado desde que lo recibió. Raya: día para volver a pedir"><span style="width:${usado}%;background:${r.estado === "pronto" ? "var(--s1)" : r.estado === "pida_ya" ? "var(--st-warn)" : "var(--st-crit)"}"></span><i style="left:${pos}%"></i></span>
+        <span class="mt">${msg} · recibido el ${fdate(r.entregado)} en <a href="#/req/${r.requisicion_id}">${REQ(r.numero)}</a></span></label>`; }).join("")}
+  </div></div>`;
+}
+function bindRepo(repo) {
+  const b = $("#repoPedir"); if (!b) return;
+  b.onclick = () => {
+    const sel = $$("[data-repo]:checked").map(x => { const [rid, pid, ...d] = x.dataset.repo.split("|"); return repo.find(r => r.requisicion_id == rid && String(r.producto_id || "") === pid && r.descripcion === d.join("|")); }).filter(Boolean);
+    if (!sel.length) return toast("Marque al menos un producto", true);
+    window.__prefill = sel.map(r => ({ producto_id: r.producto_id, descripcion: r.descripcion, cantidad: +r.cantidad, unidad: r.unidad, dias: r.dias_efectivos }));
+    const ag = sel.some(r => r.estado === "agotado");
+    window.__prefillInfo = { descripcion: "Reposición de consumo: " + sel.slice(0, 2).map(r => r.descripcion).join(", ") + (sel.length > 2 ? "…" : ""), area: sel[0].area, centro_costo: sel[0].centro_costo, existencia: ag ? "agotado" : sel.every(r => r.estado === "pronto") ? "con_tiempo" : "poco", aviso: "Cargamos lo mismo que pidió la última vez. Revise cantidades, impacto y fecha." };
+    location.hash = "#/nueva";
+  };
 }
 function tablaReq(rows, emptyMsg, compact = false) {
   if (!rows.length) return `<div class="empty">${emptyMsg}</div>`;
@@ -1414,10 +1456,16 @@ const LV1 = {
   unidad: ["Unidad", "Galón", "Litro", "Cuarto", "Kg", "Metro", "Par", "Juego", "Tanque", "Servicio", "Caja", "Rollo"],
 };
 const MAX_ITEMS = 150;
+const DURA = [[7, "1 semana"], [15, "15 días"], [30, "1 mes"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"]];
+const EXISTENCIA = [["agotado", "Ya se acabó, no tengo"], ["poco", "Me queda poco"], ["con_tiempo", "Todavía tengo, pido con tiempo"]];
+const aDias = v => { if (v === "" || v == null) return ""; if (typeof v === "number") return v > 0 && v <= 365 ? Math.round(v) : "";
+  const t = norm(v), n = aNum((t.match(/[\d.,]+/) || [""])[0]) || 1;
+  const d = /seman/.test(t) ? n * 7 : /mes/.test(t) ? n * 30 : /ano|año/.test(t) ? 365 : /dia/.test(t) || /^[\d.,]+$/.test(t) ? n : NaN;
+  return d > 0 && d <= 365 ? Math.round(d) : ""; };
 
 /* ---------- ítems de la solicitud desde Excel o pegados ---------- */
-const PLANT_IT = [["codigo", "Código (opcional)"], ["descripcion", "Producto o servicio *"], ["cantidad", "Cantidad *"], ["unidad", "Unidad *"], ["especificacion", "Especificación (marca, referencia, medida)"], ["precio", "Precio unitario estimado *"], ["quim", "Químico (Sí/No)"], ["link", "Link de referencia"]];
-const CAMPO_IT = { codigo: "Código", descripcion: "Producto o servicio", cantidad: "Cantidad", unidad: "Unidad", especificacion: "Especificación", precio: "Precio unitario", total: "Valor total (÷ cantidad)", quim: "Químico", link: "Link" };
+const PLANT_IT = [["codigo", "Código (opcional)"], ["descripcion", "Producto o servicio *"], ["cantidad", "Cantidad *"], ["unidad", "Unidad *"], ["especificacion", "Especificación (marca, referencia, medida)"], ["precio", "Precio unitario estimado *"], ["quim", "Químico (Sí/No)"], ["dias", "Le dura (días)"], ["link", "Link de referencia"]];
+const CAMPO_IT = { codigo: "Código", descripcion: "Producto o servicio", cantidad: "Cantidad", unidad: "Unidad", especificacion: "Especificación", precio: "Precio unitario", total: "Valor total (÷ cantidad)", quim: "Químico", dias: "Le dura (días)", link: "Link" };
 const UNI_SIN = { Unidad: "unidad und un u unid uds ud und. pza pieza piezas ea unidades", "Galón": "galon gal gl galones", Litro: "litro lt l lts litros", Cuarto: "cuarto qt cuartos", Kg: "kg kilo kilos kgs kilogramo kilogramos", Metro: "metro m mt mts metros", Par: "par pares", Juego: "juego jgo kit juegos", Tanque: "tanque tanques", Servicio: "servicio serv glb global servicios", Caja: "caja cj cajas", Rollo: "rollo rl rollos" };
 const unidadDe = v => { const n = norm(v).replace(/[^a-z]/g, ""); if (!n) return null; for (const [u, s] of Object.entries(UNI_SIN)) if (s.split(" ").includes(n)) return u; return null; };
 const QUIM_RE = /aceite|lubric|grasa|solvente|thinner|tiner|pintura|esmalte|laca|barniz|acido|desengras|refrigerante|anticongelante|gasolina|acpm|diesel|combustible|alcohol|cloro|hipoclorito|soda caustica|silicona|pegante|adhesivo|resina|epox|oxigeno|acetileno|argon|aerosol|wd ?40|varsol|liquido de fren|limpiador|gas /;
@@ -1430,6 +1478,7 @@ function colItem(h) {
   if (/preciounit|valorunit|vrunit|vlrunit|costounit|^precio|^costo|^valor$|^vlr$|^vr$/.test(n)) return "precio";
   if (/total/.test(n)) return "total";
   if (/quimico|^fds/.test(n)) return "quim";
+  if (/^(ledura|dura|duracion|lealcanza|alcanza|tiempodeuso|rinde)/.test(n)) return "dias";
   if (/link|url|enlace/.test(n)) return "link";
   if (/especific|marca|caracteristica|tecnic|observ|^nota|modelo|medidas|referenciatecnica/.test(n)) return "especificacion";
   if (/producto|descripcion|nombre|articulo|material|^item|repuesto|insumo|servicio|elemento|detalle/.test(n)) return "descripcion";
@@ -1476,6 +1525,7 @@ function filasItems(t, prods) {
     let pr = aNum(o.precio); if (!(typeof pr === "number" && pr >= 0)) pr = null;
     const tot = aNum(o.total); if (pr == null && typeof tot === "number" && tot > 0 && x.cantidad) { pr = Math.round(tot / x.cantidad); x.notas.push("precio = total ÷ cantidad"); }
     x.precio = pr ?? "";
+    x.dias = aDias(o.dias);
     x.unidad = unidadDe(o.unidad) || "";
     if (o.unidad && !x.unidad) x.notas.push(`unidad «${o.unidad}» no reconocida`);
     const q = String(o.quim ?? "").trim();
@@ -1603,10 +1653,10 @@ function importarItems({ prods, libres, alAgregar }) {
   $("#iiT", ov).onclick = async () => {
     await cargarScript("vendor/xlsx.mini.min.js");
     const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet([PLANT_IT.map(c => c[1]), ["FIL-001", "Filtro de aceite motor diésel", 4, "Unidad", "Fleetguard LF9009", 48000, "No", ""], ["", "Desengrasante industrial biodegradable", 2, "Galón", "Para lavado de motores", 65000, "Sí", ""], ["", "Guantes de nitrilo", 10, "Par", "Talla L", 9500, "No", ""]]);
-    ws["!cols"] = [{ wch: 16 }, { wch: 42 }, { wch: 10 }, { wch: 10 }, { wch: 34 }, { wch: 16 }, { wch: 14 }, { wch: 30 }];
+    const ws = XLSX.utils.aoa_to_sheet([PLANT_IT.map(c => c[1]), ["FIL-001", "Filtro de aceite motor diésel", 4, "Unidad", "Fleetguard LF9009", 48000, "No", 90, ""], ["", "Desengrasante industrial biodegradable", 2, "Galón", "Para lavado de motores", 65000, "Sí", 30, ""], ["", "Guantes de nitrilo", 10, "Par", "Talla L", 9500, "No", 15, ""]]);
+    ws["!cols"] = [{ wch: 16 }, { wch: 42 }, { wch: 10 }, { wch: 10 }, { wch: 34 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 30 }];
     XLSX.utils.book_append_sheet(wb, ws, "Ítems");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Cómo llenar la plantilla"], [""], ["Una fila por producto o servicio. Borre las filas de ejemplo."], ["Obligatorios: Producto o servicio, Cantidad, Unidad y Precio unitario estimado."], ["Código: si conoce el código de bodega, escríbalo; así Trazo ve cuánto hay en existencias."], ["Unidad: use una de la hoja «Unidades». Trazo también entiende und, gal, lt, kg, mt, cj, rl, jgo."], ["Químico: Sí o No. Los químicos requieren ficha de datos de seguridad (FDS) al recibirlos."], ["Los datos de la solicitud (área, centro de costo, fecha, impacto) se llenan en Trazo."], [`Máximo ${MAX_ITEMS} ítems por solicitud.`]]), "Instrucciones");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Cómo llenar la plantilla"], [""], ["Una fila por producto o servicio. Borre las filas de ejemplo."], ["Obligatorios: Producto o servicio, Cantidad, Unidad y Precio unitario estimado."], ["Código: si conoce el código de bodega, escríbalo; así Trazo ve cuánto hay en existencias."], ["Unidad: use una de la hoja «Unidades». Trazo también entiende und, gal, lt, kg, mt, cj, rl, jgo."], ["Químico: Sí o No. Los químicos requieren ficha de datos de seguridad (FDS) al recibirlos."], ["Le dura: cuántos días le alcanza la cantidad que pide (7, 15, 30… o «1 mes»). Con eso Trazo le avisa cuándo volver a pedir, antes de que se acabe."], ["Los datos de la solicitud (área, centro de costo, fecha, impacto) se llenan en Trazo."], [`Máximo ${MAX_ITEMS} ítems por solicitud.`]]), "Instrucciones");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Unidades"], ...LV1.unidad.map(u => [u])]), "Unidades");
     XLSX.writeFile(wb, "Plantilla_items_solicitud_Trazo.xlsx");
   };
@@ -1632,7 +1682,10 @@ function importarItems({ prods, libres, alAgregar }) {
 
 async function vNueva() {
   const prods = await q(sb.from("v_existencias").select("*").order("nombre"));
-  const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false });
+  const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false, dias: "" });
+  // lo que esta persona dijo que le dura cada producto la última vez
+  const miDura = {}; (await q(sb.from("v_reposicion").select("producto_id,descripcion,dias_efectivos").eq("solicitante_id", S.uid)).catch(() => [])).forEach(r => { miDura[r.producto_id ? "p" + r.producto_id : "d" + norm(r.descripcion)] = r.dias_efectivos; });
+  const duraDe = it => miDura[it.producto ? "p" + it.producto.producto_id : "d" + norm(it.descripcion)] || "";
   let nk = 1;
   const items = [nuevo()];
   setTimeout(() => window.__nueva = { fN: $("#fN"), items }, 0);
@@ -1655,6 +1708,7 @@ async function vNueva() {
       <div class="card"><div class="hd"><h3><span class="sec-n">2</span>Impacto</h3></div><div class="bd fgrid">
         <label class="f"><span>Impacto operativo ${R}</span><select class="in" name="io" required><option value="">Seleccione…</option>${opts(LV1.io)}</select></label>
         <label class="f"><span>Impacto SSTA ${R}</span><select class="in" name="ss" required><option value="">Seleccione…</option>${opts(LV1.ss)}</select></label>
+        <label class="f full"><span>¿Ya se le acabó lo que pide? ${R}</span><select class="in" name="existencia_al_pedir" required><option value="">Seleccione…</option>${opts(EXISTENCIA.map(([k, t]) => [k, t]))}</select><span class="hint" id="exHint">Sirve para medir si se está pidiendo a tiempo.</span></label>
         <label class="f full"><span>Justificación de urgencia <span class="opt" id="jReq">obligatoria si queda en P1</span></span><textarea class="in" name="justificacion" placeholder="Por qué no puede esperar: equipo parado, orden de trabajo, riesgo…"></textarea></label>
         <label class="f full"><span>Proveedor sugerido <span class="opt">opcional</span></span><input class="in" name="proveedor_sugerido" list="provs" placeholder="Si conoce a quién comprarle"></label>
       </div></div>
@@ -1720,13 +1774,14 @@ async function vNueva() {
         <select class="in" data-f="quim" aria-label="Químico" ${p ? "disabled" : ""}><option value="">No</option><option value="1" ${(p ? p.es_quimico : it.quim) ? "selected" : ""}>Sí</option></select>
         <button type="button" class="iconbtn" data-del="${it.k}" aria-label="Quitar ítem" ${items.length === 1 ? "disabled style='opacity:.35'" : ""}>${ico("x")}</button>
         <div class="xtra">${p ? `<span class="chip c-brand mono">${esc(p.codigo)}</span>` : ""}${stock}
+          <select class="in dura" data-f="dias" aria-label="¿Cuánto le dura?" title="Con esto Trazo le avisa cuándo volver a pedir"><option value="">¿Cuánto le dura?</option>${DURA.map(([d, t]) => `<option value="${d}" ${+it.dias === d ? "selected" : ""}>Le dura ${t}</option>`).join("")}${it.dias && !DURA.some(([d]) => d === +it.dias) ? `<option value="${it.dias}" selected>Le dura ${it.dias} días</option>` : ""}<option value="0">No es de uso continuo</option></select>
           ${it.extra ? `<input class="in" type="url" data-f="link" value="${esc(it.link)}" placeholder="Link de referencia (opcional)"><input class="in" type="file" accept="image/*" data-f="foto" style="padding-top:5px" aria-label="Foto del producto (opcional)">`
           : `<button type="button" class="linkbtn" data-extra>+ Foto o link de referencia (opcional)</button>`}</div>
       </div>`;
     }).join("");
     $$("#its [data-k]").forEach(row => {
       const it = items.find(x => x.k == row.dataset.k), inp = $("[data-f=buscar]", row), sug = $(".sug", row);
-      const pick = p => { it.producto = p; it.descripcion = p.nombre; it.unidad = p.unidad; it.quim = p.es_quimico; if (!it.precio && +p.costo_promedio > 0) it.precio = Math.round(+p.costo_promedio); drawItems(); preview(); };
+      const pick = p => { it.producto = p; it.descripcion = p.nombre; it.unidad = p.unidad; it.quim = p.es_quimico; if (!it.precio && +p.costo_promedio > 0) it.precio = Math.round(+p.costo_promedio); if (!it.dias) it.dias = duraDe(it); drawItems(); preview(); };
       const show = () => {
         const t = inp.value.trim().toLowerCase();
         const m = prods.filter(p => !t || (p.nombre + " " + p.codigo + " " + (p.categoria || "")).toLowerCase().includes(t)).slice(0, 8);
@@ -1749,7 +1804,7 @@ async function vNueva() {
   $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); $$("#its [data-f=buscar]").at(-1)?.focus(); } };
   $("#vacIt").onclick = async () => { if (await confirmar("Vaciar ítems", `Se quitan los ${items.length} ítems de esta solicitud.`, "Vaciar", "danger")) { items.splice(0, items.length, nuevo()); marcar = false; drawItems(); preview(); } };
   $("#xlsIt").onclick = () => importarItems({ prods, libres: MAX_ITEMS - items.filter(it => !vacio(it)).length, alAgregar: (lista, modo) => {
-    const nuevos = lista.map(x => ({ ...nuevo(), producto: x.producto, descripcion: x.descripcion, cantidad: x.cantidad === "" ? "" : String(x.cantidad), unidad: x.unidad || "", especificacion: x.especificacion || "", precio: x.precio === "" ? "" : String(x.precio), quim: !!x.quim, link: x.link || "", extra: !!x.link }));
+    const nuevos = lista.map(x => ({ ...nuevo(), producto: x.producto, descripcion: x.descripcion, cantidad: x.cantidad === "" ? "" : String(x.cantidad), unidad: x.unidad || "", especificacion: x.especificacion || "", precio: x.precio === "" ? "" : String(x.precio), quim: !!x.quim, link: x.link || "", extra: !!x.link, dias: x.dias || "" }));
     const base = modo === "reemplazar" ? [] : items.filter(it => !vacio(it));
     items.splice(0, items.length, ...base, ...nuevos);
     marcar = true; drawItems(); preview();
@@ -1759,20 +1814,24 @@ async function vNueva() {
     $("#its").scrollIntoView({ behavior: "smooth", block: "start" });
   } });
   ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
+  fN.elements.existencia_al_pedir.addEventListener("change", e => { const h = $("#exHint"); h.innerHTML = e.target.value === "agotado" ? "Para la próxima: en cada ítem diga <b>cuánto le dura</b> y Trazo le avisará en Inicio cuándo volver a pedir, antes de que se acabe." : "Sirve para medir si se está pidiendo a tiempo."; h.style.color = e.target.value === "agotado" ? "var(--warn)" : ""; });
   drawItems(); preview();
   if (window.__prefill?.length) {
     const pf = window.__prefill.slice(0, MAX_ITEMS); window.__prefill = null;
-    items.splice(0, items.length, ...pf.map(x => { const p = prods.find(p => p.producto_id == x.producto_id); return { ...nuevo(), producto: p || null, descripcion: p?.nombre || "", cantidad: String(x.cantidad), unidad: p?.unidad || "Unidad", precio: p && +p.costo_promedio > 0 ? Math.round(+p.costo_promedio) : "" }; }));
-    fN.elements.descripcion.value = "Reposición de inventario"; fN.elements.area.value = "Almacén"; fN.elements.tipo.value = "Bien";
-    drawItems(); preview(); toast("Ítems de reposición cargados: complete el impacto y la fecha");
+    const info = window.__prefillInfo || {}; window.__prefillInfo = null;
+    items.splice(0, items.length, ...pf.map(x => { const p = x.producto_id ? prods.find(p => p.producto_id == x.producto_id) : null; return { ...nuevo(), producto: p || null, descripcion: p?.nombre || x.descripcion || "", cantidad: String(x.cantidad), unidad: p?.unidad || x.unidad || "Unidad", precio: x.precio != null ? String(x.precio) : p && +p.costo_promedio > 0 ? Math.round(+p.costo_promedio) : "", dias: x.dias || "" }; }));
+    fN.elements.descripcion.value = info.descripcion || "Reposición de inventario"; fN.elements.area.value = info.area || "Almacén"; fN.elements.tipo.value = "Bien";
+    if (info.centro_costo) fN.elements.centro_costo.value = info.centro_costo;
+    if (info.existencia) fN.elements.existencia_al_pedir.value = info.existencia;
+    drawItems(); preview(); toast(info.aviso || "Ítems de reposición cargados: complete el impacto y la fecha");
   }
   // Borrador automático: se guarda solo en este navegador y se ofrece al volver
   const DK = "trazo-borrador-" + S.uid;
-  const campos = ["empresa", "area", "solicitante", "centro_costo", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "justificacion", "proveedor_sugerido"];
+  const campos = ["empresa", "area", "solicitante", "centro_costo", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
   const guardarBorrador = () => {
     try {
       const f = Object.fromEntries(campos.map(k => [k, fN.elements[k].value]));
-      const its = items.map(it => ({ pid: it.producto?.producto_id || null, descripcion: it.descripcion, cantidad: it.cantidad, unidad: it.unidad, especificacion: it.especificacion, precio: it.precio, quim: it.quim, link: it.link, extra: it.extra }));
+      const its = items.map(it => ({ pid: it.producto?.producto_id || null, descripcion: it.descripcion, cantidad: it.cantidad, unidad: it.unidad, especificacion: it.especificacion, precio: it.precio, quim: it.quim, link: it.link, extra: it.extra, dias: it.dias }));
       const vacio = !campos.some(k => k !== "solicitante" && f[k]) && !its.some(i => i.pid || (i.descripcion || "").trim());
       if (vacio) localStorage.removeItem(DK); else localStorage.setItem(DK, JSON.stringify({ t: Date.now(), f, its }));
     } catch { }
@@ -1793,7 +1852,7 @@ async function vNueva() {
   }
   fN.onsubmit = async e => {
     e.preventDefault(); const f = new FormData(fN), btn = e.submitter; $("#eN").textContent = "";
-    const falta = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]]
+    const falta = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"], ["existencia_al_pedir", "¿Ya se le acabó?"]]
       .filter(([k]) => !String(f.get(k) || "").trim());
     if (falta.length) { $("#eN").textContent = "Falta: " + falta.map(x => x[1]).join(", ") + "."; fN.elements[falta[0][0]].focus(); return; }
     const io = +f.get("io"), ss = +f.get("ss"), pr = prioridad(io, ss, today(), f.get("fecha_necesaria"));
@@ -1809,13 +1868,13 @@ async function vNueva() {
         descripcion: f.get("descripcion").trim(), justificacion: f.get("justificacion").trim() || null,
         proveedor_sugerido: f.get("proveedor_sugerido").trim() || null,
         solicitante_externo: solic && solic !== (S.perfil.nombre || "") ? solic : null,
-        fecha_necesaria: f.get("fecha_necesaria"), io, ssta: ss,
+        fecha_necesaria: f.get("fecha_necesaria"), io, ssta: ss, existencia_al_pedir: f.get("existencia_al_pedir") || null,
       }).select("id,numero").single());
       const fila = it => ({
         requisicion_id: r.id, producto_id: it.producto?.producto_id || null, descripcion: (it.producto?.nombre || it.descripcion).trim(),
         cantidad: +it.cantidad, unidad: it.producto?.unidad || it.unidad || null, especificacion: it.especificacion?.trim() || null,
         link_referencia: it.link?.trim() || null, es_quimico: it.producto ? it.producto.es_quimico : !!it.quim,
-        precio_estimado: it.precio === "" ? null : +it.precio,
+        precio_estimado: it.precio === "" ? null : +it.precio, dias_duracion: +it.dias > 0 ? Math.min(365, Math.round(+it.dias)) : null,
       });
       // en bloques: una solicitud de 100 ítems no hace 100 llamadas; los que tienen foto van uno a uno para enlazarla
       const sinFoto = items.filter(it => !it.foto);
@@ -2770,6 +2829,7 @@ async function vIndicadores() {
     q(sb.from("historial").select("requisicion_id,accion,fecha,a_estado")),
     q(sb.from("v_ranking_proveedores").select("razon_social,estado,puntaje")).catch(() => []),
   ]);
+  const [aTiempo, candB, plz] = await Promise.all([rpc("indicador_a_tiempo", { p_meses: 6 }).catch(() => null), rpc("candidatos_bodega", {}).catch(() => null), rpc("plazos_entrega", {}).catch(() => null)]);
   vzTipInit();
   const valItems = {}; its.forEach(i => valItems[i.requisicion_id] = (valItems[i.requisicion_id] || 0) + (+i.cantidad || 0) * (+i.precio_estimado || 0));
   const ocH = {}; hist.forEach(h => { if (/^OC /.test(h.accion)) ocH[h.requisicion_id] = h.fecha.slice(0, 10); });
@@ -2845,6 +2905,21 @@ async function vIndicadores() {
         vzCajas(cajas) + `<p class="hint" style="margin:6px 0 0">Cada caja va del 25 % al 75 % de los casos; la raya gruesa es la mediana y la línea punteada, el plazo de esa prioridad.</p>`,
         vzTabla(["Prioridad", "Órdenes", "Mediana", "Q1", "Q3", "Máximo"], cajas.map(c => { const s = [...c.values].sort((a, b) => a - b); return [c.name, s.length, s.length ? cuartil(s, .5).toFixed(1) : "—", s.length ? cuartil(s, .25).toFixed(1) : "—", s.length ? cuartil(s, .75).toFixed(1) : "—", s.length ? s.at(-1) : "—"]; })))}
     </div>
+    ${aTiempo ? (() => {
+      const at = aTiempo.filter(x => !F.area || x.area === F.area), ms = [...new Set(at.map(x => x.mes.slice(0, 7)))].sort();
+      const sum = (m, k) => at.filter(x => x.mes.startsWith(m)).reduce((a, x) => a + x[k], 0);
+      const tot = k => at.reduce((a, x) => a + x[k], 0), resp = tot("agotado") + tot("poco") + tot("con_tiempo");
+      const pl = plz?.[0] || {}, cb = (candB || []).slice(0, 8);
+      return `<div class="vz-grid2">
+      ${vzCard("¿Se pide a tiempo?", resp ? `${pct(tot("agotado"), resp)} se pidió cuando ya se había acabado · ${pct(tot("sin_margen"), tot("total"))} con menos días de los ~${String(pl.plazo_compra ?? 10).replace(".", ",")} que tarda una compra` : "Aún no hay respuestas: la pregunta «¿Ya se le acabó?» empezó con esta versión",
+        resp ? vzColumnas({ cats: ms.map(mesTxt), series: [{ name: "Ya se había acabado", color: "var(--s2)", values: ms.map(m => sum(m, "agotado")) }, { name: "Le quedaba poco", color: "var(--p2)", values: ms.map(m => sum(m, "poco")) }, { name: "Pidió con tiempo", color: "var(--s1)", values: ms.map(m => sum(m, "con_tiempo")) }] }) + `<div class="vz-legend"><span><i style="background:var(--s2)"></i>Ya se había acabado</span><span><i style="background:var(--p2)"></i>Le quedaba poco</span><span><i style="background:var(--s1)"></i>Pidió con tiempo</span></div>` : '<div class="empty">Cuando lleguen solicitudes nuevas, aquí se verá mes a mes.</div>',
+        vzTabla(["Mes", "Se había acabado", "Le quedaba poco", "Con tiempo", "Sin margen para comprar"], ms.map(m => [mesTxt(m), sum(m, "agotado"), sum(m, "poco"), sum(m, "con_tiempo"), sum(m, "sin_margen")])),
+        `<p class="hint" style="margin:8px 0 0">Plazo real medido en Trazo: mediana de ${String(pl.plazo_compra ?? "—").replace(".", ",")} días cuando hay compra${pl.n_compras ? ` (${pl.n_compras} entregas)` : " (aún sin entregas: se usan 10)"} y ${String(pl.plazo_bodega ?? "—").replace(".", ",")} desde bodega.</p>`)}
+      ${vzCard("Se piden seguido y no están en bodega", cb.length ? `${cb.length} producto${cb.length > 1 ? "s" : ""} pedido${cb.length > 1 ? "s" : ""} 3 veces o más en 90 días sin stock mínimo` : "Nada repetido sin stock mínimo en los últimos 90 días",
+        cb.length ? vzLista(cb.map(c => ({ name: c.descripcion, value: c.veces, sub: `${c.personas} pers. · ~${num(c.consumo_mensual, 1)} ${esc(c.unidad || "")}/mes`, tip: `${c.descripcion}|${c.veces} solicitudes de ${c.personas} personas|Áreas: ${c.areas}|Consumo ~${num(c.consumo_mensual, 1)} ${c.unidad || ""} al mes|${c.en_catalogo ? "En el catálogo, sin stock mínimo" : "No está en el catálogo"}` }))) : '<div class="empty">Cuando un producto se pida repetidamente, aparecerá aquí.</div>',
+        cb.length ? vzTabla(["Producto", "Solicitudes", "Personas", "Consumo/mes", "Catálogo"], cb.map(c => [esc(c.descripcion), c.veces, c.personas, num(c.consumo_mensual, 1) + " " + esc(c.unidad || ""), c.en_catalogo ? esc(c.codigo) : "No"])) : "",
+        cb.length ? `<p class="hint" style="margin:8px 0 0">Sugerencia para Almacén: créelos en <a href="#/inventario">Inventario</a> con stock mínimo y días de entrega. Trazo les calcula el punto de reorden y salen de bodega sin esperar una compra.</p>` : "")}
+    </div>`; })() : ""}
     <div class="vz-grid2">
       ${vzCard("Valor estimado por área", porArea.length ? `${esc(porArea[0].name)} concentra ${pct(porArea[0].value, valor)} del valor` : "Sin datos",
         vzLista(porArea.slice(0, 8).map(a => ({ name: a.name, value: a.value, sub: `${a.n} req.`, tip: `${a.name}|${money(a.value)} · ${a.n} requisiciones` })), { fmt: VZ.fmtM }),
