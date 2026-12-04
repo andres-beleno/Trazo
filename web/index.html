@@ -203,6 +203,20 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);max-height:270px;overflow:auto;margin-top:4px;padding:4px}
 .sug div{padding:9px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;border-radius:10px}
 .sug div:hover,.sug div.on{background:var(--brand-soft)}
+.sg-pasos{margin:0;padding:0 0 0 20px;display:grid;gap:4px;font-size:13.5px;color:var(--ink-2)}
+.sg{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);overflow:hidden}
+.sg:empty{display:none}
+.sg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sg-hd b{font-size:13px;letter-spacing:.02em}
+.sg-kv{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:2px 12px;padding:10px 14px;font-size:13.5px}
+.sg-kv dt{color:var(--ink-3);padding:5px 0}.sg-kv dd{margin:0;min-width:0}
+.sg table td,.sg table th{font-size:13px}
+.cp{all:unset;cursor:copy;display:inline-block;max-width:100%;padding:4px 7px;margin:1px -7px;border-radius:8px;overflow-wrap:anywhere;transition:background .18s var(--ease)}
+.cp:hover,.cp:focus-visible{background:var(--brand-soft);outline:none}
+.cp.ok{background:var(--ok-soft)}
+.sg-sep{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.sg-sep::before,.sg-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:640px){.sg-kv{grid-template-columns:1fr}.sg-kv dt{padding-bottom:0}}
 .att{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .att:last-child{border-bottom:0}
 .att .ic{width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-2);display:grid;place-items:center;font:700 10px var(--mono)}
@@ -634,6 +648,8 @@ const I = {
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
   print: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  copy: '<path d="M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
 
@@ -662,6 +678,11 @@ const isInterno = () => S.roles.some(x => x.rol !== "solicitante");
 const nivelVal = () => Math.max(0, ...S.roles.filter(r => r.rol === "validador" || r.rol === "admin").map(r => r.rol === "admin" ? 3 : (r.nivel_aprobacion || 0)));
 
 /* ---------- utilidades de interfaz ---------- */
+async function copiar(texto, aviso = "Copiado") {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const t = document.createElement("textarea"); t.value = texto; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast(aviso);
+}
 function toast(msg, bad = false) {
   const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), bad ? 6000 : 3200);
@@ -818,7 +839,7 @@ const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 const ROL_DESC = {
   solicitante: "Pide lo que necesita, corrige si se la devuelven y confirma que recibió.",
   almacen: "Verifica si hay en bodega y despacha, recibe las compras, exige la FDS de los químicos y lleva el kárdex.",
-  compras: "Registra precios y cotizaciones, envía a validación, emite la orden de compra y evalúa proveedores.",
+  compras: "Registra precios y cotizaciones, envía a validación, hace la orden de compra en SIIGO y la registra aquí, y evalúa proveedores.",
   validador: "Aprueba o devuelve según el valor: nivel 1 jefe de área (solo su área), nivel 2 gerente de operaciones, nivel 3 gerencia general.",
   facturacion: "Carga el PDF o la foto de la factura y registra número, fecha y valor.",
   admin: "Puede hacer todo lo anterior y asigna los roles a los usuarios.",
@@ -939,7 +960,7 @@ async function asSiguiente() {
     if (items.some(i => !(+i.precio_estimado > 0))) out.push(L("warn", "Hay ítems sin precio: Compras debe registrarlos antes de enviar a validación."));
   }
   if (e === "por_validar") out.push(L("info", `Valor a comprar ${money(r.valor_compra)}: valida nivel ${r.nivel_requerido} o superior.`));
-  if (e === "por_emitir_oc") out.push(L("info", "Compras emite la orden de compra con el proveedor elegido y la fecha de entrega comprometida."));
+  if (e === "por_emitir_oc") out.push(L("info", "Compras hace la orden de compra en SIIGO con el proveedor elegido y registra aquí el número de la OC, el PDF y la fecha de entrega comprometida."));
   if (e === "por_facturar") out.push(L(adj.some(a => a.tipo === "factura") ? "ok" : "warn", adj.some(a => a.tipo === "factura") ? "La factura ya está cargada; falta registrar número, fecha y valor." : "Falta cargar el PDF o la foto de la factura."));
   if (e === "por_recibir") { const q2 = items.some(i => i.es_quimico && +(i.cant_compra ?? 0) > 0); out.push(L("info", `Almacén recibe y revisa que llegue conforme${q2 ? ". Hay químicos: <b>exija la FDS</b>" : ""}.`)); }
   if (e === "devuelta_solicitante") { const d = [...hist].reverse().find(h => h.a_estado === "devuelta_solicitante"); out.push(L("warn", `Se la devolvieron${d?.nombre ? " (" + esc(d.nombre) + ")" : ""}: ${esc(d?.comentario || d?.accion || "revise el historial")}. Corrija y pulse <b>Reenviar</b>.`)); }
@@ -1002,6 +1023,7 @@ const FAQ = [
   [/ahp|evalua.*proveedor|ranking|criterio/, () => `Los proveedores se evalúan con <b>AHP</b>: se comparan los criterios de a pares (calidad, entrega, precio, SST, pago, servicio) para sacar sus pesos, con razón de consistencia menor a 0,10. Cada proveedor se califica de 1 a 5; desde 3 entregas, calidad y entrega se miden solas con las recepciones. <b>Apto</b> ≥ 70 pts y SST ≥ 3; <b>condicionado</b> ≥ 50.`],
   [/devuel|corregir|rectific/, () => "Si Almacén, Compras o un validador le devuelve la solicitud, le aparece en <b>Le toca a usted</b> con el motivo. Abra la requisición, corrija lo que le piden y pulse <b>Reenviar</b>: vuelve al paso donde estaba."],
   [/rechaz|anul/, () => "<b>Rechazada</b>: un validador decidió no comprarla. <b>Anulada</b>: se canceló (por ejemplo, ya no se necesita). En ambos casos se cierra y queda en el historial; lo despachado de bodega se reintegra."],
+  [/siigo|orden de compra|\boc\b/, () => `<p>La orden de compra se hace en <b>SIIGO</b>; Trazo lleva el control antes y después.</p><ul class="as-list">${L("info", "Cuando la compra está validada, Compras abre la requisición y elige el proveedor.")}${L("info", "Trazo muestra los datos listos para SIIGO: NIT, productos, cantidades, precios y la observación con el número de la requisición. Se copian con un toque.")}${L("info", "Compras guarda la OC en SIIGO, vuelve a Trazo y registra el número que le dio SIIGO, la fecha de entrega y el PDF.")}${L("ok", "Con eso pasa a Facturación, y Almacén ve la OC al recibir.")}</ul>`],
   [/factura/, () => "Facturación carga el PDF o la foto de la factura y registra número, fecha y valor. Si difiere más de 10 % del valor estimado, Trazo lo marca en el historial."],
   [/fds|quimic|ficha/, () => "Los químicos (aceites, solventes, gases, pinturas…) necesitan la <b>ficha de datos de seguridad (FDS)</b>. Almacén no puede recibirlos sin cargarla."],
   [/estado|flujo|pasos|proceso|como funciona/, () => `<p>El recorrido de una requisición:</p><ul class="as-list">${FLOW.map(([k, t, w]) => L("info", `<b>${t}</b>${w ? " · " + ROLES[w] : ""}`)).join("")}${L("ok", "<b>Entregada</b>")}</ul>`],
@@ -1290,7 +1312,7 @@ async function vInicio() {
     ["01", "Pida lo que necesita", "Llene la solicitud con empresa, área, impacto e ítems. Trazo calcula la prioridad.", "#/nueva"],
     ["02", "Almacén revisa la bodega", "Lo que hay en inventario se despacha; solo lo que falta pasa a Compras.", "#/inventario"],
     ["03", "Compras cotiza y se valida", "Cotizaciones según el valor y aprobación del nivel que corresponde.", "#/requisiciones"],
-    ["04", "Orden, factura y entrega", "Se emite la OC, Facturación carga la factura y Almacén recibe y entrega.", "#/requisiciones"],
+    ["04", "Orden, factura y entrega", "Compras hace la OC en SIIGO y la registra, Facturación carga la factura y Almacén recibe y entrega.", "#/requisiciones"],
   ];
   const mods = [
     ["Requisiciones", "Siga cada solicitud paso a paso, con responsables e historial.", ["Prioridad", "Historial", "Soportes"], "#/requisiciones", "var(--foto-puerto)", "30% 60%"],
@@ -1617,7 +1639,7 @@ async function vDetalle() {
   </tbody></table></div>`;
 
   const tl = `<ul class="tl">${hist.slice().reverse().map(h => `<li class="${/Devuelta|NO conforme|Rechaz|Anulad/.test(h.accion) ? "dev" : ""}"><div class="t">${esc(h.accion)}</div><div class="m">${fdt(h.fecha)} · ${esc(uname(h))}${h.a_estado && h.a_estado !== h.de_estado ? " · → " + esc(ESTADOS[h.a_estado]?.t || h.a_estado) : ""}</div>${h.comentario ? `<div class="c">${esc(h.comentario)}</div>` : ""}</li>`).join("")}</ul>`;
-  const TIPO = { foto_producto: "Foto", cotizacion: "Cotización", factura: "Factura", fds: "FDS", soporte_recepcion: "Recepción", otro: "Otro" };
+  const TIPO = { foto_producto: "Foto", cotizacion: "Cotización", orden_compra: "OC (SIIGO)", factura: "Factura", fds: "FDS", soporte_recepcion: "Recepción", otro: "Otro" };
   const adjHtml = adj.length ? adj.map(a => `<div class="att"><div class="ic">${/pdf/.test(a.mime || "") ? "PDF" : "IMG"}</div><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nombre_archivo || a.ruta_storage.split("/").pop())}</div><div class="small muted">${TIPO[a.tipo]} · ${fdt(a.fecha)}</div></div><button class="btn sm" data-open="${esc(a.ruta_storage)}">Ver</button></div>`).join("") : `<div class="muted small">Sin archivos.</div>`;
 
   const info = `<dl class="kv">
@@ -1629,7 +1651,7 @@ async function vDetalle() {
     ${r.valor_compra != null ? `<dt>Valor a comprar</dt><dd>${money(r.valor_compra)} · valida nivel ${r.nivel_requerido}</dd>` : ""}
     ${r.proveedor_sugerido ? `<dt>Proveedor sugerido</dt><dd>${esc(r.proveedor_sugerido)}</dd>` : ""}
     ${r.proveedor ? `<dt>Proveedor</dt><dd>${esc(r.proveedor)}</dd>` : ""}
-    ${r.oc_numero ? `<dt>OC</dt><dd class="mono">${esc(r.oc_numero)} · entrega ${fdate(r.fecha_compromiso)}</dd>` : ""}
+    ${r.oc_numero ? `<dt>OC SIIGO</dt><dd class="mono">${esc(r.oc_numero)} · entrega ${fdate(r.fecha_compromiso)}</dd>` : ""}
     ${r.factura_numero ? `<dt>Factura</dt><dd class="mono">${esc(r.factura_numero)} · ${money(r.factura_valor)}</dd>` : ""}
     ${recs.length ? `<dt>Recepción</dt><dd>${recs.map(x => `${fdate(x.fecha)}: ${x.conforme ? "conforme" : "no conforme"}${x.a_tiempo === false ? ", con retraso" : ""}`).join("<br>")}</dd>` : ""}
   </dl>${r.justificacion ? `<div class="small ink2" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">${esc(r.justificacion)}</div>` : ""}`;
@@ -1651,11 +1673,13 @@ async function vDetalle() {
     </div>
     <div class="stack">
       <div class="card"><div class="hd"><h3>Datos</h3></div><div class="bd">${info}</div></div>
-      <div class="card"><div class="hd"><h3>Archivos</h3></div><div class="bd" style="padding-top:6px;padding-bottom:6px">${adjHtml}</div></div>
+      <div class="card"><div class="hd"><h3>Archivos</h3>${has("compras") && r.oc_numero && !adj.some(a => a.tipo === "orden_compra") && !["entregada", "anulada", "rechazada"].includes(r.estado) ? `<label class="btn sm" style="cursor:pointer">${ico("upload")}PDF de la OC<input type="file" accept="application/pdf,image/*" data-ocpdf hidden></label>` : ""}</div><div class="bd" style="padding-top:6px;padding-bottom:6px">${adjHtml}</div></div>
       <div class="card"><div class="hd"><h3>Línea de tiempo</h3></div><div class="bd">${tl}</div></div>
     </div>
   </div>`);
   $$("[data-open]").forEach(b => b.onclick = e => { e.preventDefault(); abrirArchivo(b.dataset.open); });
+  const ocpdf = $("[data-ocpdf]");
+  if (ocpdf) ocpdf.onchange = async () => { const f = ocpdf.files[0]; if (!f) return; try { await subirArchivo(r.id, f, "orden_compra"); toast("PDF de la OC guardado"); vDetalle(); } catch (e) { toast(e.message, true); } };
   bindAccion(ctx);
 }
 
@@ -1709,18 +1733,25 @@ async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
     const cotP = new Set(cot.map(c => c.proveedor_id));
     rk.sort((a, b) => (cotP.has(b.proveedor_id) - cotP.has(a.proveedor_id)) || (a.posicion - b.posicion));
     const plazo = new Date(Date.now() + 864e5 * (r.sla_dias || 3)).toLocaleDateString("en-CA");
-    return wrap("Emitir orden de compra", `
+    window.__provs = rk;
+    return wrap("Orden de compra en SIIGO", `
+      <ol class="sg-pasos"><li><b>Elija el proveedor</b> aquí.</li><li><b>Haga la OC en SIIGO</b> con los datos de abajo. Toque cualquier dato para copiarlo.</li><li><b>Vuelva y registre</b> el número que le dio SIIGO, con el PDF.</li></ol>
       <label class="f"><span>Proveedor <span class="hint">ordenados por cotización y puntaje AHP</span></span><select class="in" data-prov>
         ${rk.map(p => `<option value="${p.proveedor_id}" ${["no_apto", "sin_evaluar"].includes(p.estado) ? "disabled" : ""}>${esc(p.razon_social)} — ${p.puntaje ?? "s/e"}/100 · ${PROV_EST[p.estado][0]}${cotP.has(p.proveedor_id) ? " · cotizó" : ""}</option>`).join("")}</select></label>
       <div id="provInfo"></div>
-      <div class="fgrid"><label class="f">Número de OC<input class="in mono" data-oc placeholder="OC-2026-…"></label><label class="f">Fecha de la OC<input class="in" type="date" data-foc value="${today()}"></label>
+      <div class="sg" id="sgDatos"></div>
+      <div class="sg-sep"><span>Después de guardarla en SIIGO</span></div>
+      <div class="fgrid"><label class="f">Número de la OC en SIIGO<input class="in mono" data-oc placeholder="Ej.: OC-1-245" autocomplete="off"></label><label class="f">Fecha de la OC<input class="in" type="date" data-foc value="${today()}" max="${today()}"></label>
       <label class="f">Entrega comprometida<input class="in" type="date" data-fcomp value="${plazo}"></label></div>
+      <label class="f"><span>PDF de la OC <span class="opt">recomendado</span></span><input class="in" type="file" accept="application/pdf,image/*" data-ocfile style="padding-top:6px"><span class="hint">En SIIGO: abra la OC y use «Descargar PDF». Queda como soporte para Facturación y Almacén.</span></label>
       ${coment()}
-      <div class="row between"><div class="row">${devBtn}${anular}</div><button class="btn pri" data-go>Emitir OC</button></div>`);
+      <div class="row between"><div class="row">${devBtn}${anular}</div><button class="btn pri" data-go>Registrar OC</button></div>`,
+      `<a class="btn sm" href="https://siigonube.siigo.com" target="_blank" rel="noopener">${ico("ext")}Abrir SIIGO</a>`);
   }
   if (e === "por_facturar" && has("facturacion")) {
     const tiene = adj.some(a => a.tipo === "factura");
     return wrap("Registrar factura", `
+      ${r.oc_numero ? `<div class="small ink2">Debe corresponder a la <b>OC ${esc(r.oc_numero)}</b> de SIIGO${r.proveedor ? ` · ${esc(r.proveedor)}` : ""}${adj.some(a => a.tipo === "orden_compra") ? " (PDF en Archivos)" : ""}.</div>` : ""}
       <div class="banner ${tiene ? "ok" : "warn"}">${tiene ? "Soporte de factura cargado." : "Primero cargue el PDF o la foto de la factura: sin soporte no se puede registrar."}</div>
       <label class="f">Archivo de la factura (PDF o foto)<input class="in" type="file" accept="application/pdf,image/*" data-file style="padding-top:6px"></label>
       <div class="fgrid"><label class="f">Número de factura<input class="in mono" data-nf></label><label class="f">Fecha<input class="in" type="date" data-ff value="${today()}"></label>
@@ -1759,7 +1790,7 @@ async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
   return "";
 }
 
-function bindAccion({ r, items, cot }) {
+function bindAccion({ r, items, cot, exist = [], adj = [] }) {
   const A = $("#act"); if (!A) return;
   const com = () => $("[data-com]", A)?.value.trim() || null;
   const reload = () => vDetalle().then(pendientes);
@@ -1812,15 +1843,51 @@ function bindAccion({ r, items, cot }) {
       break;
     case "por_emitir_oc": {
       const sel = $("[data-prov]", A);
+      const cantC = i => i.cant_compra == null ? +i.cantidad : +i.cant_compra;
+      const comprar = items.filter(i => cantC(i) > 0);
+      const codigo = i => exist.find(x => x.producto_id === i.producto_id)?.codigo || "";
+      const obs = [`Requisición Trazo ${REQ(r.numero)}`, r.area, r.centro_costo && "Centro de costo " + r.centro_costo, r.solicitante_nombre && "Solicita " + r.solicitante_nombre].filter(Boolean).join(" · ");
+      const cpb = (v, show = v) => v === "" || v == null ? '<span class="muted">—</span>' : `<button type="button" class="cp" data-cp="${esc(String(v))}" title="Copiar">${show}</button>`;
+      const datos = (p, c) => {
+        const sinItems = !comprar.length;
+        const entrega = $("[data-fcomp]", A).value;
+        const filas = sinItems ? [["", r.descripcion, 1, "", +r.valor_compra || 0]] : comprar.map(i => [codigo(i), i.descripcion + (i.especificacion ? " — " + i.especificacion : ""), cantC(i), i.unidad || "", +i.precio_estimado || 0]);
+        const total = filas.reduce((t, f) => t + f[2] * f[4], 0);
+        const texto = [`Proveedor\t${p.nit || ""}\t${p.razon_social}`, `Entrega\t${entrega}`, `Observaciones\t${obs}`, "", "Código\tProducto\tCantidad\tUnidad\tValor unitario\tTotal",
+          ...filas.map(f => [...f, f[2] * f[4]].join("\t")), `\t\t\t\tTotal\t${total}`].join("\n");
+        $("#sgDatos").innerHTML = `<div class="sg-hd"><b>Datos para la OC en SIIGO</b><button type="button" class="btn sm" data-cpall>${ico("copy")}Copiar todo</button></div>
+          <dl class="sg-kv"><dt>Proveedor (NIT)</dt><dd class="mono">${p.nit ? cpb(p.nit) : '<span class="small" style="color:var(--warn)">Sin NIT en Trazo: búsquelo por nombre</span>'}</dd>
+            <dt>Razón social</dt><dd>${cpb(p.razon_social, esc(p.razon_social))}</dd>
+            <dt>Entrega</dt><dd>${cpb(entrega, fdate(entrega))}</dd>
+            <dt>Observaciones</dt><dd>${cpb(obs, esc(obs))}</dd></dl>
+          <div class="tblwrap" style="border-top:1px solid var(--line)"><table><thead><tr><th>Código</th><th>Producto</th><th class=r>Cant.</th><th class=r>Valor unit.</th><th class=r>Total</th></tr></thead><tbody>
+          ${filas.map(f => `<tr><td class="mono">${cpb(f[0])}</td><td>${cpb(f[1], esc(f[1]))}</td><td class="r tnum">${cpb(f[2], num(f[2], 2) + (f[3] ? ` <span class="muted small">${esc(f[3])}</span>` : ""))}</td><td class="r tnum">${f[4] ? cpb(f[4], money(f[4])) : '<span class="muted">sin precio</span>'}</td><td class="r tnum">${money(f[2] * f[4])}</td></tr>`).join("")}
+          <tr><td></td><td colspan="3" class="r"><b>Total antes de impuestos</b></td><td class="r tnum"><b>${money(total)}</b></td></tr></tbody></table></div>
+          ${sinItems ? `<div class="banner info" style="margin:10px 14px">Esta requisición no tiene productos separados (viene de la versión anterior): use la descripción general y el valor aprobado.</div>` : ""}
+          ${c && Math.abs(+c.valor_total - total) > Math.max(1, total * 0.01) ? `<div class="banner warn" style="margin:10px 14px">La cotización de este proveedor fue de <b>&nbsp;${money(c.valor_total)}&nbsp;</b> y los precios de Trazo suman ${money(total)}. Revise si la cotización incluye IVA o fletes antes de guardar la OC en SIIGO.</div>` : ""}
+          ${!c ? `<div class="banner warn" style="margin:10px 14px">Este proveedor no tiene cotización registrada en Trazo.</div>` : ""}`;
+        $("[data-cpall]", A).onclick = () => copiar(texto, "Datos copiados. Péguelos en una nota o en Excel.");
+      };
       const info = async () => {
         const id = +sel.value; if (!id) return;
         const [rk] = await q(sb.from("v_ranking_proveedores").select("*").eq("proveedor_id", id));
         const c = cot.find(x => x.proveedor_id === id);
         $("#provInfo").innerHTML = `<div class="item-card row between"><div class="row">${chipProv(rk.estado)}<span class="small ink2">Puntaje <b>${rk.puntaje ?? "—"}</b>/100 · SST ${rk.calif_sst ?? "—"} · ${rk.recepciones ? rk.recepciones + " entregas · " + pct(rk.pct_a_tiempo) + " a tiempo" : "sin entregas registradas"}</span></div>${c ? `<span class="small">Cotizó <b>${money(c.valor_total)}</b></span>` : '<span class="small muted">Sin cotización</span>'}</div>${rk.estado === "condicionado" ? '<div class="banner warn" style="margin-top:8px">Proveedor condicionado: se permite, pero queda anotado en el historial.</div>' : ""}`;
+        datos(rk, c);
       };
+      A.addEventListener("click", e => { const b = e.target.closest(".cp"); if (b) { copiar(b.dataset.cp); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 900); } });
+      $("[data-fcomp]", A).onchange = info;
       const first = $$("option", sel).find(o => !o.disabled); if (first) sel.value = first.value;
       sel.onchange = info; info();
-      go.onclick = () => act(go, async () => { await rpc("emitir_oc", { p_req: r.id, p_proveedor: +sel.value, p_oc: $("[data-oc]", A).value, p_fecha_oc: $("[data-foc]", A).value, p_fecha_compromiso: $("[data-fcomp]", A).value, p_comentario: com() }); toast("OC emitida"); reload(); });
+      let pdfSubido = false;
+      go.onclick = () => act(go, async () => {
+        const oc = $("[data-oc]", A).value.trim();
+        if (!oc) { $("[data-oc]", A).focus(); throw new Error("Escriba el número que SIIGO le asignó a la OC"); }
+        const f = $("[data-ocfile]", A).files[0];
+        if (f && !pdfSubido) { await subirArchivo(r.id, f, "orden_compra"); pdfSubido = true; }
+        await rpc("emitir_oc", { p_req: r.id, p_proveedor: +sel.value, p_oc: oc, p_fecha_oc: $("[data-foc]", A).value, p_fecha_compromiso: $("[data-fcomp]", A).value, p_comentario: com() });
+        toast(`OC ${oc.toUpperCase()} registrada. Pasa a Facturación.`); reload();
+      });
       break;
     }
     case "por_facturar":
@@ -2563,7 +2630,7 @@ async function vAdmin() {
   <div class="top"><div><h1>Usuarios y roles</h1><p>Toda cuenta nueva entra como solicitante. Aquí se asignan los demás roles.</p></div></div>
   <div class="card"><div class="hd"><input class="in" id="uq" placeholder="Buscar usuario" style="max-width:320px"></div><div id="utb"></div></div>
   <div class="card" style="margin-top:16px"><div class="hd"><h3>Qué hace cada rol</h3></div><div class="bd small ink2">
-    <b>Solicitante:</b> pide, corrige si le devuelven y confirma que recibió. · <b>Almacén:</b> verifica inventario, recibe compras, exige FDS y lleva el kárdex. · <b>Compras:</b> cotiza, emite OC y evalúa proveedores. · <b>Validador:</b> aprueba según su nivel (1 jefe de área, solo su área; 2 gerente de operaciones; 3 gerencia general). · <b>Facturación:</b> carga y registra la factura. · <b>Administrador:</b> todo lo anterior y asigna roles.</div></div>`);
+    <b>Solicitante:</b> pide, corrige si le devuelven y confirma que recibió. · <b>Almacén:</b> verifica inventario, recibe compras, exige FDS y lleva el kárdex. · <b>Compras:</b> cotiza, hace la OC en SIIGO, la registra en Trazo y evalúa proveedores. · <b>Validador:</b> aprueba según su nivel (1 jefe de área, solo su área; 2 gerente de operaciones; 3 gerencia general). · <b>Facturación:</b> carga y registra la factura. · <b>Administrador:</b> todo lo anterior y asigna roles.</div></div>`);
   const draw = () => {
     const t = $("#uq").value.toLowerCase();
     const f = pf.filter(p => !t || (p.nombre + " " + p.email).toLowerCase().includes(t));
