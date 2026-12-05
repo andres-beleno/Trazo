@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trazo · Compras</title>
 <meta name="description" content="Trazo: requisiciones, inventario y proveedores con trazabilidad de punta a punta.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14264F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trazo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -103,7 +111,27 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;margin:0;font-weight:
 .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 @media (max-width:1100px){.split{grid-template-columns:1fr}}
-@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.kpi{padding:14px 16px}.kpi .vl{font-size:22px;overflow-wrap:anywhere}}
+@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.kpi{padding:14px 16px}.kpi .vl{font-size:clamp(15px,4.6vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:600px){
+  .vz-kpi .vl{font-size:clamp(15px,4.6vw,23px)!important;white-space:nowrap;overflow-wrap:normal}
+  /* tablas de acción como tarjetas: cada fila muestra sus campos con su nombre */
+  #act .tblwrap{border:0}#act .tblwrap table,#act .tblwrap tbody{display:block}#act .tblwrap thead{display:none}
+  #act .tblwrap tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  #act .tblwrap td{display:block;padding:0;border:0;text-align:left!important}
+  #act .tblwrap td:first-child{grid-column:1/-1;font-weight:600}
+  #act .tblwrap td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:500;color:var(--ink-3);margin-bottom:2px}
+  #act .tblwrap td .in{width:100%;text-align:left!important}
+  .sg .tblwrap{overflow-x:auto}.sg table{min-width:560px}
+  .modal .ft{position:sticky;bottom:0;background:var(--surface);z-index:2;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+  input.in,select.in,textarea.in{font-size:16px}  /* evita el zoom automático del iPhone al escribir */
+  .card.inst-card{display:flex}
+  .kpi .vl{font-size:clamp(14px,4.3vw,20px)!important;overflow:visible;text-overflow:clip}
+  #cotInfo{display:block}
+}
+.app-standalone .top{padding-top:env(safe-area-inset-top)}
+.inst-card{display:none;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px}
+.inst-card img{width:42px;height:42px;border-radius:11px}
+.inst-card .tx{flex:1;min-width:0;display:grid;gap:2px}.inst-card .tx b{font-size:14.5px}.inst-card .tx span{font-size:12.5px;color:var(--ink-3)}
 .kpi{padding:18px 20px}
 .kpi .lb{color:var(--ink-3);font-size:12px;font-weight:500}
 .kpi .vl{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
@@ -1051,6 +1079,7 @@ const FAQ = [
   [/ahp|evalua.*proveedor|ranking|criterio/, () => `Los proveedores se evalúan con <b>AHP</b>: se comparan los criterios de a pares (calidad, entrega, precio, SST, pago, servicio) para sacar sus pesos, con razón de consistencia menor a 0,10. Cada proveedor se califica de 1 a 5; desde 3 entregas, calidad y entrega se miden solas con las recepciones. <b>Apto</b> ≥ 70 pts y SST ≥ 3; <b>condicionado</b> ≥ 50.`],
   [/devuel|corregir|rectific/, () => "Si Almacén, Compras o un validador le devuelve la solicitud, le aparece en <b>Le toca a usted</b> con el motivo. Abra la requisición, corrija lo que le piden y pulse <b>Reenviar</b>: vuelve al paso donde estaba."],
   [/rechaz|anul/, () => "<b>Rechazada</b>: un validador decidió no comprarla. <b>Anulada</b>: se canceló (por ejemplo, ya no se necesita). En ambos casos se cierra y queda en el historial; lo despachado de bodega se reintegra."],
+  [/instal|celular|movil|telefono|\bapp\b|aplicacion/, () => { setTimeout(instalar, 400); return `<p>Trazo funciona en el celular igual que en el computador. Para tenerlo como app, con su ícono, <b>instálelo</b>: le muestro cómo.</p>`; }],
   [/tutorial|como (se )?usa|video|aprender|ayuda para empezar|primera vez/, () => { setTimeout(() => verTutorial(misTours()[0]), 400); return `<p>Le abro el <b>tutorial en video</b> para su rol. También lo encuentra en su inicio, en el botón «Tutorial».</p>`; }],
   [/punto de reorden|reorden|se me acab|se acaba|a tiempo|cuanto (me |le )?dura|record|avis/, () => `<p>Trazo le avisa antes de que se le acabe lo que usa seguido.</p><ul class="as-list">${L("info", "Al pedir, diga en cada ítem <b>cuánto le dura</b> (1 semana, 1 mes…).")}${L("info", "Cuando lo reciba, Trazo calcula cuándo se le acaba y le resta lo que tarda de verdad una compra, más un colchón. Ese es su <b>punto de reorden</b>.")}${L("ok", "Unos días antes le aparece en <b>Inicio</b>, en «Para que no se le acabe», con un botón para pedirlo igual que la última vez.")}${L("info", "Si lo pide seguido y le dura distinto de lo que dijo, Trazo ajusta el cálculo con sus pedidos reales.")}</ul>`],
   [/siigo|orden de compra|\boc\b/, () => `<p>La orden de compra se hace en <b>SIIGO</b>; Trazo lleva el control antes y después.</p><ul class="as-list">${L("info", "Cuando la compra está validada, Compras abre la requisición y elige el proveedor.")}${L("info", "Trazo muestra los datos listos para SIIGO: NIT, productos, cantidades, precios y la observación con el número de la requisición. Se copian con un toque.")}${L("info", "Compras guarda la OC en SIIGO, vuelve a Trazo y registra el número que le dio SIIGO, la fecha de entrega y el PDF.")}${L("ok", "Con eso pasa a Facturación, y Almacén ve la OC al recibir.")}</ul>`],
@@ -1163,7 +1192,9 @@ async function vOrganigrama() {
   </div>${sinOrg ? '<div class="banner warn" style="margin-top:16px">Los nombres aparecen cuando el administrador ejecute <b>06_organigrama.sql</b> en Supabase.</div>' : ""}`);
 }
 
+if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
 async function boot() {
+  if (esApp()) document.documentElement.classList.add("app-standalone");
   if (!sb) { $("#app").innerHTML = `<div class="empty">Falta configurar la conexión en <b>config.js</b>.</div>`; return; }
   $("#app").innerHTML = loading();
   if (testUid) S.uid = testUid;
@@ -1365,6 +1396,7 @@ async function vInicio() {
       ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
     <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}<a href="#" data-tour>${ico("play")}Tutorial</a></nav>
   </section>
+  ${instCard()}
   ${tourCard()}
   ${repo.length ? repoCard(repo) : ""}
   <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
@@ -1391,7 +1423,31 @@ async function vInicio() {
       <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
       <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
   </section>`);
-  bindRows(); bindRepo(repo); bindTour();
+  bindRows(); bindRepo(repo); bindTour(); bindInst();
+}
+/* ---------- instalar en el celular ---------- */
+const esApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let instEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; });
+window.addEventListener("appinstalled", () => { $("#instCard")?.remove(); toast("Trazo quedó instalado en su celular"); });
+function instCard() {
+  let no = false; try { no = localStorage.getItem("trazo-inst-no") === "1"; } catch { }
+  if (esApp() || no) return "";
+  return `<div class="card inst-card" id="instCard"><img src="icons/icon-192.png" alt=""><div class="tx"><b>Instale Trazo en su celular</b><span>Queda como una app, con su ícono y en pantalla completa.</span></div>
+    <button class="btn sm pri" data-inst>Instalar</button><button class="iconbtn" data-instno aria-label="No mostrar">${ico("x")}</button></div>`;
+}
+function bindInst() {
+  $$("[data-inst]").forEach(b => b.onclick = instalar);
+  const n = $("[data-instno]"); if (n) n.onclick = () => { try { localStorage.setItem("trazo-inst-no", "1"); } catch { } $("#instCard")?.remove(); };
+}
+async function instalar() {
+  if (instEvt) { instEvt.prompt(); const r = await instEvt.userChoice; instEvt = null; if (r.outcome === "accepted") $("#instCard")?.remove(); return; }
+  const ios = esIOS();
+  modal("Instalar Trazo en el celular", `<ol class="sg-pasos" style="font-size:15px;gap:10px">${ios
+    ? `<li>Abra esta página en <b>Safari</b>.</li><li>Toque el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elija <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li>`
+    : `<li>Abra esta página en <b>Chrome</b>.</li><li>Toque el menú <b>⋮</b> (arriba a la derecha).</li><li>Elija <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li>`}</ol>
+    <p class="small muted" style="margin:12px 0 0">Después abra Trazo desde el ícono, como cualquier aplicación. Entra con el mismo correo y contraseña.</p>`, [{ t: "Entendido", v: true }]);
 }
 /* ---------- tutoriales en video (uno para solicitantes y otro para los roles de gestión) ---------- */
 const TOUR = {
@@ -2180,6 +2236,8 @@ async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
 
 function bindAccion({ r, items, cot, exist = [], adj = [] }) {
   const A = $("#act"); if (!A) return;
+  // nombre de cada columna en sus celdas: en el celular la tabla se ve como tarjetas
+  $$(".tblwrap table", A).forEach(t => { const hs = $$("thead th", t).map(h => h.textContent.trim()); $$("tbody tr", t).forEach(tr => [...tr.children].forEach((td, i) => hs[i] && td.setAttribute("data-l", hs[i]))); });
   const com = () => $("[data-com]", A)?.value.trim() || null;
   const reload = () => vDetalle().then(pendientes);
   const go = $("[data-go]", A);
