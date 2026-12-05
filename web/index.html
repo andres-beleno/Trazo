@@ -592,6 +592,12 @@ tbody tr.click td{transition:background .2s}
 .scan-msg{color:#C9D2DC;font-size:13.5px;padding:20px;text-align:center}
 #qrv img[alt="Info icon"],#qrv img[alt="Camera based scan"]{display:none!important}
 .modal.wide{max-width:1120px}
+.tipo-f{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px}
+.tipo-f button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;font-weight:500;color:var(--ink-2);transition:background .2s,color .2s}
+.tipo-f button b{font-weight:600;color:var(--ink-3)}.tipo-f button svg{width:14px;height:14px}
+.tipo-f button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.tipo-f button.on b{color:inherit;opacity:.75}
+.tipo-f button[disabled]{opacity:.4;cursor:default}.tipo-f button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.tipo-chip svg{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .tour-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .tour-v{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);transition:transform .25s var(--spring),box-shadow .25s}
 .tour-v:hover,.tour-v:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -705,6 +711,8 @@ const I = {
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-2.5-2.5L13 16l-1.5-1.5L5 21l-2-2 6.5-6.5L8 11l2.5-2.5L8 6l3-3 1.5 1.3a4 4 0 0 0 2.2 2z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   copy: '<path d="M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
@@ -1517,12 +1525,14 @@ function bindRepo(repo) {
     location.hash = "#/nueva";
   };
 }
+const TIPO_REQ = { "Bien": ["box", "c-brand"], "Servicio": ["tool", "c-warn"], "Servicio en sitio": ["pin", "c-info"] };
+const chipTipo = t => { const [i, c] = TIPO_REQ[t] || ["box", ""]; return `<span class="chip ${c} tipo-chip">${ico(i)}${esc(t || "Sin tipo")}</span>`; };
 function tablaReq(rows, emptyMsg, compact = false) {
   if (!rows.length) return `<div class="empty">${emptyMsg}</div>`;
-  return `<div class="tblwrap"><table><thead><tr><th>N.º</th><th>Descripción</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Área</th><th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
+  return `<div class="tblwrap"><table><thead><tr><th>N.º</th><th>Descripción</th><th>Tipo</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Área</th><th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
   ${rows.map(r => `<tr class="click" data-req="${r.id}"><td class="mono small" style="white-space:nowrap">${REQ(r.numero)}</td>
     <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
-    <td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
+    <td>${chipTipo(r.tipo)}</td><td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
     ${compact ? "" : `<td class="ink2">${esc(r.area)}</td><td class="ink2">${esc(r.solicitante_nombre || "—")}</td><td class="r small">${fdate(r.fecha_necesaria)}${r.dias_para_fecha_necesaria != null ? `<div class="${r.dias_para_fecha_necesaria < 0 ? "err" : "muted"}">${r.dias_para_fecha_necesaria < 0 ? "vencida" : "en " + r.dias_para_fecha_necesaria + " d"}</div>` : ""}</td>`}
   </tr>`).join("")}</tbody></table></div>`;
 }
@@ -1539,10 +1549,20 @@ async function vLista() {
     <div class="row" style="flex:1;min-width:220px"><input class="in" id="fq" placeholder="Buscar por número, descripción, área o solicitante" style="max-width:420px"></div>
     <div class="row"><select class="in" id="fe" style="width:auto"><option value="">Todos los estados</option><option value="abiertas">Abiertas</option><option value="mias">Me toca a mí</option>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
     <select class="in" id="fp" style="width:auto"><option value="">Toda prioridad</option><option>P1</option><option>P2</option><option>P3</option></select></div>
-  </div><div id="tb"></div></div>`);
+  </div><div class="tipo-f" id="ft" role="group" aria-label="Filtrar por tipo"></div><div id="tb"></div></div>`);
+  let tipoSel = ""; try { tipoSel = localStorage.getItem("trazo-filtro-tipo") || ""; } catch { }
+  if (isInterno() && rows.some(r => leToca(r))) $("#fe").value = "mias";   // quien procesa empieza por lo que le toca
   const draw = () => {
     const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value;
-    const f = rows.filter(r => (!p || r.prioridad === p)
+    const base = rows.filter(r => (!p || r.prioridad === p)
+      && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
+      && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre].join(" ").toLowerCase().includes(t)));
+    const tipos = [...LV1.tipo, ...(base.some(r => !LV1.tipo.includes(r.tipo)) ? [""] : [])];
+    $("#ft").innerHTML = `<button type="button" class="${tipoSel === "*" || !tipoSel ? "on" : ""}" data-tp="">Todos <b>${base.length}</b></button>` +
+      tipos.map(k => { const n = base.filter(r => k ? r.tipo === k : !LV1.tipo.includes(r.tipo)).length; const [i] = TIPO_REQ[k] || ["box"];
+        return `<button type="button" class="${tipoSel === (k || "-") ? "on" : ""}" data-tp="${k || "-"}" ${n ? "" : "disabled"}>${ico(i)}${k || "Sin tipo"} <b>${n}</b></button>`; }).join("");
+    $$("#ft [data-tp]").forEach(b => b.onclick = () => { tipoSel = b.dataset.tp; try { localStorage.setItem("trazo-filtro-tipo", tipoSel); } catch { } draw(); });
+    const f = base.filter(r => !tipoSel || (tipoSel === "-" ? !LV1.tipo.includes(r.tipo) : r.tipo === tipoSel)).filter(r => (!p || r.prioridad === p)
       && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
       && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre].join(" ").toLowerCase().includes(t)));
     $("#tb").innerHTML = tablaReq(f, "No hay requisiciones con esos filtros."); bindRows();
