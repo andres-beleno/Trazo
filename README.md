@@ -4,7 +4,7 @@
 
 Proyecto Culminante · Ingeniería Industrial · Universidad del Magdalena.
 
-**[▶ Vista previa del sistema](https://andres-beleno.github.io/trazo/)** (pantallas y recorridos grabados; la app real requiere usuario de la empresa).
+**[▶ Vista previa del sistema](https://andres-beleno.github.io/Trazo/)** (pantallas y recorridos grabados; la app real requiere usuario de la empresa).
 
 ## Qué incluye
 
