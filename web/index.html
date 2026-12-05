@@ -564,6 +564,17 @@ tbody tr.click td{transition:background .2s}
 .scan-msg{color:#C9D2DC;font-size:13.5px;padding:20px;text-align:center}
 #qrv img[alt="Info icon"],#qrv img[alt="Camera based scan"]{display:none!important}
 .modal.wide{max-width:1120px}
+.tour-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.tour-v{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);transition:transform .25s var(--spring),box-shadow .25s}
+.tour-v:hover,.tour-v:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tour-img{aspect-ratio:16/9;border-radius:11px;background:#0d1526 center/cover;display:grid;place-items:center}
+.tour-img i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#0d1526;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.tour-img i svg{width:20px;height:20px;margin-left:3px}
+.tour-tx{display:grid;gap:5px;min-width:0}.tour-tx b{font-size:15px}.tour-tx .chip{justify-self:start}
+.tour-video{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}
+.tour-caps{display:flex;flex-wrap:wrap;gap:6px}.tour-caps .chip{cursor:pointer;border:1px solid var(--line)}
+.pills a[data-tour] svg{width:13px;height:13px;margin-right:4px;vertical-align:-1px}
+@media (max-width:640px){.tour-v{grid-template-columns:1fr}}
 .ii-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 @media (max-width:640px){.ii-map{grid-template-columns:1fr 1fr}}
 .ii-map label{display:grid;gap:4px;font-size:12px;color:var(--ink-3);min-width:0}.ii-map label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-2)}
@@ -665,6 +676,7 @@ const I = {
   print: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
   copy: '<path d="M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
@@ -1039,6 +1051,7 @@ const FAQ = [
   [/ahp|evalua.*proveedor|ranking|criterio/, () => `Los proveedores se evalúan con <b>AHP</b>: se comparan los criterios de a pares (calidad, entrega, precio, SST, pago, servicio) para sacar sus pesos, con razón de consistencia menor a 0,10. Cada proveedor se califica de 1 a 5; desde 3 entregas, calidad y entrega se miden solas con las recepciones. <b>Apto</b> ≥ 70 pts y SST ≥ 3; <b>condicionado</b> ≥ 50.`],
   [/devuel|corregir|rectific/, () => "Si Almacén, Compras o un validador le devuelve la solicitud, le aparece en <b>Le toca a usted</b> con el motivo. Abra la requisición, corrija lo que le piden y pulse <b>Reenviar</b>: vuelve al paso donde estaba."],
   [/rechaz|anul/, () => "<b>Rechazada</b>: un validador decidió no comprarla. <b>Anulada</b>: se canceló (por ejemplo, ya no se necesita). En ambos casos se cierra y queda en el historial; lo despachado de bodega se reintegra."],
+  [/tutorial|como (se )?usa|video|aprender|ayuda para empezar|primera vez/, () => { setTimeout(() => verTutorial(misTours()[0]), 400); return `<p>Le abro el <b>tutorial en video</b> para su rol. También lo encuentra en su inicio, en el botón «Tutorial».</p>`; }],
   [/punto de reorden|reorden|se me acab|se acaba|a tiempo|cuanto (me |le )?dura|record|avis/, () => `<p>Trazo le avisa antes de que se le acabe lo que usa seguido.</p><ul class="as-list">${L("info", "Al pedir, diga en cada ítem <b>cuánto le dura</b> (1 semana, 1 mes…).")}${L("info", "Cuando lo reciba, Trazo calcula cuándo se le acaba y le resta lo que tarda de verdad una compra, más un colchón. Ese es su <b>punto de reorden</b>.")}${L("ok", "Unos días antes le aparece en <b>Inicio</b>, en «Para que no se le acabe», con un botón para pedirlo igual que la última vez.")}${L("info", "Si lo pide seguido y le dura distinto de lo que dijo, Trazo ajusta el cálculo con sus pedidos reales.")}</ul>`],
   [/siigo|orden de compra|\boc\b/, () => `<p>La orden de compra se hace en <b>SIIGO</b>; Trazo lleva el control antes y después.</p><ul class="as-list">${L("info", "Cuando la compra está validada, Compras abre la requisición y elige el proveedor.")}${L("info", "Trazo muestra los datos listos para SIIGO: NIT, productos, cantidades, precios y la observación con el número de la requisición. Se copian con un toque.")}${L("info", "Compras guarda la OC en SIIGO, vuelve a Trazo y registra el número que le dio SIIGO, la fecha de entrega y el PDF.")}${L("ok", "Con eso pasa a Facturación, y Almacén ve la OC al recibir.")}</ul>`],
   [/factura/, () => "Facturación carga el PDF o la foto de la factura y registra número, fecha y valor. Si difiere más de 10 % del valor estimado, Trazo lo marca en el historial."],
@@ -1350,8 +1363,9 @@ async function vInicio() {
     </div>
     <div class="side">${cards || `<div class="glass gempty">${ico("check", 'style="width:22px;height:22px;margin-bottom:6px"')}<br><b>Nada pendiente.</b><br><span style="opacity:.8;font-size:13px">Cuando algo le toque a usted, aparecerá aquí.</span></div>`}
       ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
-    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}</nav>
+    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}<a href="#" data-tour>${ico("play")}Tutorial</a></nav>
   </section>
+  ${tourCard()}
   ${repo.length ? repoCard(repo) : ""}
   <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
   <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start">
@@ -1377,7 +1391,37 @@ async function vInicio() {
       <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
       <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
   </section>`);
-  bindRows(); bindRepo(repo);
+  bindRows(); bindRepo(repo); bindTour();
+}
+/* ---------- tutoriales en video (uno para solicitantes y otro para los roles de gestión) ---------- */
+const TOUR = {
+  solicitante: { t: "Cómo pedir en Trazo", sub: "Para solicitantes", d: "Entrar, crear una solicitud a mano o desde Excel, seguirla, el asistente y los avisos para que no se le acabe.", src: "tutorial/solicitante.mp4", poster: "tutorial/solicitante.jpg", caps: [[5.0, "Entrar"], [22.7, "Su inicio"], [51.0, "Nueva solicitud"], [141.6, "Revisar y enviar"], [153.9, "Seguimiento"], [186.9, "Desde Excel"], [243.9, "El asistente"], [269.5, "Recibir"], [288.3, "Que no se le acabe"]], dur: "5 min 20 s" },
+  roles: { t: "Cómo se procesa una requisición", sub: "Para Almacén, Compras, validadores, Facturación y administradores", d: "Los roles y una compra completa rol por rol: verificar, cotizar, aprobar, OC en SIIGO, factura y recepción. Además inventario, proveedores e indicadores.", src: "tutorial/roles.mp4", poster: "tutorial/roles.jpg", caps: [[4.6, "Los roles"], [67.3, "Almacén verifica"], [98.5, "Compras cotiza"], [148.7, "Validador aprueba"], [175.3, "OC en SIIGO"], [218.7, "Facturación"], [236.1, "Recepción"], [259.8, "Inventario"], [300.9, "Proveedores e indicadores"], [336.4, "El asistente"]], dur: "6 min 02 s" },
+};
+const tourVisto = () => { try { return localStorage.getItem("trazo-tour-visto") === "1"; } catch { return false; } };
+const misTours = () => isInterno() ? ["roles", "solicitante"] : ["solicitante"];
+function tourCard() {
+  if (tourVisto()) return "";
+  return `<div class="card tour" id="tourCard" style="margin-bottom:16px"><div class="hd"><div><h3>¿Primera vez en Trazo?</h3><div class="small muted">Vea el tutorial antes de empezar: son unos minutos y le muestra la app funcionando.</div></div><button class="btn sm ghost" data-tourok>Ya lo vi</button></div>
+    <div class="bd tour-g">${misTours().map((k, i) => { const v = TOUR[k]; return `<button type="button" class="tour-v" data-tourv="${k}"><span class="tour-img" style="background-image:url('${v.poster}')"><i>${ico("play")}</i></span>
+      <span class="tour-tx"><span class="chip ${i ? "" : "c-brand"}">${i ? "También le sirve" : isInterno() ? "Para su rol" : "Para usted"}</span><b>${v.t}</b><span class="small muted">${v.sub} · ${v.dur || "6 min"}</span><span class="small ink2">${v.d}</span></span></button>`; }).join("")}</div></div>`;
+}
+function bindTour() {
+  $$("[data-tourv]").forEach(b => b.onclick = () => verTutorial(b.dataset.tourv));
+  $$("[data-tour]").forEach(b => b.onclick = e => { e.preventDefault(); verTutorial(misTours()[0]); });
+  const ok = $("[data-tourok]"); if (ok) ok.onclick = () => { try { localStorage.setItem("trazo-tour-visto", "1"); } catch { } $("#tourCard")?.remove(); toast("Lo encuentra cuando quiera en «Tutorial», arriba en su inicio"); };
+}
+function verTutorial(k) {
+  const v = TOUR[k], otros = misTours().filter(x => x !== k);
+  modal(v.t, `<div class="stack" data-sticky>
+    <video class="tour-video" src="${v.src}" poster="${v.poster}" controls autoplay playsinline preload="metadata"></video>
+    ${v.caps.length ? `<div class="tour-caps">${v.caps.map(([t, n]) => `<button type="button" class="chip" data-t="${t}">${esc(n)} <span class="muted">${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</span></button>`).join("")}</div>` : ""}
+    ${otros.length ? `<button type="button" class="linkbtn" data-otro="${otros[0]}">Ver también: ${esc(TOUR[otros[0]].t)}</button>` : ""}</div>`, [{ t: "Cerrar", v: true }]);
+  const ov = $$(".ov").at(-1); $(".modal", ov).classList.add("wide");
+  const vid = $("video", ov);
+  $$(".tour-caps [data-t]", ov).forEach(b => b.onclick = () => { vid.currentTime = +b.dataset.t; vid.play().catch(() => { }); });
+  vid.addEventListener("ended", () => { try { localStorage.setItem("trazo-tour-visto", "1"); } catch { } });
+  const o = $("[data-otro]", ov); if (o) o.onclick = () => { $("[data-x]", ov)?.click(); setTimeout(() => verTutorial(o.dataset.otro), 250); };
 }
 /* ---------- punto de reorden personal: avisa antes de que se acabe ---------- */
 const REPO_EST = { pronto: ["Pida pronto", "c-info"], pida_ya: ["Pida ya", "c-warn"], tarde: ["Va tarde", "c-bad"], agotado: ["Ya se le debió acabar", "c-bad"] };
