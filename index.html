@@ -1217,7 +1217,7 @@ function frame(inner) {
 }
 function bindFrame() {
   $$(".pillnav, .mobbar").forEach(n => roGlide?.observe(n));
-  const out = async () => { try { await sb.auth.signOut(); } catch { } location.hash = ""; location.reload(); };
+  const out = async () => { try { sessionStorage.removeItem("trazo-tour-auto"); await sb.auth.signOut(); } catch { } location.hash = ""; location.reload(); };
   $("#bOut") && ($("#bOut").onclick = out);
   $("#bTheme") && ($("#bTheme").onclick = () => {
     const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -1398,7 +1398,9 @@ const TOUR = {
   solicitante: { t: "Cómo pedir en Trazo", sub: "Para solicitantes", d: "Entrar, crear una solicitud a mano o desde Excel, seguirla, el asistente y los avisos para que no se le acabe.", src: "tutorial/solicitante.mp4", poster: "tutorial/solicitante.jpg", caps: [[5.0, "Entrar"], [22.7, "Su inicio"], [51.0, "Nueva solicitud"], [141.6, "Revisar y enviar"], [153.9, "Seguimiento"], [186.9, "Desde Excel"], [243.9, "El asistente"], [269.5, "Recibir"], [288.3, "Que no se le acabe"]], dur: "5 min 20 s" },
   roles: { t: "Cómo se procesa una requisición", sub: "Para Almacén, Compras, validadores, Facturación y administradores", d: "Los roles y una compra completa rol por rol: verificar, cotizar, aprobar, OC en SIIGO, factura y recepción. Además inventario, proveedores e indicadores.", src: "tutorial/roles.mp4", poster: "tutorial/roles.jpg", caps: [[4.6, "Los roles"], [67.3, "Almacén verifica"], [98.5, "Compras cotiza"], [148.7, "Validador aprueba"], [175.3, "OC en SIIGO"], [218.7, "Facturación"], [236.1, "Recepción"], [259.8, "Inventario"], [300.9, "Proveedores e indicadores"], [336.4, "El asistente"]], dur: "6 min 02 s" },
 };
-const tourVisto = () => { try { return localStorage.getItem("trazo-tour-visto") === "1"; } catch { return false; } };
+const TOUR_KEY = () => "trazo-tour-visto-" + (S.uid || "");
+const tourVisto = () => { try { return localStorage.getItem(TOUR_KEY()) === "1" || localStorage.getItem("trazo-tour-visto") === "1"; } catch { return false; } };
+const tourMarcar = () => { try { localStorage.setItem(TOUR_KEY(), "1"); } catch { } };
 const misTours = () => isInterno() ? ["roles", "solicitante"] : ["solicitante"];
 function tourCard() {
   if (tourVisto()) return "";
@@ -1409,18 +1411,23 @@ function tourCard() {
 function bindTour() {
   $$("[data-tourv]").forEach(b => b.onclick = () => verTutorial(b.dataset.tourv));
   $$("[data-tour]").forEach(b => b.onclick = e => { e.preventDefault(); verTutorial(misTours()[0]); });
-  const ok = $("[data-tourok]"); if (ok) ok.onclick = () => { try { localStorage.setItem("trazo-tour-visto", "1"); } catch { } $("#tourCard")?.remove(); toast("Lo encuentra cuando quiera en «Tutorial», arriba en su inicio"); };
+  // al iniciar sesión se abre solo el tutorial de su rol, hasta que lo vea completo o diga que ya lo vio
+  let auto = false; try { auto = !tourVisto() && !sessionStorage.getItem("trazo-tour-auto"); sessionStorage.setItem("trazo-tour-auto", "1"); } catch { }
+  if (auto) setTimeout(() => verTutorial(misTours()[0], true), 600);
+  const ok = $("[data-tourok]"); if (ok) ok.onclick = () => { tourMarcar(); $("#tourCard")?.remove(); toast("Lo encuentra cuando quiera en «Tutorial», arriba en su inicio"); };
 }
-function verTutorial(k) {
+function verTutorial(k, alEntrar = false) {
   const v = TOUR[k], otros = misTours().filter(x => x !== k);
-  modal(v.t, `<div class="stack" data-sticky>
+  modal(alEntrar ? `Bienvenido a Trazo · ${v.t}` : v.t, `<div class="stack" data-sticky>
+    ${alEntrar ? `<p class="ink2" style="margin:0">Antes de empezar, vea cómo se usa Trazo ${isInterno() ? "en su rol" : "para pedir"}. Puede saltar por capítulos o verlo después desde «Tutorial» en su inicio.</p>` : ""}
     <video class="tour-video" src="${v.src}" poster="${v.poster}" controls autoplay playsinline preload="metadata"></video>
     ${v.caps.length ? `<div class="tour-caps">${v.caps.map(([t, n]) => `<button type="button" class="chip" data-t="${t}">${esc(n)} <span class="muted">${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</span></button>`).join("")}</div>` : ""}
-    ${otros.length ? `<button type="button" class="linkbtn" data-otro="${otros[0]}">Ver también: ${esc(TOUR[otros[0]].t)}</button>` : ""}</div>`, [{ t: "Cerrar", v: true }]);
+    ${otros.length ? `<button type="button" class="linkbtn" data-otro="${otros[0]}">Ver también: ${esc(TOUR[otros[0]].t)}</button>` : ""}</div>`,
+    alEntrar ? [{ t: "Verlo después", v: false }, { t: "Ya lo vi, no mostrar más", cls: "pri", run: async () => { tourMarcar(); $("#tourCard")?.remove(); } }] : [{ t: "Cerrar", v: true }]);
   const ov = $$(".ov").at(-1); $(".modal", ov).classList.add("wide");
   const vid = $("video", ov);
   $$(".tour-caps [data-t]", ov).forEach(b => b.onclick = () => { vid.currentTime = +b.dataset.t; vid.play().catch(() => { }); });
-  vid.addEventListener("ended", () => { try { localStorage.setItem("trazo-tour-visto", "1"); } catch { } });
+  vid.addEventListener("ended", () => tourMarcar());
   const o = $("[data-otro]", ov); if (o) o.onclick = () => { $("[data-x]", ov)?.click(); setTimeout(() => verTutorial(o.dataset.otro), 250); };
 }
 /* ---------- punto de reorden personal: avisa antes de que se acabe ---------- */
