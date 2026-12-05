@@ -1468,10 +1468,10 @@ const PLANT_IT = [["codigo", "Código (opcional)"], ["descripcion", "Producto o 
 const CAMPO_IT = { codigo: "Código", descripcion: "Producto o servicio", cantidad: "Cantidad", unidad: "Unidad", especificacion: "Especificación", precio: "Precio unitario", total: "Valor total (÷ cantidad)", quim: "Químico", dias: "Le dura (días)", link: "Link" };
 const UNI_SIN = { Unidad: "unidad und un u unid uds ud und. pza pieza piezas ea unidades", "Galón": "galon gal gl galones", Litro: "litro lt l lts litros", Cuarto: "cuarto qt cuartos", Kg: "kg kilo kilos kgs kilogramo kilogramos", Metro: "metro m mt mts metros", Par: "par pares", Juego: "juego jgo kit juegos", Tanque: "tanque tanques", Servicio: "servicio serv glb global servicios", Caja: "caja cj cajas", Rollo: "rollo rl rollos" };
 const unidadDe = v => { const n = norm(v).replace(/[^a-z]/g, ""); if (!n) return null; for (const [u, s] of Object.entries(UNI_SIN)) if (s.split(" ").includes(n)) return u; return null; };
-const QUIM_RE = /aceite|lubric|grasa|solvente|thinner|tiner|pintura|esmalte|laca|barniz|acido|desengras|refrigerante|anticongelante|gasolina|acpm|diesel|combustible|alcohol|cloro|hipoclorito|soda caustica|silicona|pegante|adhesivo|resina|epox|oxigeno|acetileno|argon|aerosol|wd ?40|varsol|liquido de fren|limpiador|gas /;
+const QUIM_RE = /aceite|lubric|grasa|solvente|thinner|thiner|tiner|penetrante|revelador|pintura|esmalte|laca|barniz|acido|desengras|refrigerante|anticongelante|gasolina|acpm|diesel|combustible|alcohol|cloro|hipoclorito|soda caustica|silicona|pegante|adhesivo|resina|epox|oxigeno|acetileno|argon|aerosol|wd ?40|varsol|liquido de fren|limpiador|gas /;
 function colItem(h) {
   const n = norm(h).replace(/[^a-z0-9]/g, "");
-  if (!n) return null;
+  if (!n || /^fecha|requisicion|solicitante|departamento|centrodecosto|proveedor/.test(n)) return null;
   if (/^(codigo|cod|ref$|referencia$|sku|itemcode|codproducto|codigoproducto|codigosiigo)/.test(n) && !/barras/.test(n)) return "codigo";
   if (/^cant|cantidad|qty|solicitad/.test(n)) return "cantidad";
   if (/^(unidad|und|um$|udm|medida$|presentacion)/.test(n)) return "unidad";
@@ -1512,12 +1512,23 @@ function leerTabla(raw) {
     const nums = st.filter(s => s.num >= 0.8 && map[s.j] == null);
     if (nums[0]) map[nums[0].j] = "cantidad"; if (nums[1]) map[nums[1].j] = "precio";
   }
-  return { titulos, map, datos, conTitulos: hi >= 0, filaTitulos: hi };
+  // datos de la solicitud que algunos Excel traen en cada fila (como el de Compras)
+  const cab = {};
+  if (hi >= 0) raw[hi].forEach((h, j) => { const n = norm(h).replace(/[^a-z0-9]/g, ""); const k =
+    /requisicion|^noreq|^req$/.test(n) ? "req" : /fechanecesari|necesaria/.test(n) ? "fnec" : /centrodecosto|^ceco|^centro/.test(n) ? "cc" :
+    /proveedor/.test(n) ? "prov" : /^observ/.test(n) ? "obs" : /departamento|^area/.test(n) ? "dep" : /^solicitante|nombresolicitante/.test(n) ? "sol" : null;
+    if (k && cab[k] == null) cab[k] = j; });
+  return { titulos, map, datos, conTitulos: hi >= 0, filaTitulos: hi, cab };
+}
+function cabeceraDe(t, filas) {
+  const v = k => { if (t.cab[k] == null) return ""; const x = filas.map(r => r[t.cab[k]]).find(x => x !== "" && x != null); return x instanceof Date ? x.toISOString().slice(0, 10) : String(x ?? "").trim(); };
+  const dep = v("dep"), area = dep && LV1.area.find(a => norm(a).includes(norm(dep)) || norm(dep).includes(norm(a)));
+  return { req: v("req"), fecha_necesaria: /^\d{4}-\d{2}-\d{2}$/.test(v("fnec")) ? v("fnec") : "", centro_costo: v("cc") || (area ? "" : dep), proveedor_sugerido: v("prov"), obs: v("obs"), area: area || "", solicitante: v("sol") };
 }
 function filasItems(t, prods) {
   const tk = s => new Set(norm(s).split(" ").filter(w => w.length > 2));
   return t.datos.map((r, i) => {
-    const o = { _fila: t.conTitulos ? t.filaTitulos + i + 2 : i + 1 };
+    const o = { _fila: (t.conTitulos ? t.filaTitulos + 2 : 1) + (t.orig ? t.orig[i] : i) };
     t.map.forEach((k, j) => { if (k && o[k] == null && r[j] !== "" && r[j] != null) o[k] = r[j]; });
     const x = { _fila: o._fila, codigo: String(o.codigo ?? "").trim(), descripcion: String(o.descripcion ?? "").trim(), especificacion: String(o.especificacion ?? "").trim(), link: String(o.link ?? "").trim(), producto: null, sug: null, notas: [] };
     const c = aNum(o.cantidad); x.cantidad = typeof c === "number" && c > 0 ? c : "";
@@ -1553,7 +1564,7 @@ function usarProducto(x, p) {
 const faltaItem = x => [!x.descripcion && "producto", !(+x.cantidad > 0) && "cantidad", !x.unidad && "unidad", (x.precio === "" || +x.precio < 0) && "precio"].filter(Boolean);
 
 function importarItems({ prods, libres, alAgregar }) {
-  let tabla = null, filas = [];
+  let tabla = null, filas = [], reqSel = null;
   const opU = sel => `<option value="">—</option>` + LV1.unidad.map(u => `<option ${u === sel ? "selected" : ""}>${u}</option>`).join("");
   modal("Cargar ítems desde Excel", `<div class="stack" data-sticky>
     <div class="imp-step"><b>1</b><div>Traiga la lista de productos de una de estas formas. Trazo reconoce columnas como «Descripción», «Cant.», «Und» o «Valor unitario», aunque estén en otro orden.
@@ -1574,21 +1585,31 @@ function importarItems({ prods, libres, alAgregar }) {
         }
       }
       if (lista.length > libres) throw new Error(`Son ${lista.length} ítems y caben ${libres} más (máximo ${MAX_ITEMS} por solicitud). Divida la lista en dos solicitudes.`);
-      alAgregar(lista, $("#iiModo", ov)?.value || "agregar");
+      const sub = reqSel != null ? tabla.datos.filter(r => String(r[tabla.cab.req] ?? "").trim() === reqSel) : tabla.datos;
+      alAgregar(lista, $("#iiModo", ov)?.value || "agregar", cabeceraDe(tabla, sub));
     } }]);
   const ov = $$(".ov").at(-1); $(".modal", ov).classList.add("wide");
   const leer = raw => {
-    try { tabla = leerTabla(raw); dibujarMapa(); procesar(); }
+    try {
+      tabla = leerTabla(raw); reqSel = null;
+      if (tabla.cab.req != null) { const cods = [...new Set(tabla.datos.map(r => String(r[tabla.cab.req] ?? "").trim()).filter(Boolean))]; if (cods.length > 1) reqSel = cods[0]; }
+      dibujarMapa(); procesar();
+    }
     catch (e) { tabla = null; filas = []; $("#iiMap", ov).innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; $("#iiRev", ov).innerHTML = ""; }
   };
   const dibujarMapa = () => {
-    $("#iiMap", ov).innerHTML = `<div class="imp-step"><b>2</b><div><div style="margin-bottom:8px">${tabla.conTitulos ? "Así entendí sus columnas." : "Su lista no tiene títulos; adiviné las columnas por su contenido."} Corrija la que no corresponda.</div>
+    const cods = tabla.cab.req != null ? [...new Set(tabla.datos.map(r => String(r[tabla.cab.req] ?? "").trim()).filter(Boolean))] : [];
+    const resumenReq = c => { const fs = tabla.datos.filter(r => String(r[tabla.cab.req] ?? "").trim() === c), h = cabeceraDe(tabla, fs); return `${c} · ${fs.length} ítem${fs.length > 1 ? "s" : ""}${h.solicitante ? " · " + h.solicitante : ""}${tabla.cab.dep != null && fs[0][tabla.cab.dep] ? " · " + fs[0][tabla.cab.dep] : ""}`; };
+    $("#iiMap", ov).innerHTML = `${cods.length > 1 ? `<div class="banner info" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Su archivo trae <b>${cods.length} requisiciones</b>. Cargue una por solicitud:</span><select class="in" id="iiReq" style="height:34px;width:auto;max-width:100%">${cods.map(c => `<option ${c === reqSel ? "selected" : ""} value="${esc(c)}">${esc(resumenReq(c))}</option>`).join("")}</select></div>` : ""}<div class="imp-step"><b>2</b><div><div style="margin-bottom:8px">${tabla.conTitulos ? "Así entendí sus columnas." : "Su lista no tiene títulos; adiviné las columnas por su contenido."} Corrija la que no corresponda.</div>
       <div class="ii-map">${tabla.titulos.map((t, j) => `<label><span title="${esc(t)}">${esc(t)}</span><select class="in" data-col="${j}"><option value="">No usar</option>${Object.entries(CAMPO_IT).map(([k, v]) => `<option value="${k}" ${tabla.map[j] === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>`).join("")}</div></div></div>`;
+    if ($("#iiReq", ov)) $("#iiReq", ov).onchange = e => { reqSel = e.target.value; procesar(); };
     $$("[data-col]", ov).forEach(s => s.onchange = () => { const k = s.value; if (k) tabla.map = tabla.map.map((x, j) => x === k && j !== +s.dataset.col ? null : x); tabla.map[+s.dataset.col] = k || null; dibujarMapa(); procesar(); });
   };
   const procesar = () => {
     if (!tabla.map.includes("descripcion") && !tabla.map.includes("codigo")) { filas = []; $("#iiRev", ov).innerHTML = `<div class="banner warn">Indique cuál columna tiene el producto o el código.</div>`; return; }
-    filas = filasItems(tabla, prods); dibujarRev();
+    let t = tabla;
+    if (reqSel != null) { const orig = []; const datos = tabla.datos.filter((r, i) => String(r[tabla.cab.req] ?? "").trim() === reqSel && orig.push(i)); t = { ...tabla, datos, orig }; }
+    filas = filasItems(t, prods); dibujarRev();
   };
   let soloFalta = false;
   const resumen = () => {
@@ -1803,7 +1824,7 @@ async function vNueva() {
   };
   $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); $$("#its [data-f=buscar]").at(-1)?.focus(); } };
   $("#vacIt").onclick = async () => { if (await confirmar("Vaciar ítems", `Se quitan los ${items.length} ítems de esta solicitud.`, "Vaciar", "danger")) { items.splice(0, items.length, nuevo()); marcar = false; drawItems(); preview(); } };
-  $("#xlsIt").onclick = () => importarItems({ prods, libres: MAX_ITEMS - items.filter(it => !vacio(it)).length, alAgregar: (lista, modo) => {
+  $("#xlsIt").onclick = () => importarItems({ prods, libres: MAX_ITEMS - items.filter(it => !vacio(it)).length, alAgregar: (lista, modo, cab = {}) => {
     const nuevos = lista.map(x => ({ ...nuevo(), producto: x.producto, descripcion: x.descripcion, cantidad: x.cantidad === "" ? "" : String(x.cantidad), unidad: x.unidad || "", especificacion: x.especificacion || "", precio: x.precio === "" ? "" : String(x.precio), quim: !!x.quim, link: x.link || "", extra: !!x.link, dias: x.dias || "" }));
     const base = modo === "reemplazar" ? [] : items.filter(it => !vacio(it));
     items.splice(0, items.length, ...base, ...nuevos);
@@ -1811,6 +1832,15 @@ async function vNueva() {
     const nf = nuevos.filter(it => faltaDe(it).length).length;
     toast(`${nuevos.length} ítems cargados${nf ? `; complete los ${nf} marcados en rojo` : ""}`);
     if (!fN.elements.tipo.value) fN.elements.tipo.value = "Bien";
+    const puso = [];
+    const llenar = (k, v, t) => { if (v && !String(fN.elements[k].value || "").trim()) { fN.elements[k].value = v; puso.push(t); } };
+    llenar("area", cab.area, "área"); llenar("centro_costo", cab.centro_costo, "centro de costo");
+    if (cab.fecha_necesaria >= today()) llenar("fecha_necesaria", cab.fecha_necesaria, "fecha necesaria");
+    llenar("proveedor_sugerido", cab.proveedor_sugerido, "proveedor sugerido");
+    if (cab.obs && !fN.elements.descripcion.value.trim()) { fN.elements.descripcion.value = cab.obs; puso.push("descripción"); }
+    if (cab.solicitante && fN.elements.solicitante.value.trim() !== cab.solicitante && (isInterno() || !fN.elements.solicitante.value.trim())) { fN.elements.solicitante.value = cab.solicitante; puso.push("solicitante"); }
+    if (puso.length) setTimeout(() => toast(`Del Excel también tomé: ${puso.join(", ")}${cab.req ? ` (${cab.req})` : ""}`), 2600);
+    preview();
     $("#its").scrollIntoView({ behavior: "smooth", block: "start" });
   } });
   ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
