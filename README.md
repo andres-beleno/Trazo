@@ -4,6 +4,8 @@
 
 Proyecto Culminante · Ingeniería Industrial · Universidad del Magdalena.
 
+**[▶ Vista previa del sistema](https://andres-beleno.github.io/trazo/)** (pantallas y recorridos grabados; la app real requiere usuario de la empresa).
+
 ## Qué incluye
 
 - Portada pública con ingreso de **usuario** (crea su cuenta) y **creador** (Compras).
@@ -18,6 +20,7 @@ Proyecto Culminante · Ingeniería Industrial · Universidad del Magdalena.
 | Carpeta | Contenido |
 | --- | --- |
 | `web/` | La página (se publica en Netlify) |
+| `index.html` + `preview/` | Vista previa pública en GitHub Pages |
 | `supabase/schema.sql` | Tablas, reglas de acceso y consecutivo |
 | `supabase/functions/notificar/` | Función que envía los correos con Resend |
 | `GUIA_DE_DESPLIEGUE.md` | Pasos para ponerlo en internet |
