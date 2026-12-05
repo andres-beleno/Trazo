@@ -597,6 +597,7 @@ tbody tr.click td{transition:background .2s}
 .tipo-f button b{font-weight:600;color:var(--ink-3)}.tipo-f button svg{width:14px;height:14px}
 .tipo-f button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.tipo-f button.on b{color:inherit;opacity:.75}
 .tipo-f button[disabled]{opacity:.4;cursor:default}.tipo-f button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.proy-row{color:var(--info,#257de0);display:flex;align-items:center;gap:4px;max-width:340px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.proy-row svg,.proy-chip svg{width:12px;height:12px;flex:none;margin-right:4px}
 .tipo-chip svg{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .tour-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .tour-v{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);transition:transform .25s var(--spring),box-shadow .25s}
@@ -710,6 +711,7 @@ const I = {
   print: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
   tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-2.5-2.5L13 16l-1.5-1.5L5 21l-2-2 6.5-6.5L8 11l2.5-2.5L8 6l3-3 1.5 1.3a4 4 0 0 0 2.2 2z"/>',
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -1525,13 +1527,25 @@ function bindRepo(repo) {
     location.hash = "#/nueva";
   };
 }
+/* ---------- proyecto de la requisición ---------- */
+const puedeProyecto = r => isInterno() || (r.solicitante_id === S.uid && ["solicitada", "devuelta_solicitante"].includes(r.estado));
+async function editarProyecto(r) {
+  const ps = await rpc("proyectos", {}).catch(() => []);
+  const pr = modal(r.proyecto ? "Cambiar proyecto" : "Asignar proyecto", `<label class="f"><span>Proyecto de ${REQ(r.numero)}</span>
+    <input class="in" id="pyIn" list="pyDl" maxlength="120" autocomplete="off" value="${esc(r.proyecto || "")}" placeholder="Escriba o elija un proyecto"><datalist id="pyDl">${ps.map(p => `<option value="${esc(p.proyecto)}">${p.abiertas} abiertas</option>`).join("")}</datalist>
+    <span class="hint">Si el proyecto ya existe, elíjalo de la lista para no crear dos con nombres distintos. Déjelo vacío para quitarlo.</span></label>
+    ${ps.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${ps.slice(0, 8).map(p => `<button type="button" class="chip" data-py="${esc(p.proyecto)}" style="cursor:pointer;border:1px solid var(--line)">${esc(p.proyecto)}</button>`).join("")}</div>` : ""}`,
+    [{ t: "Cancelar", v: false }, { t: "Guardar", cls: "pri", run: async ov => { const n = await rpc("asignar_proyecto", { p_req: r.id, p_proyecto: $("#pyIn", ov).value }); toast(n ? `Proyecto: ${n}` : "Proyecto quitado"); return true; } }]);
+  $$(".ov [data-py]").forEach(b => b.onclick = () => { $("#pyIn").value = b.dataset.py; $("#pyIn").focus(); });
+  if (await pr) vDetalle();
+}
 const TIPO_REQ = { "Bien": ["box", "c-brand"], "Servicio": ["tool", "c-warn"], "Servicio en sitio": ["pin", "c-info"] };
 const chipTipo = t => { const [i, c] = TIPO_REQ[t] || ["box", ""]; return `<span class="chip ${c} tipo-chip">${ico(i)}${esc(t || "Sin tipo")}</span>`; };
 function tablaReq(rows, emptyMsg, compact = false) {
   if (!rows.length) return `<div class="empty">${emptyMsg}</div>`;
   return `<div class="tblwrap"><table><thead><tr><th>N.º</th><th>Descripción</th><th>Tipo</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Área</th><th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
   ${rows.map(r => `<tr class="click" data-req="${r.id}"><td class="mono small" style="white-space:nowrap">${REQ(r.numero)}</td>
-    <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
+    <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${r.proyecto ? `<div class="small proy-row">${ico("folder")}${esc(r.proyecto)}</div>` : ""}${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
     <td>${chipTipo(r.tipo)}</td><td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
     ${compact ? "" : `<td class="ink2">${esc(r.area)}</td><td class="ink2">${esc(r.solicitante_nombre || "—")}</td><td class="r small">${fdate(r.fecha_necesaria)}${r.dias_para_fecha_necesaria != null ? `<div class="${r.dias_para_fecha_necesaria < 0 ? "err" : "muted"}">${r.dias_para_fecha_necesaria < 0 ? "vencida" : "en " + r.dias_para_fecha_necesaria + " d"}</div>` : ""}</td>`}
   </tr>`).join("")}</tbody></table></div>`;
@@ -1543,31 +1557,33 @@ const bindRows = () => $$("[data-req]").forEach(tr => tr.onclick = () => locatio
    ===================================================================== */
 async function vLista() {
   const rows = await q(sb.from("v_bandeja").select("*").order("numero", { ascending: false }));
+  const pmap = new Map((await q(sb.from("requisiciones").select("id,proyecto").not("proyecto", "is", null)).catch(() => [])).map(x => [x.id, x.proyecto]));
+  rows.forEach(r => r.proyecto = pmap.get(r.id) || null);
+  const proys = [...new Set(rows.map(r => r.proyecto).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   setView(`
   <div class="top"><div><h1>${isInterno() ? "Requisiciones" : "Mis solicitudes"}</h1><p>${rows.length} en total</p></div><a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a></div>
   <div class="card"><div class="hd" style="flex-wrap:wrap">
-    <div class="row" style="flex:1;min-width:220px"><input class="in" id="fq" placeholder="Buscar por número, descripción, área o solicitante" style="max-width:420px"></div>
+    <div class="row" style="flex:1;min-width:220px"><input class="in" id="fq" placeholder="Buscar por número, descripción, proyecto, área o solicitante" style="max-width:420px"></div>
     <div class="row"><select class="in" id="fe" style="width:auto"><option value="">Todos los estados</option><option value="abiertas">Abiertas</option><option value="mias">Me toca a mí</option>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
-    <select class="in" id="fp" style="width:auto"><option value="">Toda prioridad</option><option>P1</option><option>P2</option><option>P3</option></select></div>
+    <select class="in" id="fp" style="width:auto"><option value="">Toda prioridad</option><option>P1</option><option>P2</option><option>P3</option></select>
+    <select class="in" id="fpy" style="width:auto;max-width:240px"><option value="">Todos los proyectos</option>${proys.map(p => `<option value="${esc(p)}">${esc(p)} (${rows.filter(r => r.proyecto === p).length})</option>`).join("")}<option value="-">Sin proyecto (${rows.filter(r => !r.proyecto).length})</option></select></div>
   </div><div class="tipo-f" id="ft" role="group" aria-label="Filtrar por tipo"></div><div id="tb"></div></div>`);
   let tipoSel = ""; try { tipoSel = localStorage.getItem("trazo-filtro-tipo") || ""; } catch { }
   if (isInterno() && rows.some(r => leToca(r))) $("#fe").value = "mias";   // quien procesa empieza por lo que le toca
   const draw = () => {
-    const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value;
-    const base = rows.filter(r => (!p || r.prioridad === p)
+    const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value, py = $("#fpy").value;
+    const base = rows.filter(r => (!py || (py === "-" ? !r.proyecto : r.proyecto === py)) && (!p || r.prioridad === p)
       && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
-      && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre].join(" ").toLowerCase().includes(t)));
+      && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre, r.proyecto].join(" ").toLowerCase().includes(t)));
     const tipos = [...LV1.tipo, ...(base.some(r => !LV1.tipo.includes(r.tipo)) ? [""] : [])];
     $("#ft").innerHTML = `<button type="button" class="${tipoSel === "*" || !tipoSel ? "on" : ""}" data-tp="">Todos <b>${base.length}</b></button>` +
       tipos.map(k => { const n = base.filter(r => k ? r.tipo === k : !LV1.tipo.includes(r.tipo)).length; const [i] = TIPO_REQ[k] || ["box"];
         return `<button type="button" class="${tipoSel === (k || "-") ? "on" : ""}" data-tp="${k || "-"}" ${n ? "" : "disabled"}>${ico(i)}${k || "Sin tipo"} <b>${n}</b></button>`; }).join("");
     $$("#ft [data-tp]").forEach(b => b.onclick = () => { tipoSel = b.dataset.tp; try { localStorage.setItem("trazo-filtro-tipo", tipoSel); } catch { } draw(); });
-    const f = base.filter(r => !tipoSel || (tipoSel === "-" ? !LV1.tipo.includes(r.tipo) : r.tipo === tipoSel)).filter(r => (!p || r.prioridad === p)
-      && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
-      && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre].join(" ").toLowerCase().includes(t)));
+    const f = base.filter(r => !tipoSel || (tipoSel === "-" ? !LV1.tipo.includes(r.tipo) : r.tipo === tipoSel));
     $("#tb").innerHTML = tablaReq(f, "No hay requisiciones con esos filtros."); bindRows();
   };
-  ["#fq", "#fe", "#fp"].forEach(s => $(s).addEventListener("input", draw)); draw();
+  ["#fq", "#fe", "#fp", "#fpy"].forEach(s => $(s).addEventListener("input", draw)); draw();
 }
 
 /* =====================================================================
@@ -1598,7 +1614,7 @@ const unidadDe = v => { const n = norm(v).replace(/[^a-z]/g, ""); if (!n) return
 const QUIM_RE = /aceite|lubric|grasa|solvente|thinner|thiner|tiner|penetrante|revelador|pintura|esmalte|laca|barniz|acido|desengras|refrigerante|anticongelante|gasolina|acpm|diesel|combustible|alcohol|cloro|hipoclorito|soda caustica|silicona|pegante|adhesivo|resina|epox|oxigeno|acetileno|argon|aerosol|wd ?40|varsol|liquido de fren|limpiador|gas /;
 function colItem(h) {
   const n = norm(h).replace(/[^a-z0-9]/g, "");
-  if (!n || /^fecha|requisicion|solicitante|departamento|centrodecosto|proveedor/.test(n)) return null;
+  if (!n || /^fecha|requisicion|solicitante|departamento|centrodecosto|proveedor|^proyecto|^obra|^contrato/.test(n)) return null;
   if (/^(codigo|cod|ref$|referencia$|sku|itemcode|codproducto|codigoproducto|codigosiigo)/.test(n) && !/barras/.test(n)) return "codigo";
   if (/^cant|cantidad|qty|solicitad/.test(n)) return "cantidad";
   if (/^(unidad|und|um$|udm|medida$|presentacion)/.test(n)) return "unidad";
@@ -1643,14 +1659,14 @@ function leerTabla(raw) {
   const cab = {};
   if (hi >= 0) raw[hi].forEach((h, j) => { const n = norm(h).replace(/[^a-z0-9]/g, ""); const k =
     /requisicion|^noreq|^req$/.test(n) ? "req" : /fechanecesari|necesaria/.test(n) ? "fnec" : /centrodecosto|^ceco|^centro/.test(n) ? "cc" :
-    /proveedor/.test(n) ? "prov" : /^observ/.test(n) ? "obs" : /departamento|^area/.test(n) ? "dep" : /^solicitante|nombresolicitante/.test(n) ? "sol" : null;
+    /proveedor/.test(n) ? "prov" : /^proyecto|^obra|^contrato/.test(n) ? "proy" : /^observ/.test(n) ? "obs" : /departamento|^area/.test(n) ? "dep" : /^solicitante|nombresolicitante/.test(n) ? "sol" : null;
     if (k && cab[k] == null) cab[k] = j; });
   return { titulos, map, datos, conTitulos: hi >= 0, filaTitulos: hi, cab };
 }
 function cabeceraDe(t, filas) {
   const v = k => { if (t.cab[k] == null) return ""; const x = filas.map(r => r[t.cab[k]]).find(x => x !== "" && x != null); return x instanceof Date ? x.toISOString().slice(0, 10) : String(x ?? "").trim(); };
   const dep = v("dep"), area = dep && LV1.area.find(a => norm(a).includes(norm(dep)) || norm(dep).includes(norm(a)));
-  return { req: v("req"), fecha_necesaria: /^\d{4}-\d{2}-\d{2}$/.test(v("fnec")) ? v("fnec") : "", centro_costo: v("cc") || (area ? "" : dep), proveedor_sugerido: v("prov"), obs: v("obs"), area: area || "", solicitante: v("sol") };
+  return { req: v("req"), fecha_necesaria: /^\d{4}-\d{2}-\d{2}$/.test(v("fnec")) ? v("fnec") : "", centro_costo: v("cc") || (area ? "" : dep), proveedor_sugerido: v("prov"), proyecto: v("proy"), obs: v("obs"), area: area || "", solicitante: v("sol") };
 }
 function filasItems(t, prods) {
   const tk = s => new Set(norm(s).split(" ").filter(w => w.length > 2));
@@ -1830,6 +1846,7 @@ function importarItems({ prods, libres, alAgregar }) {
 
 async function vNueva() {
   const prods = await q(sb.from("v_existencias").select("*").order("nombre"));
+  const proys = await rpc("proyectos", {}).catch(() => []);
   const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false, dias: "" });
   // lo que esta persona dijo que le dura cada producto la última vez
   const miDura = {}; (await q(sb.from("v_reposicion").select("producto_id,descripcion,dias_efectivos").eq("solicitante_id", S.uid)).catch(() => [])).forEach(r => { miDura[r.producto_id ? "p" + r.producto_id : "d" + norm(r.descripcion)] = r.dias_efectivos; });
@@ -1851,6 +1868,7 @@ async function vNueva() {
         <label class="f"><span>Centro de costo o equipo ${R}</span><input class="in" name="centro_costo" required placeholder="Ej. WCU 322, TZV 950"></label>
         <label class="f"><span>Tipo de compra ${R}</span><select class="in" name="tipo" required><option value="">Seleccione…</option>${opts(LV1.tipo)}</select></label>
         <label class="f"><span>Fecha necesaria ${R}</span><input class="in" type="date" name="fecha_necesaria" required min="${today()}"></label>
+        <label class="f full"><span>Proyecto <span class="opt">a qué proyecto va o de cuál proviene</span></span><input class="in" name="proyecto" list="dlProy" maxlength="120" autocomplete="off" placeholder="Ej. Mantenimiento trailers Smitco, Muelle 2, Contrato Banasan"><datalist id="dlProy">${(proys || []).map(p => `<option value="${esc(p.proyecto)}">`).join("")}</datalist></label>
         <label class="f full"><span>Descripción general ${R}</span><input class="in" name="descripcion" required maxlength="160" placeholder="Ej. Filtros para mantenimiento preventivo del tractocamión 08"></label>
       </div></div>
       <div class="card"><div class="hd"><h3><span class="sec-n">2</span>Impacto</h3></div><div class="bd fgrid">
@@ -1963,7 +1981,7 @@ async function vNueva() {
     const llenar = (k, v, t) => { if (v && !String(fN.elements[k].value || "").trim()) { fN.elements[k].value = v; puso.push(t); } };
     llenar("area", cab.area, "área"); llenar("centro_costo", cab.centro_costo, "centro de costo");
     if (cab.fecha_necesaria >= today()) llenar("fecha_necesaria", cab.fecha_necesaria, "fecha necesaria");
-    llenar("proveedor_sugerido", cab.proveedor_sugerido, "proveedor sugerido");
+    llenar("proveedor_sugerido", cab.proveedor_sugerido, "proveedor sugerido"); llenar("proyecto", cab.proyecto, "proyecto");
     if (cab.obs && !fN.elements.descripcion.value.trim()) { fN.elements.descripcion.value = cab.obs; puso.push("descripción"); }
     if (cab.solicitante && fN.elements.solicitante.value.trim() !== cab.solicitante && (isInterno() || !fN.elements.solicitante.value.trim())) { fN.elements.solicitante.value = cab.solicitante; puso.push("solicitante"); }
     if (puso.length) setTimeout(() => toast(`Del Excel también tomé: ${puso.join(", ")}${cab.req ? ` (${cab.req})` : ""}`), 2600);
@@ -1984,7 +2002,7 @@ async function vNueva() {
   }
   // Borrador automático: se guarda solo en este navegador y se ofrece al volver
   const DK = "trazo-borrador-" + S.uid;
-  const campos = ["empresa", "area", "solicitante", "centro_costo", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
+  const campos = ["empresa", "area", "solicitante", "centro_costo", "proyecto", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
   const guardarBorrador = () => {
     try {
       const f = Object.fromEntries(campos.map(k => [k, fN.elements[k].value]));
@@ -2021,7 +2039,7 @@ async function vNueva() {
     try {
       const solic = f.get("solicitante").trim();
       const r = await q(sb.from("requisiciones").insert({
-        empresa: f.get("empresa"), area: f.get("area"), tipo: f.get("tipo"), centro_costo: f.get("centro_costo").trim(),
+        empresa: f.get("empresa"), area: f.get("area"), tipo: f.get("tipo"), centro_costo: f.get("centro_costo").trim(), proyecto: (f.get("proyecto") || "").trim().replace(/\s+/g, " ") || null,
         descripcion: f.get("descripcion").trim(), justificacion: f.get("justificacion").trim() || null,
         proveedor_sugerido: f.get("proveedor_sugerido").trim() || null,
         solicitante_externo: solic && solic !== (S.perfil.nombre || "") ? solic : null,
@@ -2060,6 +2078,7 @@ async function vDetalle() {
     isInterno() ? q(sb.from("cotizaciones").select("*, proveedores(razon_social)").eq("requisicion_id", id).order("valor_total")) : Promise.resolve([]),
     q(sb.from("recepciones").select("*").eq("requisicion_id", id).order("id")),
   ]);
+  if (r) r.proyecto = (await q(sb.from("requisiciones").select("proyecto").eq("id", id).maybeSingle()).catch(() => null))?.proyecto ?? null;
   if (!r) return setView(`<div class="empty">No encontramos esa requisición o no tiene permiso para verla.</div>`);
   window.__req = { r, items, hist, adj, cot, recs };
   const uname = h => h.nombre || (h.usuario === S.uid ? "Usted" : "—");
@@ -2108,7 +2127,8 @@ async function vDetalle() {
 
   const info = `<dl class="kv">
     <dt>Solicitante</dt><dd>${esc(r.solicitante_nombre || "—")}</dd>${r.empresa ? `<dt>Empresa</dt><dd>${esc(r.empresa)}</dd>` : ""}<dt>Área</dt><dd>${esc(r.area)}</dd>
-    ${r.centro_costo ? `<dt>Centro de costo</dt><dd>${esc(r.centro_costo)}</dd>` : ""}${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
+    ${r.centro_costo ? `<dt>Centro de costo</dt><dd>${esc(r.centro_costo)}</dd>` : ""}
+    <dt>Proyecto</dt><dd>${r.proyecto ? `<span class="chip c-info proy-chip">${ico("folder")}${esc(r.proyecto)}</span>` : '<span class="muted">Sin proyecto</span>'}${puedeProyecto(r) ? ` <button type="button" class="linkbtn" data-proy>${r.proyecto ? "Cambiar" : "Asignar"}</button>` : ""}</dd>${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
     <dt>Creada</dt><dd>${fdate(r.fecha_solicitud)}</dd><dt>Necesaria</dt><dd>${fdate(r.fecha_necesaria)}</dd>
     <dt>Prioridad</dt><dd>${chipPrio(r.prioridad)} <span class="mono small muted">${(+r.puntaje).toFixed(2)} · IO ${r.io} · SSTA ${r.ssta}</span></dd>
     <dt>Plazo para OC</dt><dd>${r.sla_dias} día${r.sla_dias == 1 ? "" : "s"}</dd>
@@ -2142,6 +2162,7 @@ async function vDetalle() {
     </div>
   </div>`);
   $$("[data-open]").forEach(b => b.onclick = e => { e.preventDefault(); abrirArchivo(b.dataset.open); });
+  const bp = $("[data-proy]"); if (bp) bp.onclick = () => editarProyecto(r);
   const ocpdf = $("[data-ocpdf]");
   if (ocpdf) ocpdf.onchange = async () => { const f = ocpdf.files[0]; if (!f) return; try { await subirArchivo(r.id, f, "orden_compra"); toast("PDF de la OC guardado"); vDetalle(); } catch (e) { toast(e.message, true); } };
   bindAccion(ctx);
