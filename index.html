@@ -967,7 +967,7 @@ async function asValidar() {
   const E = N.fN.elements, v = k => (E[k]?.value || "").trim();
   const [prods, mias, rank] = await Promise.all([asData("prods"), asData("mias"), asData("rank")]);
   const out = []; let errores = 0;
-  const req = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]].filter(([k]) => !v(k));
+  const req = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ...(proyObl ? [["proyecto", "Proyecto aprobado"]] : []), ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"]].filter(([k]) => !v(k));
   if (req.length) { errores++; out.push(L("bad", `Faltan datos: ${req.map(x => x[1]).join(", ")}.`)); }
   const io = +v("io"), ss = +v("ss"), fn = v("fecha_necesaria");
   if (io && ss) {
@@ -1110,6 +1110,9 @@ async function asOrg(texto = "") {
 
 /* ---------- 6. PREGUNTAS FRECUENTES ---------- */
 const FAQ = [
+  [/proyecto|centro de costo/, () => `<p>Toda solicitud va a un <b>proyecto aprobado</b>.</p><ul class="as-list">${L("info", "Al pedir, elija el proyecto en la lista. Si el suyo no está, toque <b>Proponer proyecto</b>: queda por aprobar.")}${L("info", "Gerencia general (o el administrador) lo aprueba en <a href=\"#/proyectos\">Proyectos</a> con el centro de costo que da Contabilidad. Desde ese momento se puede pedir para él.")}${L("info", "Si algunos ítems son de otro proyecto, marque <b>Ítems de varios proyectos</b> y elija el de cada uno.")}${L("ok", "Desde la requisición o desde Proyectos se descarga el <b>formato F-CO-001</b> en Excel.")}</ul>`],
+  [/devolver|echar (pa|para) atras|paso anterior/, () => `<p>Quien actúa en un paso (o Compras) puede <b>devolver la requisición a cualquier paso anterior</b> con el botón <b>Devolver</b>.</p><ul class="as-list">${L("info", "Ejemplos: de validación a inventario, de factura a orden de compra, de recepción a factura.")}${L("warn", "Lo que ya se hizo en los pasos que se repiten se deshace: lo despachado vuelve a bodega, la OC o la factura se borran de la requisición y hay que registrarlas de nuevo.")}${L("ok", "Todo queda en la línea de tiempo con el motivo.")}</ul>`],
+  [/formato|f-co|imprimir|descargar (la )?requisici/, () => `En cada requisición está el botón <b>Formato</b>: descarga la requisición en el formato <b>F-CO-001 v2</b> (Excel), con proyecto, centro de costo, lugar de entrega, proveedor sugerido, valores sin IVA, IVA, total y quién la pidió, aprobó y recibió en Compras. En <a href="#/proyectos">Proyectos</a> se descargan todas las de un proyecto en un solo Excel.`],
   [/garant|reclam|falla|se dano|se daño|no sirve|no funciona|defect/, () => `<p>Las <b>garantías</b> se registran cuando Almacén recibe lo comprado: meses, serial y certificado.</p><ul class="as-list">${L("info", "Si algo falla dentro de la garantía, abra la requisición (o <a href=\"#/garantias\">Garantías</a>) y toque <b>Reportar falla</b>: describa qué pasa y adjunte fotos.")}${L("info", "Compras o Almacén lo envían al proveedor y lo llevan: enviado → en revisión → resuelto (reparación, reemplazo, nota crédito o devolución) o rechazado.")}${L("warn", "Los reclamos que el proveedor acepta cuentan como recepciones no conformes en su calificación de calidad (AHP).")}${L("ok", `En Inicio se avisa lo que vence en los próximos ${S.cfg.gar_aviso ?? 30} días.`)}</ul>`],
   [/import|export|transito|tránsito|aduana|otro pais|del exterior|china|maritim|aereo/, () => `<p>Si lo que se pide viene de otro país (o va a exportación), márquelo en <b>¿De dónde viene?</b> y escriba los <b>días de tránsito</b> desde el proveedor hasta la empresa.</p><ul class="as-list">${L("info", "La prioridad se calcula con el margen que queda: días hasta la fecha necesaria menos el tránsito.")}${L("warn", "Si ya no alcanza a llegar a tiempo, queda en <b>P1</b>; si quedan 7 días o menos de margen, sube al menos a <b>P2</b>.")}${L("info", "Si Compras le hace la OC a un proveedor importado, la requisición toma sus días de tránsito y propone la fecha de entrega.")}${L("ok", "En Indicadores se ve cuándo llega cada importación y cuánto tarda de verdad cada proveedor.")}</ul>`],
   [/\bp ?[123]\b|prioridad|urgen|puntaje|que tan rapido/, () => `<p>La prioridad se calcula sola con tres datos:</p><ul class="as-list">${L("info", "Impacto operativo (50 %), impacto SSTA (30 %) y anticipación (20 %): con cuántos días de margen la pide.")}${L("bad", `<b>P1</b>: operación detenida o puntaje ≥ ${S.cfg.p1 ?? 2.4}. Compras tiene ${S.cfg.sla_p1 ?? 1} día para la orden. Exige justificación.`)}${L("warn", `<b>P2</b>: puntaje ≥ ${S.cfg.p2 ?? 1.7}. ${S.cfg.sla_p2 ?? 3} días.`)}${L("ok", `<b>P3</b>: lo demás, programado. ${S.cfg.sla_p3 ?? 7} días.`)}</ul>`],
@@ -1262,6 +1265,7 @@ async function boot() {
    ===================================================================== */
 function navItems() {
   const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"], ["garantias", "Garantías", "shield"], ["organigrama", "Quién hace qué", "users"]];
+  if (isInterno()) n.splice(3, 0, ["proyectos", "Proyectos", "folder"]);
   if (isInterno()) n.push(["proveedores", "Proveedores", "truck"], ["indicadores", "Indicadores", "chart"]);
   if (has("admin")) n.push(["admin", "Usuarios y roles", "users"]);
   return n;
@@ -1302,7 +1306,7 @@ async function route() {
   const mismo = S.route === r && S.param === p;
   S.route = r; S.param = p; window.__nueva = window.__req = null;
   if (AS.open) setTimeout(() => asChips(), 0);
-  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, garantias: vGarantias, admin: vAdmin, organigrama: vOrganigrama, producto: vProducto };
+  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, garantias: vGarantias, proyectos: vProyectos, admin: vAdmin, organigrama: vOrganigrama, producto: vProducto };
   const v = views[r] || vInicio, seq = ++navSeq;
   if (!$(".shell")) { $("#app").innerHTML = frame(`<div id="view"></div>`); bindFrame(); } else syncNav();
   const view = $("#view"); S.soft = mismo;
@@ -1361,7 +1365,7 @@ document.fonts?.ready.then(() => glide());
 const roGlide = "ResizeObserver" in window ? new ResizeObserver(() => glide()) : null;
 roGlide?.observe(document.documentElement);
 const leToca = row => {
-  const w = ESTADOS[row.estado]?.who; if (!w) return false;
+  const w = ESTADOS[row.estado]?.who; if (!w || row.es_demo) return false;
   if (w === "solicitante") return row.solicitante_id === S.uid || (row.estado === "por_entregar" && has("almacen"));
   if (w === "validador") return has("validador") && nivelVal() >= (row.nivel_requerido || 1);
   return has(w);
@@ -1379,23 +1383,26 @@ async function pendientes() {
    INICIO
    ===================================================================== */
 async function vInicio() {
-  const [rows, exist, evit, repo] = await Promise.all([
+  let [rows, exist, evit, repo] = await Promise.all([
     q(sb.from("v_bandeja").select("*").order("numero", { ascending: false })),
     q(sb.from("v_existencias").select("producto_id,saldo,bajo_minimo,valor_inventario")),
     isInterno() ? q(sb.from("v_compras_evitadas").select("*")) : Promise.resolve([]),
     q(sb.from("v_reposicion").select("*").eq("solicitante_id", S.uid).neq("estado", "al_dia").order("pedir_desde")).catch(() => []),
   ]);
   // avisos de garantías e importaciones (para quien los lleva)
+  const pPend = puedeAprobarProy() ? (await rpc("proyectos", {}).catch(() => [])).filter(p => p.estado === "pendiente") : [];
   const [gPorVencer, rAbiertos, impTarde] = await Promise.all([
     llevaReclamos() ? q(sb.from("v_garantias").select("id").eq("estado", "por_vencer")).catch(() => []) : [],
     q(sb.from("v_reclamos").select("id,estado,solicitante_id").in("estado", ["abierto", "enviado", "en_revision"])).catch(() => []),
     isInterno() ? q(sb.from("requisiciones").select("id").in("origen", ["importacion", "exportacion"]).lte("holgura_dias", 0).not("estado", "in", "(entregada,rechazada,anulada)")).catch(() => []) : [],
   ]);
   const avisos = [
+    pPend.length && ["folder", `${pPend.length} proyecto${pPend.length == 1 ? "" : "s"} espera${pPend.length == 1 ? "" : "n"} su aprobación (con centro de costo)`, "#/proyectos"],
     rAbiertos.length && (llevaReclamos() || rAbiertos.some(c => c.solicitante_id === S.uid)) && ["shield", `${rAbiertos.length} reclamo${rAbiertos.length == 1 ? "" : "s"} de garantía abierto${rAbiertos.length == 1 ? "" : "s"}${llevaReclamos() && rAbiertos.some(c => c.estado === "abierto") ? ` · ${rAbiertos.filter(c => c.estado === "abierto").length} sin enviar al proveedor` : ""}`, "#/garantias/reclamos"],
     gPorVencer.length && ["clock", `${gPorVencer.length} garantía${gPorVencer.length == 1 ? "" : "s"} vence${gPorVencer.length == 1 ? "" : "n"} en los próximos ${S.cfg.gar_aviso ?? 30} días`, "#/garantias"],
     impTarde.length && ["ship", `${impTarde.length} importación${impTarde.length == 1 ? "" : "es"} no alcanza${impTarde.length == 1 ? "" : "n"} a llegar para la fecha necesaria`, "#/indicadores"],
   ].filter(Boolean);
+  const demos = rows.filter(r => r.es_demo).length; rows = rows.filter(r => !r.es_demo);
   const repoYa = repo.filter(r => r.estado !== "pronto");
   const abiertas = rows.filter(r => !["entregada", "rechazada", "anulada"].includes(r.estado));
   const mias = rows.filter(r => r.solicitante_id === S.uid);
@@ -1444,7 +1451,7 @@ async function vInicio() {
     </div>
     <div class="side">${cards || `<div class="glass gempty">${ico("check", 'style="width:22px;height:22px;margin-bottom:6px"')}<br><b>Nada pendiente.</b><br><span style="opacity:.8;font-size:13px">Cuando algo le toque a usted, aparecerá aquí.</span></div>`}
       ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
-    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}<a href="#" data-tour>${ico("play")}Tutorial</a></nav>
+    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}<a href="#" data-tour>${ico("play")}Tutorial</a>${demos ? '<a href="#/requisiciones" data-demos>Ejemplos de cada estado</a>' : ""}</nav>
   </section>
   ${instCard()}
   ${tourCard()}
@@ -1475,6 +1482,7 @@ async function vInicio() {
       <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
   </section>`);
   bindRows(); bindRepo(repo); bindTour(); bindInst();
+  $("[data-demos]")?.addEventListener("click", () => { window.__filtroEstado = "demo"; });
 }
 /* ---------- instalar en el celular ---------- */
 const esApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1569,17 +1577,45 @@ function bindRepo(repo) {
   };
 }
 /* ---------- proyecto de la requisición ---------- */
+const puedeAprobarProy = () => S.roles.some(x => x.rol === "admin") || S.perfil?.rol === "creador" || (S.roles.some(x => x.rol === "validador") && nivelVal() >= +(S.cfg.proy_nivel_aprueba ?? 3));
+const PROY_EST = { aprobado: ["Aprobado", "c-ok"], pendiente: ["Por aprobar", "c-warn"], rechazado: ["Rechazado", "c-bad"], cerrado: ["Cerrado", ""] };
+const chipProy = e => `<span class="chip ${PROY_EST[e]?.[1] || ""}">${PROY_EST[e]?.[0] || e}</span>`;
+// Proponer (cualquiera) o crear/editar un proyecto. Quien aprueba puede dejarlo aprobado de una vez.
+async function proponerProyecto(def = {}, p = null) {
+  const ap = puedeAprobarProy(), edit = !!p;
+  let res = null;
+  await modal(edit ? "Editar proyecto" : ap ? "Nuevo proyecto" : "Proponer proyecto", `<div class="fgrid">
+    <label class="f full">Nombre del proyecto<input class="in" id="ppN" maxlength="120" value="${esc(p?.proyecto || def.nombre || "")}" placeholder="Ej. GECELCA - Acero fabricación plataforma A"></label>
+    <label class="f">Cliente <span class="opt">opcional</span><input class="in" id="ppC" value="${esc(p?.cliente || "")}" placeholder="Para quién es"></label>
+    <label class="f">Empresa<select class="in" id="ppE"><option value="">—</option>${LV1.empresa.map(x => `<option ${(p?.empresa || def.empresa) === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
+    <label class="f full">Lugar de entrega <span class="opt">dónde se desarrolla</span><input class="in" id="ppL" value="${esc(p?.lugar_entrega || "")}" placeholder="Ej. Patio ASETPOR"></label>
+    <label class="f full">Descripción <span class="opt">opcional</span><input class="in" id="ppD" value="${esc(p?.descripcion || "")}" placeholder="Qué se va a hacer"></label>
+    ${ap ? `<label class="f">Centro de costo <span class="opt">lo da Contabilidad</span><input class="in mono" id="ppCC" value="${esc(p?.centro_costo || "")}" placeholder="Ej. 4501"></label>
+      ${!edit || p.estado === "pendiente" ? `<label class="row small" style="gap:6px;align-self:end;padding-bottom:10px"><input type="checkbox" id="ppA" ${edit ? "" : "checked"}> Dejarlo aprobado</label>` : ""}` : ""}</div>
+    ${ap ? "" : `<p class="hint" style="margin-bottom:0">Queda <b>por aprobar</b>. Gerencia lo aprueba con su centro de costo y desde ese momento se puede pedir para él.</p>`}`,
+    [{ t: "Cancelar", v: false }, { t: edit ? "Guardar" : ap ? "Crear" : "Proponer", cls: "pri", run: async ov => {
+      const id = await rpc("guardar_proyecto", { p_id: p?.id || null, p_nombre: $("#ppN", ov).value, p_centro_costo: ap ? $("#ppCC", ov).value : p?.centro_costo || null,
+        p_cliente: $("#ppC", ov).value, p_empresa: $("#ppE", ov).value || null, p_lugar: $("#ppL", ov).value, p_descripcion: $("#ppD", ov).value, p_aprobar: !!(ap && $("#ppA", ov)?.checked) });
+      res = { id, estado: ap && $("#ppA", ov)?.checked ? "aprobado" : p?.estado || "pendiente" };
+      toast(res.estado === "aprobado" && !edit ? "Proyecto creado y aprobado" : edit ? "Proyecto guardado" : "Proyecto propuesto: queda por aprobar"); return true; } }]);
+  return res;
+}
 const puedeProyecto = r => isInterno() || (r.solicitante_id === S.uid && ["solicitada", "devuelta_solicitante"].includes(r.estado));
 async function editarProyecto(r) {
-  const ps = await rpc("proyectos", {}).catch(() => []);
+  const ps = (await rpc("proyectos", {}).catch(() => [])).filter(p => p.estado === "aprobado");
   const pr = modal(r.proyecto ? "Cambiar proyecto" : "Asignar proyecto", `<label class="f"><span>Proyecto de ${REQ(r.numero)}</span>
-    <input class="in" id="pyIn" list="pyDl" maxlength="120" autocomplete="off" value="${esc(r.proyecto || "")}" placeholder="Escriba o elija un proyecto"><datalist id="pyDl">${ps.map(p => `<option value="${esc(p.proyecto)}">${p.abiertas} abiertas</option>`).join("")}</datalist>
-    <span class="hint">Si el proyecto ya existe, elíjalo de la lista para no crear dos con nombres distintos. Déjelo vacío para quitarlo.</span></label>
-    ${ps.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${ps.slice(0, 8).map(p => `<button type="button" class="chip" data-py="${esc(p.proyecto)}" style="cursor:pointer;border:1px solid var(--line)">${esc(p.proyecto)}</button>`).join("")}</div>` : ""}`,
+    <select class="in" id="pyIn"><option value="">${(S.cfg.proyecto_obligatorio ?? 1) == 1 ? "Elija…" : "Sin proyecto"}</option>${ps.map(p => `<option value="${esc(p.proyecto)}" ${p.proyecto === r.proyecto ? "selected" : ""}>${esc(p.proyecto)}${p.centro_costo ? " · CC " + esc(p.centro_costo) : ""}</option>`).join("")}</select>
+    <span class="hint">Solo aparecen los proyectos aprobados.${isInterno() ? ' Los nuevos se crean en <a href="#/proyectos">Proyectos</a>.' : " Si el suyo no está, propóngalo desde Nueva solicitud."}</span></label>`,
     [{ t: "Cancelar", v: false }, { t: "Guardar", cls: "pri", run: async ov => { const n = await rpc("asignar_proyecto", { p_req: r.id, p_proyecto: $("#pyIn", ov).value }); toast(n ? `Proyecto: ${n}` : "Proyecto quitado"); return true; } }]);
-  $$(".ov [data-py]").forEach(b => b.onclick = () => { $("#pyIn").value = b.dataset.py; $("#pyIn").focus(); });
   if (await pr) vDetalle();
 }
+async function proyectoItem(r, it) {
+  const ps = (await rpc("proyectos", {}).catch(() => [])).filter(p => p.estado === "aprobado");
+  const pr = modal("Proyecto del ítem", `<label class="f"><span>${esc(it.descripcion)}</span><select class="in" id="piS"><option value="">Mismo de la solicitud (${esc(r.proyecto || "—")})</option>${ps.filter(p => p.id !== r.proyecto_id).map(p => `<option value="${p.id}" ${p.id === it.proyecto_id ? "selected" : ""}>${esc(p.proyecto)}${p.centro_costo ? " · CC " + esc(p.centro_costo) : ""}</option>`).join("")}</select></label>`,
+    [{ t: "Cancelar", v: false }, { t: "Guardar", cls: "pri", run: async ov => { await rpc("asignar_proyecto_item", { p_item: it.id, p_proyecto: +$("#piS", ov).value || null }); toast("Proyecto del ítem guardado"); return true; } }]);
+  if (await pr) vDetalle();
+}
+
 /* ---------- origen: nacional, importación o exportación ---------- */
 async function editarOrigen(r) {
   const pr = modal("Origen de lo que se pide", `<div class="fgrid">
@@ -1688,6 +1724,155 @@ async function avanzarReclamo(c, to, recargar) {
   if (ok) recargar();
 }
 
+/* ---------- vista Proyectos ---------- */
+const PRY = { f: "", q: "" };
+async function vProyectos() {
+  const [ps, rows] = await Promise.all([rpc("proyectos", {}).catch(() => []), q(sb.from("v_bandeja").select("id,numero,proyecto_id,estado,valor_compra,descripcion").eq("es_demo", false)).catch(() => [])]);
+  const ap = puedeAprobarProy(), cnt = k => ps.filter(p => p.estado === k).length;
+  if (!PRY.f) PRY.f = ap && cnt("pendiente") ? "pendiente" : "aprobado";
+  setView(`<div class="top"><div><h1>Proyectos</h1><p>Solo se puede pedir para un proyecto aprobado. ${ap ? "Usted los aprueba con el centro de costo que da Contabilidad." : "Los aprueba Gerencia general con su centro de costo."}</p></div>
+    <button class="btn pri" id="pNew">${ico("plus")}${ap ? "Nuevo proyecto" : "Proponer proyecto"}</button></div>
+    <div class="grid g4" style="margin-bottom:16px">${["aprobado", "pendiente", "cerrado", "rechazado"].map(k => `<div class="card kpi"><div class="lb">${PROY_EST[k][0]}</div><div class="vl tnum">${cnt(k)}</div><div class="sub">${k === "pendiente" ? (ap ? "esperan su aprobación" : "esperan a Gerencia") : k === "aprobado" ? "se puede pedir para ellos" : k === "cerrado" ? "ya no reciben solicitudes" : "no se aprobaron"}</div></div>`).join("")}</div>
+    <div class="card"><div class="hd" style="flex-wrap:wrap"><input class="in" id="pq" placeholder="Buscar por nombre, cliente, centro de costo o lugar" style="max-width:420px" value="${esc(PRY.q)}">
+      <select class="in" id="pf" style="width:auto">${[["aprobado", "Aprobados"], ["pendiente", "Por aprobar"], ["cerrado", "Cerrados"], ["rechazado", "Rechazados"], ["*", "Todos"]].map(([k, t]) => `<option value="${k}" ${PRY.f === k ? "selected" : ""}>${t}</option>`).join("")}</select></div><div id="pl"></div></div>`);
+  const draw = () => {
+    const t = norm(PRY.q), L = ps.filter(p => (PRY.f === "*" || p.estado === PRY.f) && (!t || norm([p.proyecto, p.cliente, p.centro_costo, p.lugar_entrega, p.empresa].join(" ")).includes(t)));
+    $("#pl").innerHTML = L.length ? `<div class="tblwrap"><table><thead><tr><th>Proyecto</th><th>Centro de costo</th><th>Lugar de entrega</th><th class=r>Requisiciones</th>${isInterno() ? "<th class=r>Valor</th>" : ""}<th>Estado</th><th></th></tr></thead><tbody>
+      ${L.map(p => `<tr><td><div style="font-weight:600">${esc(p.proyecto)}</div><div class="small muted">${[p.cliente && "Cliente " + esc(p.cliente), p.empresa && esc(p.empresa), p.descripcion && esc(p.descripcion)].filter(Boolean).join(" · ")}</div>${p.motivo && p.estado !== "aprobado" ? `<div class="small" style="color:var(--warn)">${esc(p.motivo)}</div>` : ""}</td>
+        <td class="mono">${p.centro_costo ? esc(p.centro_costo) : '<span class="muted">—</span>'}</td><td class="small ink2">${esc(p.lugar_entrega || "—")}</td>
+        <td class="r tnum">${p.requisiciones}${p.abiertas ? ` <span class="small muted">(${p.abiertas} abiertas)</span>` : ""}</td>${isInterno() ? `<td class="r tnum">${p.valor ? money(p.valor) : "—"}</td>` : ""}
+        <td>${chipProy(p.estado)}</td>
+        <td class="r"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
+          ${ap && p.estado === "pendiente" ? `<button class="btn sm pri" data-pa="${p.id}">Aprobar</button><button class="btn sm ghost" data-pr="${p.id}">Rechazar</button>` : ""}
+          ${p.requisiciones ? `<button class="btn sm" data-pv="${esc(p.proyecto)}" title="Ver sus requisiciones">${ico("list")}</button><button class="btn sm" data-px="${p.id}" title="Descargar sus requisiciones en el formato F-CO-001">${ico("down")}Formato</button>` : ""}
+          ${isInterno() || (p.estado === "pendiente" && p.solicitado_por === S.uid) ? `<button class="btn sm ghost" data-pe="${p.id}" title="Editar">Editar</button>` : ""}
+          ${ap && p.estado === "aprobado" ? `<button class="btn sm ghost" data-pc="${p.id}" title="Ya no recibe solicitudes">Cerrar</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">${ps.length ? "No hay proyectos con ese filtro." : "Aún no hay proyectos. Créelos (o propóngalos) para poder pedir."}</div>`;
+    const P = id => ps.find(p => p.id == id);
+    $$("[data-pa]").forEach(b => b.onclick = () => aprobarProyModal(P(b.dataset.pa), true));
+    $$("[data-pr]").forEach(b => b.onclick = () => aprobarProyModal(P(b.dataset.pr), false));
+    $$("[data-pc]").forEach(b => b.onclick = () => aprobarProyModal(P(b.dataset.pc), false));
+    $$("[data-pe]").forEach(b => b.onclick = async () => { if (await proponerProyecto({}, P(b.dataset.pe))) vProyectos(); });
+    $$("[data-pv]").forEach(b => b.onclick = () => { window.__filtroProy = b.dataset.pv; location.hash = "#/requisiciones"; });
+    $$("[data-px]").forEach(b => b.onclick = () => act(b, () => { const ids = rows.filter(r => r.proyecto_id == b.dataset.px).sort((a, c) => a.numero - c.numero).map(r => r.id); return descargarFormato(ids, `Requisiciones - ${P(b.dataset.px).proyecto}`); }));
+  };
+  $("#pq").oninput = e => { PRY.q = e.target.value; draw(); };
+  $("#pf").onchange = e => { PRY.f = e.target.value; draw(); };
+  $("#pNew").onclick = async () => { if (await proponerProyecto()) { PRY.f = ""; vProyectos(); } };
+  draw();
+}
+async function aprobarProyModal(p, aprobar) {
+  const cierra = !aprobar && p.estado === "aprobado";
+  const ok = await modal(aprobar ? "Aprobar proyecto" : cierra ? "Cerrar proyecto" : "Rechazar proyecto", `<div style="font-weight:600;margin-bottom:10px">${esc(p.proyecto)}</div>
+    ${aprobar ? `<label class="f">Centro de costo <span class="opt">obligatorio · lo da Contabilidad</span><input class="in mono" id="apC" value="${esc(p.centro_costo || "")}" placeholder="Ej. 4501"></label>
+      <p class="hint" style="margin-bottom:0">Desde que lo apruebe, cualquiera puede pedir para este proyecto.</p>`
+    : `<label class="f">${cierra ? "Por qué se cierra" : "Motivo del rechazo"}<textarea class="in" id="apM" placeholder="${cierra ? "Ej. Terminó la obra" : "Ej. Ya existe como otro proyecto"}"></textarea></label>${cierra ? '<p class="hint" style="margin-bottom:0">Las requisiciones que ya tiene siguen su curso; solo no se pueden hacer nuevas.</p>' : ""}`}`,
+    [{ t: "Cancelar", v: false }, { t: aprobar ? "Aprobar" : cierra ? "Cerrar" : "Rechazar", cls: aprobar ? "pri" : "danger", run: async ov => {
+      const e = await rpc("aprobar_proyecto", { p_id: p.id, p_aprobar: aprobar, p_centro_costo: aprobar ? $("#apC", ov).value : null, p_motivo: aprobar ? null : $("#apM", ov).value });
+      toast(`Proyecto ${PROY_EST[e]?.[0].toLowerCase() || e}`); return true; } }]);
+  if (ok) { PRY.f = ""; vProyectos(); }
+}
+/* ---------- documento formal: formato F-CO-001 v2 (Excel) ---------- */
+const NIVEL_CARGO = { 1: "Jefe de área", 2: "Gerente de operaciones", 3: "Gerencia general" };
+async function descargarFormato(ids, nombre) {
+  await cargarScript("vendor/exceljs.min.js");
+  const logo = await fetch("img/asetpor-formato.jpg").then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).catch(() => null);
+  const pjs = await rpc("proyectos", {}).catch(() => []);
+  const wb = new ExcelJS.Workbook(); wb.creator = "Trazo"; wb.created = new Date();
+  const imgId = logo ? wb.addImage({ base64: logo, extension: "jpeg" }) : null;
+  let titulo = "";
+  for (const id of ids) {
+    const [r, items, hist] = await Promise.all([
+      q(sb.from("v_bandeja").select("*").eq("id", id).maybeSingle()),
+      q(sb.from("requisicion_items").select("*").eq("requisicion_id", id).order("id")),
+      rpc("historial_req", { p_req: id }).catch(() => []),
+    ]);
+    if (!r) continue;
+    titulo ||= r.proyecto || r.descripcion;
+    hojaFormato(wb, r, items, hist, pjs, imgId);
+  }
+  if (!wb.worksheets.length) throw new Error("No hay requisiciones para descargar");
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = (nombre || (ids.length === 1 ? `${wb.worksheets[0].name} - ${titulo}` : `Requisiciones - ${titulo}`)).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 120) + ".xlsx";
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast(ids.length === 1 ? "Formato descargado" : `${wb.worksheets.length} requisiciones descargadas en un Excel`);
+}
+function hojaFormato(wb, r, items, hist, pjs, imgId) {
+  let nom = REQ(r.numero); while (wb.getWorksheet(nom)) nom += "+";
+  const ws = wb.addWorksheet(nom, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+    margins: { left: 0.39, right: 0.39, top: 0.39, bottom: 0.39, header: 0.3, footer: 0.3 } }, views: [{ showGridLines: false }] });
+  [8.9, 12, 19.4, 20, 17.1, 11.6, 20.3, 21.6, 20.3, 19.6].forEach((w, i) => ws.getColumn(i + 1).width = w);
+  const T = { style: "thin" }, B = { top: T, left: T, bottom: T, right: T };
+  const C = (ref, v, o = {}) => { const c = ws.getCell(ref); if (v !== undefined) c.value = v; c.font = { name: "Calibri", size: o.size || 10, bold: !!o.b, italic: !!o.i, color: o.color ? { argb: o.color } : undefined };
+    c.alignment = { horizontal: o.h || "left", vertical: "middle", wrapText: o.wrap !== false }; if (o.fmt) c.numFmt = o.fmt; if (o.border !== false) c.border = B; if (o.fill) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: o.fill } }; return c; };
+  const M = (rng, v, o) => { ws.mergeCells(rng); const a = rng.split(":")[0]; C(a, v, o); for (const c of rangoCeldas(rng)) if (c !== a) ws.getCell(c).border = B; };
+  const fecha = d => d ? new Date(String(d).slice(0, 10) + "T12:00:00") : null;
+  const pj = pjs.find(p => p.id === r.proyecto_id);
+  // encabezado
+  [15, 15, 15, 15, 12.6, 19.2, 8].forEach((h, i) => ws.getRow(i + 1).height = h);
+  M("A1:B4", "", { h: "center" });
+  if (imgId != null) ws.addImage(imgId, { tl: { col: 0.08, row: 1.2 }, ext: { width: 160, height: 21 } });
+  M("C1:J1", "SISTEMA DE GESTIÓN INTEGRAL", { b: true, h: "center" });
+  M("C2:H4", "REQUISICIÓN DE COMPRA DE PRODUCTOS Y/O SERVICIOS", { b: true, size: 13, h: "center" });
+  C("I2", "CÓDIGO"); C("J2", "F-CO-001"); C("I3", "FECHA"); C("J3", new Date(2023, 11, 29, 12), { fmt: "dd-mmm-yy" }); C("I4", "VERSIÓN"); C("J4", 2, { fmt: "0" });
+  ws.mergeCells("F6:G6"); C("F6", "No. de Requisición:", { b: true, h: "right", border: false }); C("J6", REQ(r.numero), { b: true, h: "center" });
+  const filas = [["Fecha de Solicitud:", fecha(r.fecha_solicitud), "dd/mm/yyyy"], ["Empresa:", r.empresa || ""], null,
+    ["Proyecto:", r.proyecto ? r.proyecto + (pj?.centro_costo ? `  ·  Centro de costo ${pj.centro_costo}` : "") : "—"], ["Fecha Requerida:", fecha(r.fecha_necesaria), "dd/mm/yyyy"],
+    ["Lugar de Entrega del Material y/o del Servicio: ", r.lugar_entrega || pj?.lugar_entrega || ""]];
+  [19.5, 20.3, 21, 25.2, 24.8, 33].forEach((h, i) => ws.getRow(8 + i).height = h);
+  filas.forEach((f, i) => { const row = 8 + i; if (!f) return; M(`A${row}:B${row}`, f[0], { b: true }); M(`C${row}:J${row}`, f[1] ?? "", { b: true, h: "center", fmt: f[2] }); });
+  M("A10:B10", "Nombre del Solicitante:", { b: true }); M("C10:D10", r.solicitante_nombre || "", { h: "center" });
+  M("E10:F10", "Área / Cargo:", { b: true, h: "center" }); M("G10:J10", r.area || "", { h: "center" });
+  // ítems
+  const H0 = 15; ws.getRow(H0).height = 46.5;
+  C(`A${H0}`, "Ítem", { b: true, h: "center" }); M(`B${H0}:D${H0}`, "Descripción", { b: true, h: "center" });
+  [["E", "Unidad de Medida"], ["F", "Cantidad"], ["G", "Descripción Técnica y/o Referencia"], ["H", "Proveedor Sugerido"], ["I", "Valor Unitario Sin IVA"], ["J", "Valor Presupuestado sin iva"]]
+    .forEach(([c, t]) => C(`${c}${H0}`, t, { b: true, h: "center" }));
+  const n = Math.max(29, items.length), money = '_-"$ "* #,##0_-;"-$ "* #,##0_-;_-"$ "* -??_-;_-@_-';
+  const otros = new Set();
+  for (let k = 0; k < n; k++) {
+    const row = H0 + 1 + k, it = items[k]; ws.getRow(row).height = 15.6;
+    const pn = it?.proyecto_id && it.proyecto_id !== r.proyecto_id ? pjs.find(p => p.id === it.proyecto_id)?.proyecto : null; if (pn) otros.add(pn);
+    const tec = [pn && `Proyecto: ${pn}`, it?.especificacion].filter(Boolean).join(" · ");
+    C(`A${row}`, it ? k + 1 : "", { b: true, size: 12, h: "center" }); M(`B${row}:D${row}`, it?.descripcion || "", { size: 10 });
+    C(`E${row}`, it?.unidad || "", { h: "center" }); C(`F${row}`, it ? +it.cantidad : "", { b: true, h: "center", fmt: "#,##0.##" });
+    C(`G${row}`, tec); C(`H${row}`, it ? it.proveedor_sugerido || r.proveedor_sugerido || "" : "");
+    C(`I${row}`, it?.precio_estimado != null ? +it.precio_estimado : "", { fmt: money, size: 11 });
+    C(`J${row}`, it ? { formula: `F${row}*I${row}`, result: (+it.cantidad || 0) * (+it.precio_estimado || 0) } : "", { fmt: money });
+    if (it && (tec.length > 24 || (it.descripcion || "").length > 55 || String(it.proveedor_sugerido || "").length > 24)) ws.getRow(row).height = 30;
+  }
+  const last = H0 + n, sub = items.reduce((t, i) => t + (+i.cantidad || 0) * (+i.precio_estimado || 0), 0);
+  const fS = last + 1, fI = last + 2, fT = last + 3;
+  C(`I${fS}`, "Subtotal", { b: true, h: "center" }); C(`J${fS}`, { formula: `SUM(J${H0 + 1}:J${last})`, result: sub }, { b: true, fmt: money });
+  C(`H${fI}`, 0.19, { b: true, size: 12, h: "center", fmt: "0%" }); C(`I${fI}`, "IVA", { b: true, h: "center" }); C(`J${fI}`, { formula: `J${fS}*H${fI}`, result: sub * 0.19 }, { fmt: money });
+  C(`I${fT}`, "Total", { b: true, h: "center", fill: "FFFFFF00" }); C(`J${fT}`, { formula: `J${fS}+J${fI}`, result: sub * 1.19 }, { b: true, fmt: money, fill: "FFFFFF00" });
+  // observaciones
+  const fO = fT + 1; ws.getRow(fO).height = 19.5; M(`A${fO}:J${fO}`, "Observaciones", { b: true, h: "center" });
+  const obs = [r.justificacion, r.centro_costo && `Centro de costo / equipo: ${r.centro_costo}`, otros.size && `Ítems de otros proyectos: ${[...otros].join(", ")}`,
+    r.oc_numero && `OC SIIGO ${r.oc_numero}`, `Generada en Trazo · ${REQ(r.numero)} · estado: ${ESTADOS[r.estado]?.t || r.estado}`].filter(Boolean).join("\n");
+  ws.getRow(fO + 1).height = Math.max(34, 15 * obs.split("\n").length); M(`A${fO + 1}:J${fO + 1}`, obs, { size: 10 });
+  // firmas: quién pidió, quién aprobó y quién recibió en Compras (según el historial)
+  const val = [...hist].reverse().find(h => /^Validada|^Aprobada/.test(h.accion));
+  const comp = hist.find(h => h.de_estado === "en_compras" && h.a_estado && h.a_estado !== "en_compras");
+  const fF = fO + 3; [15, 49.5, 19.5, 19.5, 19.5].forEach((h, i) => ws.getRow(fF + i).height = h);
+  [["B", "C", "Solicitado por:"], ["D", "E", "Aprobado por:"], ["F", "G", "Recibido en Compras por:"]].forEach(([a, b, t]) => M(`${a}${fF}:${b}${fF}`, t, { b: true, h: "center" }));
+  [["Firma:", 1], ["Nombre:", 2], ["Cargo:", 3], ["Fecha:", 4]].forEach(([t, k]) => C(`A${fF + k}`, t, { b: true, h: "center" }));
+  const firmas = [[r.solicitante_nombre, r.area, fecha(r.fecha_solicitud), true], [val?.nombre, val ? NIVEL_CARGO[r.nivel_requerido || 1] : "", val && fecha(val.fecha), !!val],
+    [comp?.nombre, comp ? "Departamento de Compras" : "", comp && fecha(comp.fecha), !!comp]];
+  [["B", "C"], ["D", "E"], ["F", "G"]].forEach(([a, b], i) => {
+    const [nm, cg, f, ok] = firmas[i];
+    M(`${a}${fF + 1}:${b}${fF + 1}`, ok ? "Registrado en Trazo" : "", { i: true, color: "FF808080", h: "center" });
+    M(`${a}${fF + 2}:${b}${fF + 2}`, nm || "", { h: "center" }); M(`${a}${fF + 3}:${b}${fF + 3}`, cg || "", { h: "center" });
+    M(`${a}${fF + 4}:${b}${fF + 4}`, f || "", { h: "center", fmt: "dd/mm/yyyy" });
+  });
+  ws.pageSetup.printArea = `A1:J${fF + 4}`;
+}
+function rangoCeldas(rng) {
+  const [a, b] = rng.split(":"), col = x => x.replace(/\d+/g, ""), fil = x => +x.replace(/\D+/g, ""), n = c => c.charCodeAt(0) - 64;
+  const out = []; for (let rr = fil(a); rr <= fil(b); rr++) for (let cc = n(col(a)); cc <= n(col(b)); cc++) out.push(String.fromCharCode(64 + cc) + rr); return out;
+}
 /* ---------- vista Garantías ---------- */
 const GAR = { tab: "garantias", f: "activas", q: "" };
 async function vGarantias() {
@@ -1755,28 +1940,32 @@ const bindRows = () => $$("[data-req]").forEach(tr => tr.onclick = () => locatio
    LISTA DE REQUISICIONES
    ===================================================================== */
 async function vLista() {
-  const rows = await q(sb.from("v_bandeja").select("*").order("numero", { ascending: false }));
+  let rows = await q(sb.from("v_bandeja").select("*").order("numero", { ascending: false }));
   // proyecto y origen no están en v_bandeja: se traen aparte
   const pmap = new Map((await q(sb.from("requisiciones").select("id,proyecto,origen,dias_transito,holgura_dias")).catch(() => q(sb.from("requisiciones").select("id,proyecto"))).catch(() => [])).map(x => [x.id, x]));
   rows.forEach(r => { const x = pmap.get(r.id) || {}; r.proyecto = x.proyecto || null; r.origen = x.origen || null; r.dias_transito = x.dias_transito; r.holgura_dias = x.holgura_dias; });
+  const demos = rows.filter(r => r.es_demo);
+  rows = rows.filter(r => !r.es_demo);
   const nImp = rows.filter(r => esImp(r.origen)).length;
   const proys = [...new Set(rows.map(r => r.proyecto).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   setView(`
   <div class="top"><div><h1>${isInterno() ? "Requisiciones" : "Mis solicitudes"}</h1><p>${rows.length} en total</p></div><a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a></div>
   <div class="card"><div class="hd" style="flex-wrap:wrap">
     <div class="row" style="flex:1;min-width:220px"><input class="in" id="fq" placeholder="Buscar por número, descripción, proyecto, área o solicitante" style="max-width:420px"></div>
-    <div class="row"><select class="in" id="fe" style="width:auto"><option value="">Todos los estados</option><option value="abiertas">Abiertas</option><option value="mias">Me toca a mí</option>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
+    <div class="row"><select class="in" id="fe" style="width:auto"><option value="">Todos los estados</option><option value="abiertas">Abiertas</option><option value="mias">Me toca a mí</option>${demos.length ? `<option value="demo">Ejemplos de cada estado (DEMO · ${demos.length})</option>` : ""}${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
     <select class="in" id="fp" style="width:auto"><option value="">Toda prioridad</option><option>P1</option><option>P2</option><option>P3</option></select>
     <select class="in" id="fpy" style="width:auto;max-width:240px"><option value="">Todos los proyectos</option>${proys.map(p => `<option value="${esc(p)}">${esc(p)} (${rows.filter(r => r.proyecto === p).length})</option>`).join("")}<option value="-">Sin proyecto (${rows.filter(r => !r.proyecto).length})</option></select>
     <select class="in" id="fo" style="width:auto"><option value="">Todo origen</option><option value="nacional">Nacional (${rows.length - nImp})</option><option value="imp">Importación y exportación (${nImp})</option><option value="importacion">Solo importación (${rows.filter(r => r.origen === "importacion").length})</option><option value="exportacion">Solo exportación (${rows.filter(r => r.origen === "exportacion").length})</option><option value="tarde">No alcanzan a llegar a tiempo (${rows.filter(r => esImp(r.origen) && r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado)).length})</option></select></div>
   </div><div class="tipo-f" id="ft" role="group" aria-label="Filtrar por tipo"></div><div id="tb"></div></div>`);
   let tipoSel = ""; try { tipoSel = localStorage.getItem("trazo-filtro-tipo") || ""; } catch { }
   if (isInterno() && rows.some(r => leToca(r))) $("#fe").value = "mias";   // quien procesa empieza por lo que le toca
+  if (window.__filtroEstado) { $("#fe").value = window.__filtroEstado; window.__filtroEstado = null; }
+  if (window.__filtroProy) { $("#fe").value = ""; $("#fpy").value = window.__filtroProy; window.__filtroProy = null; }
   const draw = () => {
     const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value, py = $("#fpy").value, o = $("#fo").value;
     const okO = r => !o || (o === "nacional" ? !esImp(r.origen) : o === "imp" ? esImp(r.origen) : o === "tarde" ? esImp(r.origen) && r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado) : r.origen === o);
-    const base = rows.filter(r => okO(r) && (!py || (py === "-" ? !r.proyecto : r.proyecto === py)) && (!p || r.prioridad === p)
-      && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
+    const base = (e === "demo" ? demos : rows).filter(r => okO(r) && (!py || (py === "-" ? !r.proyecto : r.proyecto === py)) && (!p || r.prioridad === p)
+      && (!e || e === "demo" || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
       && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre, r.proyecto].join(" ").toLowerCase().includes(t)));
     const tipos = [...LV1.tipo, ...(base.some(r => !LV1.tipo.includes(r.tipo)) ? [""] : [])];
     $("#ft").innerHTML = `<button type="button" class="${tipoSel === "*" || !tipoSel ? "on" : ""}" data-tp="">Todos <b>${base.length}</b></button>` +
@@ -1838,7 +2027,19 @@ function leerTabla(raw) {
   raw.slice(0, 15).forEach((r, i) => { const f = new Set(r.map(colItem).filter(Boolean)); if (f.size > best || (f.size === best && hi < 0 && f.has("descripcion"))) { best = f.size; hi = i; } });
   if (hi >= 0 && !raw[hi].map(colItem).includes("descripcion")) hi = -1;
   const nc = Math.max(...raw.map(r => r.length));
-  const datos = hi >= 0 ? raw.slice(hi + 1) : raw;
+  let datos = hi >= 0 ? raw.slice(hi + 1) : raw;
+  // formato F-CO-001: lo de abajo de los ítems (subtotal, observaciones, firmas) no son ítems
+  if (hi >= 0) { const fin = datos.findIndex(r => r.some(c => /^(sub ?total|observaciones?|firma|elaborado por|solicitado por|aprobado por|recibido en compras)\b/.test(norm(c)))); if (fin >= 0) datos = datos.slice(0, fin); }
+  // encabezado tipo formulario arriba de la tabla: «Proyecto: …», «Fecha Requerida: …», «Lugar de Entrega …»
+  const form = {};
+  if (hi > 0) raw.slice(0, hi).forEach(r => r.forEach((c, j) => {
+    if (c instanceof Date) return;
+    const n = norm(c), k = /^proyecto/.test(n) ? "proy" : /^fecha requerida|^fecha necesaria/.test(n) ? "fnec" : /^lugar de entrega/.test(n) ? "lugar" : /^no\.? de requisicion|^numero de requisicion/.test(n) ? "req"
+      : /^nombre del solicitante|^solicitante/.test(n) ? "sol" : /^area/.test(n) ? "dep" : /^empresa/.test(n) ? "empresa" : null;
+    if (!k || form[k] != null || !/:\s*$/.test(String(c).trim()) && !/^lugar/.test(n)) return;
+    const v = r.slice(j + 1).find(x => x !== "" && x != null && !(typeof x === "string" && /:\s*$/.test(x.trim())));
+    if (v != null) form[k] = v;
+  }));
   const titulos = hi >= 0 ? [...Array(nc)].map((_, j) => raw[hi][j] || `Columna ${j + 1}`) : [...Array(nc)].map((_, j) => `Columna ${String.fromCharCode(65 + (j % 26))}`);
   const vals = j => datos.map(r => r[j]).filter(x => x !== "" && x != null);
   const esNum = x => typeof aNum(x) === "number" && !isNaN(aNum(x));
@@ -1864,19 +2065,21 @@ function leerTabla(raw) {
     /requisicion|^noreq|^req$/.test(n) ? "req" : /fechanecesari|necesaria/.test(n) ? "fnec" : /centrodecosto|^ceco|^centro/.test(n) ? "cc" :
     /proveedor/.test(n) ? "prov" : /^proyecto|^obra|^contrato/.test(n) ? "proy" : /^observ/.test(n) ? "obs" : /departamento|^area/.test(n) ? "dep" : /^solicitante|nombresolicitante/.test(n) ? "sol" : null;
     if (k && cab[k] == null) cab[k] = j; });
-  return { titulos, map, datos, conTitulos: hi >= 0, filaTitulos: hi, cab };
+  return { titulos, map, datos, conTitulos: hi >= 0, filaTitulos: hi, cab, form };
 }
 function cabeceraDe(t, filas) {
-  const v = k => { if (t.cab[k] == null) return ""; const x = filas.map(r => r[t.cab[k]]).find(x => x !== "" && x != null); return x instanceof Date ? x.toISOString().slice(0, 10) : String(x ?? "").trim(); };
+  const iso = x => x instanceof Date ? x.toISOString().slice(0, 10) : String(x ?? "").trim();
+  const v = k => { if (t.cab[k] == null) return iso(t.form?.[k] ?? ""); const x = filas.map(r => r[t.cab[k]]).find(x => x !== "" && x != null); return iso(x ?? t.form?.[k] ?? ""); };
+  const provs = t.cab.prov == null ? [] : [...new Set(filas.map(r => String(r[t.cab.prov] ?? "").trim()).filter(Boolean))];
   const dep = v("dep"), area = dep && LV1.area.find(a => norm(a).includes(norm(dep)) || norm(dep).includes(norm(a)));
-  return { req: v("req"), fecha_necesaria: /^\d{4}-\d{2}-\d{2}$/.test(v("fnec")) ? v("fnec") : "", centro_costo: v("cc") || (area ? "" : dep), proveedor_sugerido: v("prov"), proyecto: v("proy"), obs: v("obs"), area: area || "", solicitante: v("sol") };
+  return { req: v("req"), fecha_necesaria: /^\d{4}-\d{2}-\d{2}$/.test(v("fnec")) ? v("fnec") : "", centro_costo: v("cc") || (area ? "" : dep), proveedor_sugerido: provs.length === 1 ? provs[0] : "", proyecto: v("proy"), lugar: v("lugar"), obs: v("obs"), area: area || "", solicitante: v("sol") };
 }
 function filasItems(t, prods) {
   const tk = s => new Set(norm(s).split(" ").filter(w => w.length > 2));
   return t.datos.map((r, i) => {
     const o = { _fila: (t.conTitulos ? t.filaTitulos + 2 : 1) + (t.orig ? t.orig[i] : i) };
     t.map.forEach((k, j) => { if (k && o[k] == null && r[j] !== "" && r[j] != null) o[k] = r[j]; });
-    const x = { _fila: o._fila, codigo: String(o.codigo ?? "").trim(), descripcion: String(o.descripcion ?? "").trim(), especificacion: String(o.especificacion ?? "").trim(), link: String(o.link ?? "").trim(), producto: null, sug: null, notas: [] };
+    const x = { _fila: o._fila, prov: t.cab.prov != null ? String(r[t.cab.prov] ?? "").trim() : "", codigo: String(o.codigo ?? "").trim(), descripcion: String(o.descripcion ?? "").trim(), especificacion: String(o.especificacion ?? "").trim(), link: String(o.link ?? "").trim(), producto: null, sug: null, notas: [] };
     const c = aNum(o.cantidad); x.cantidad = typeof c === "number" && c > 0 ? c : "";
     if (o.cantidad != null && x.cantidad === "") x.notas.push("cantidad no válida");
     let pr = aNum(o.precio); if (!(typeof pr === "number" && pr >= 0)) pr = null;
@@ -2032,7 +2235,9 @@ function importarItems({ prods, libres, alAgregar }) {
     try {
       await cargarScript("vendor/xlsx.mini.min.js");
       const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
-      const hoja = wb.SheetNames.find(n => !/instruc|unidades/i.test(n)) || wb.SheetNames[0];
+      // la hoja visible (los formatos traen hojas ocultas con versiones viejas)
+      const vis = wb.SheetNames.filter((n, i) => !wb.Workbook?.Sheets?.[i]?.Hidden);
+      const hoja = vis.find(n => !/instruc|unidades/i.test(n)) || wb.SheetNames.find(n => !/instruc|unidades/i.test(n)) || wb.SheetNames[0];
       leer(XLSX.utils.sheet_to_json(wb.Sheets[hoja], { header: 1, defval: "", raw: true }));
     } catch (err) { leer([]); $("#iiMap", ov).innerHTML = `<div class="banner bad">No pude leer «${esc(f.name)}»: ${esc(err.message)}</div>`; }
     e.target.value = "";
@@ -2049,8 +2254,13 @@ function importarItems({ prods, libres, alAgregar }) {
 
 async function vNueva() {
   const prods = await q(sb.from("v_existencias").select("*").order("nombre"));
-  const proys = await rpc("proyectos", {}).catch(() => []);
-  const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false, dias: "" });
+  let proys = await rpc("proyectos", {}).catch(() => []);
+  const aprob = () => proys.filter(p => p.estado === "aprobado");
+  const optsProy = (sel, vacio = "Elija el proyecto…") => `<option value="">${vacio}</option>` + aprob().map(p => `<option value="${p.id}" ${String(sel) === String(p.id) ? "selected" : ""}>${esc(p.proyecto)}${p.centro_costo ? " · CC " + esc(p.centro_costo) : ""}</option>`).join("");
+  const proyObl = (S.cfg.proyecto_obligatorio ?? 1) == 1;
+  const misPend = () => proys.filter(p => p.estado === "pendiente" && p.solicitado_por === S.uid);
+  const nuevo = () => ({ k: nk++, producto: null, descripcion: "", cantidad: "", unidad: "Unidad", especificacion: "", precio: "", quim: false, link: "", foto: null, extra: false, dias: "", proyecto: "", prov: "" });
+  let variosProy = false;
   // lo que esta persona dijo que le dura cada producto la última vez
   const miDura = {}; (await q(sb.from("v_reposicion").select("producto_id,descripcion,dias_efectivos").eq("solicitante_id", S.uid)).catch(() => [])).forEach(r => { miDura[r.producto_id ? "p" + r.producto_id : "d" + norm(r.descripcion)] = r.dias_efectivos; });
   const duraDe = it => miDura[it.producto ? "p" + it.producto.producto_id : "d" + norm(it.descripcion)] || "";
@@ -2073,7 +2283,10 @@ async function vNueva() {
         <label class="f"><span>Fecha necesaria ${R}</span><input class="in" type="date" name="fecha_necesaria" required min="${today()}"></label>
         <label class="f"><span>¿De dónde viene?</span><select class="in" name="origen">${opts(Object.entries(ORIGEN).map(([k, [t]]) => [k, k === "nacional" ? "Nacional (se compra en Colombia)" : t + (k === "importacion" ? " (viene de otro país)" : " (proceso de exportación)")]), "nacional")}</select></label>
         <label class="f" id="trBox"><span>Días de tránsito <span class="opt" id="trOpt">solo importación/exportación</span></span><input class="in tnum" type="number" name="dias_transito" min="1" max="365" step="1" list="dlTr" placeholder="Ej. 45" disabled><datalist id="dlTr"><option value="7">aéreo</option><option value="15">aéreo con aduana</option><option value="30">marítimo corto</option><option value="45">marítimo</option><option value="60">marítimo largo</option></datalist><span class="hint" id="trHint">Lo que tarda desde el proveedor hasta la empresa.</span></label>
-        <label class="f full"><span>Proyecto <span class="opt">a qué proyecto va o de cuál proviene</span></span><input class="in" name="proyecto" list="dlProy" maxlength="120" autocomplete="off" placeholder="Ej. Mantenimiento trailers Smitco, Muelle 2, Contrato Banasan"><datalist id="dlProy">${(proys || []).map(p => `<option value="${esc(p.proyecto)}">`).join("")}</datalist></label>
+        <div class="f full"><span>Proyecto ${proyObl ? R : '<span class="opt">opcional</span>'} <span class="opt">solo proyectos aprobados</span></span>
+          <div class="row" style="gap:8px;flex-wrap:nowrap"><select class="in" name="proyecto" id="selProy" ${proyObl ? "required" : ""} style="flex:1">${optsProy("")}</select><button type="button" class="btn sm" id="nuevoProy" style="white-space:nowrap">${ico("plus")}Proponer proyecto</button></div>
+          <span class="hint" id="proyInfo">${aprob().length ? "Elija el proyecto en el que está. Si no aparece, propóngalo: Gerencia lo aprueba con su centro de costo." : "Aún no hay proyectos aprobados. Propóngalo y espere a que Gerencia lo apruebe con su centro de costo."}</span></div>
+        <label class="f full"><span>Lugar de entrega <span class="opt">del material o del servicio</span></span><input class="in" name="lugar_entrega" maxlength="160" placeholder="Ej. Patio ASETPOR, Muelle 2, Bodega Masser"></label>
         <label class="f full"><span>Descripción general ${R}</span><input class="in" name="descripcion" required maxlength="160" placeholder="Ej. Filtros para mantenimiento preventivo del tractocamión 08"></label>
       </div></div>
       <div class="card"><div class="hd"><h3><span class="sec-n">2</span>Impacto</h3></div><div class="bd fgrid">
@@ -2083,7 +2296,7 @@ async function vNueva() {
         <label class="f full"><span>Justificación de urgencia <span class="opt" id="jReq">obligatoria si queda en P1</span></span><textarea class="in" name="justificacion" placeholder="Por qué no puede esperar: equipo parado, orden de trabajo, riesgo…"></textarea></label>
         <label class="f full"><span>Proveedor sugerido <span class="opt">opcional</span></span><input class="in" name="proveedor_sugerido" list="provs" placeholder="Si conoce a quién comprarle"></label>
       </div></div>
-      <div class="card"><div class="hd"><h3><span class="sec-n">3</span>Ítems <span class="muted" style="font-weight:400;font-size:13px" id="itCnt"></span></h3><div class="row" style="gap:6px"><button type="button" class="btn sm ghost hidden" id="vacIt">Vaciar</button><button type="button" class="btn sm" id="xlsIt">${ico("upload")}Cargar desde Excel</button><button type="button" class="btn sm" id="addIt">${ico("plus")}Agregar ítem</button></div></div>
+      <div class="card"><div class="hd"><h3><span class="sec-n">3</span>Ítems <span class="muted" style="font-weight:400;font-size:13px" id="itCnt"></span></h3><div class="row" style="gap:6px"><label class="row small" style="gap:5px;font-weight:500;margin-right:6px" title="Cada ítem puede ir a un proyecto aprobado distinto"><input type="checkbox" id="varProy"> Ítems de varios proyectos</label><button type="button" class="btn sm ghost hidden" id="vacIt">Vaciar</button><button type="button" class="btn sm" id="xlsIt">${ico("upload")}Cargar desde Excel</button><button type="button" class="btn sm" id="addIt">${ico("plus")}Agregar ítem</button></div></div>
         <div class="bd"><div class="items-hd"><span>Producto o servicio *</span><span>Cant. *</span><span>Unidad</span><span>Especificación</span><span>Precio unit. *</span><span>Químico</span><span></span></div><div id="its"></div></div></div>
     </div>
     <div class="stack" style="position:sticky;top:84px">
@@ -2115,6 +2328,7 @@ async function vNueva() {
         <div style="text-align:right"><div class="small muted">Puntaje</div><div class="mono" style="font-size:18px">${pr ? pr.pts.toFixed(2) : "—"}</div></div></div>
       ${pr ? `<div class="small ink2">${io === 3 ? "Operación detenida: siempre es P1." : pr.porTransito ? (pr.holgura <= 0 ? "Por el tránsito ya no alcanza a llegar a tiempo: queda en P1." : `Por el tránsito solo quedan ${pr.holgura} días de margen: sube a ${pr.p}.`) : pr.p === "P1" ? "Urgente: Compras debe actuar en " + pr.sla + " día." : `Compras tiene ${pr.sla} días para emitir la orden.`}</div>` : `<div class="small muted">Elija el impacto operativo y SSTA para calcularla.</div>`}
       <dl class="kv" style="border-top:1px solid var(--line);padding-top:12px">
+        <dt>Proyecto</dt><dd>${(() => { const p = proys.find(x => String(x.id) === E.proyecto.value); return p ? esc(p.proyecto) + (p.centro_costo ? ` <span class="muted small">CC ${esc(p.centro_costo)}</span>` : "") : '<span class="muted">—</span>'; })()}${variosProy && items.some(it => +it.proyecto) ? ` <span class="small muted">+ ${new Set(items.filter(it => +it.proyecto).map(it => it.proyecto)).size} más por ítem</span>` : ""}</dd>
         <dt>Plazo pedido</dt><dd>${plazo == null ? "—" : plazo + " día" + (plazo == 1 ? "" : "s")}</dd>
         ${imp ? `<dt>Tránsito</dt><dd>${tr ? tr + " días · llega aprox. " + fdate(masDias(today(), tr)) : '<span style="color:var(--warn)">escriba los días</span>'}</dd>
         <dt>Margen</dt><dd>${tr && plazo != null ? `<b style="color:${plazo - tr <= 0 ? "var(--bad)" : plazo - tr <= 7 ? "var(--warn)" : "var(--ok)"}">${plazo - tr} día${Math.abs(plazo - tr) == 1 ? "" : "s"}</b>` : "—"}</dd>` : ""}
@@ -2150,8 +2364,9 @@ async function vNueva() {
         <button type="button" class="iconbtn" data-del="${it.k}" aria-label="Quitar ítem" ${items.length === 1 ? "disabled style='opacity:.35'" : ""}>${ico("x")}</button>
         <div class="xtra">${p ? `<span class="chip c-brand mono">${esc(p.codigo)}</span>` : ""}${stock}
           <select class="in dura" data-f="dias" aria-label="¿Cuánto le dura?" title="Con esto Trazo le avisa cuándo volver a pedir"><option value="">¿Cuánto le dura?</option>${DURA.map(([d, t]) => `<option value="${d}" ${+it.dias === d ? "selected" : ""}>Le dura ${t}</option>`).join("")}${it.dias && !DURA.some(([d]) => d === +it.dias) ? `<option value="${it.dias}" selected>Le dura ${it.dias} días</option>` : ""}<option value="0">No es de uso continuo</option></select>
-          ${it.extra ? `<input class="in" type="url" data-f="link" value="${esc(it.link)}" placeholder="Link de referencia (opcional)"><input class="in" type="file" accept="image/*" data-f="foto" style="padding-top:5px" aria-label="Foto del producto (opcional)">`
-          : `<button type="button" class="linkbtn" data-extra>+ Foto o link de referencia (opcional)</button>`}</div>
+          ${variosProy ? `<select class="in py-it" data-f="proyecto" aria-label="Proyecto del ítem" title="Proyecto de este ítem">${optsProy(it.proyecto, "Mismo proyecto de la solicitud")}</select>` : ""}
+          ${it.extra ? `<input class="in" data-f="prov" value="${esc(it.prov)}" placeholder="Proveedor sugerido (opcional)" style="max-width:220px"><input class="in" type="url" data-f="link" value="${esc(it.link)}" placeholder="Link de referencia (opcional)"><input class="in" type="file" accept="image/*" data-f="foto" style="padding-top:5px" aria-label="Foto del producto (opcional)">`
+          : `<button type="button" class="linkbtn" data-extra>+ Proveedor sugerido, foto o link (opcional)</button>`}</div>
       </div>`;
     }).join("");
     $$("#its [data-k]").forEach(row => {
@@ -2179,7 +2394,7 @@ async function vNueva() {
   $("#addIt").onclick = () => { if (items.length < MAX_ITEMS) { items.push(nuevo()); drawItems(); $$("#its [data-f=buscar]").at(-1)?.focus(); } };
   $("#vacIt").onclick = async () => { if (await confirmar("Vaciar ítems", `Se quitan los ${items.length} ítems de esta solicitud.`, "Vaciar", "danger")) { items.splice(0, items.length, nuevo()); marcar = false; drawItems(); preview(); } };
   $("#xlsIt").onclick = () => importarItems({ prods, libres: MAX_ITEMS - items.filter(it => !vacio(it)).length, alAgregar: (lista, modo, cab = {}) => {
-    const nuevos = lista.map(x => ({ ...nuevo(), producto: x.producto, descripcion: x.descripcion, cantidad: x.cantidad === "" ? "" : String(x.cantidad), unidad: x.unidad || "", especificacion: x.especificacion || "", precio: x.precio === "" ? "" : String(x.precio), quim: !!x.quim, link: x.link || "", extra: !!x.link, dias: x.dias || "" }));
+    const nuevos = lista.map(x => ({ ...nuevo(), producto: x.producto, descripcion: x.descripcion, cantidad: x.cantidad === "" ? "" : String(x.cantidad), unidad: x.unidad || "", especificacion: x.especificacion || "", precio: x.precio === "" ? "" : String(x.precio), quim: !!x.quim, link: x.link || "", extra: !!(x.link || x.prov), dias: x.dias || "", prov: x.prov || "" }));
     const base = modo === "reemplazar" ? [] : items.filter(it => !vacio(it));
     items.splice(0, items.length, ...base, ...nuevos);
     marcar = true; drawItems(); preview();
@@ -2190,7 +2405,12 @@ async function vNueva() {
     const llenar = (k, v, t) => { if (v && !String(fN.elements[k].value || "").trim()) { fN.elements[k].value = v; puso.push(t); } };
     llenar("area", cab.area, "área"); llenar("centro_costo", cab.centro_costo, "centro de costo");
     if (cab.fecha_necesaria >= today()) llenar("fecha_necesaria", cab.fecha_necesaria, "fecha necesaria");
-    llenar("proveedor_sugerido", cab.proveedor_sugerido, "proveedor sugerido"); llenar("proyecto", cab.proyecto, "proyecto");
+    llenar("proveedor_sugerido", cab.proveedor_sugerido, "proveedor sugerido"); llenar("lugar_entrega", cab.lugar, "lugar de entrega");
+    if (cab.proyecto && !fN.elements.proyecto.value) {
+      const nx = norm(cab.proyecto), p = aprob().find(x => norm(x.proyecto) === nx) || aprob().find(x => norm(x.proyecto).includes(nx) || nx.includes(norm(x.proyecto)));
+      if (p) { fN.elements.proyecto.value = p.id; puso.push("proyecto"); onProy(); }
+      else setTimeout(() => toast(`El proyecto del Excel («${cab.proyecto}») no está aprobado en Trazo: elíjalo o propóngalo.`, true), 3200);
+    }
     if (cab.obs && !fN.elements.descripcion.value.trim()) { fN.elements.descripcion.value = cab.obs; puso.push("descripción"); }
     if (cab.solicitante && fN.elements.solicitante.value.trim() !== cab.solicitante && (isInterno() || !fN.elements.solicitante.value.trim())) { fN.elements.solicitante.value = cab.solicitante; puso.push("solicitante"); }
     if (puso.length) setTimeout(() => toast(`Del Excel también tomé: ${puso.join(", ")}${cab.req ? ` (${cab.req})` : ""}`), 2600);
@@ -2202,6 +2422,24 @@ async function vNueva() {
     d.disabled = !imp; d.required = imp; if (!imp) d.value = ""; else if (!d.value) d.value = S.cfg.imp_transito_def ?? 45;
     $("#trOpt").textContent = imp ? "obligatorio" : "solo importación/exportación"; $("#trBox").classList.toggle("off", !imp); preview(); };
   fN.elements.origen.addEventListener("change", syncOrigen);
+  // proyecto: muestra centro de costo y lugar; propone uno nuevo
+  const onProy = () => {
+    const p = proys.find(x => String(x.id) === fN.elements.proyecto.value), mp = misPend();
+    $("#proyInfo").innerHTML = p ? `${p.centro_costo ? `Centro de costo <b>${esc(p.centro_costo)}</b>` : '<span style="color:var(--warn)">Sin centro de costo</span>'}${p.cliente ? " · Cliente " + esc(p.cliente) : ""}${p.lugar_entrega ? " · Entrega en " + esc(p.lugar_entrega) : ""}`
+      : (aprob().length ? "Elija el proyecto en el que está. Si no aparece, propóngalo: Gerencia lo aprueba con su centro de costo." : "Aún no hay proyectos aprobados. Propóngalo y espere a que Gerencia lo apruebe con su centro de costo.")
+        + (mp.length ? `<br><span style="color:var(--warn)">Esperando aprobación: ${mp.map(x => "«" + esc(x.proyecto) + "»").join(", ")}. Cuando lo aprueben aparecerá en la lista.</span>` : "");
+    if (p?.lugar_entrega && !fN.elements.lugar_entrega.value.trim()) fN.elements.lugar_entrega.value = p.lugar_entrega;
+    preview();
+  };
+  fN.elements.proyecto.addEventListener("change", onProy); onProy();
+  $("#varProy").onchange = e => { variosProy = e.target.checked; if (!variosProy) items.forEach(it => it.proyecto = ""); drawItems(); };
+  $("#nuevoProy").onclick = async () => {
+    const n = await proponerProyecto({ empresa: fN.elements.empresa.value });
+    if (!n) return;
+    proys = await rpc("proyectos", {}).catch(() => proys);
+    fN.elements.proyecto.innerHTML = optsProy(n.estado === "aprobado" ? n.id : fN.elements.proyecto.value);
+    drawItems(); onProy();
+  };
   fN.elements.existencia_al_pedir.addEventListener("change", e => { const h = $("#exHint"); h.innerHTML = e.target.value === "agotado" ? "Para la próxima: en cada ítem diga <b>cuánto le dura</b> y Trazo le avisará en Inicio cuándo volver a pedir, antes de que se acabe." : "Sirve para medir si se está pidiendo a tiempo."; h.style.color = e.target.value === "agotado" ? "var(--warn)" : ""; });
   drawItems(); preview();
   if (window.__prefill?.length) {
@@ -2215,11 +2453,11 @@ async function vNueva() {
   }
   // Borrador automático: se guarda solo en este navegador y se ofrece al volver
   const DK = "trazo-borrador-" + S.uid;
-  const campos = ["empresa", "area", "solicitante", "centro_costo", "proyecto", "tipo", "fecha_necesaria", "origen", "dias_transito", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
+  const campos = ["empresa", "area", "solicitante", "centro_costo", "proyecto", "lugar_entrega", "tipo", "fecha_necesaria", "origen", "dias_transito", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
   const guardarBorrador = () => {
     try {
       const f = Object.fromEntries(campos.map(k => [k, fN.elements[k].value]));
-      const its = items.map(it => ({ pid: it.producto?.producto_id || null, descripcion: it.descripcion, cantidad: it.cantidad, unidad: it.unidad, especificacion: it.especificacion, precio: it.precio, quim: it.quim, link: it.link, extra: it.extra, dias: it.dias }));
+      const its = items.map(it => ({ pid: it.producto?.producto_id || null, descripcion: it.descripcion, cantidad: it.cantidad, unidad: it.unidad, especificacion: it.especificacion, precio: it.precio, quim: it.quim, link: it.link, extra: it.extra, dias: it.dias, proyecto: it.proyecto, prov: it.prov }));
       const vacio = !campos.some(k => k !== "solicitante" && f[k]) && !its.some(i => i.pid || (i.descripcion || "").trim());
       if (vacio) localStorage.removeItem(DK); else localStorage.setItem(DK, JSON.stringify({ t: Date.now(), f, its }));
     } catch { }
@@ -2234,6 +2472,8 @@ async function vNueva() {
       campos.forEach(k => { if (bor.f[k] != null) fN.elements[k].value = bor.f[k]; });
       if (bor.f.origen) { const d = bor.f.dias_transito; syncOrigen(); if (d) fN.elements.dias_transito.value = d; preview(); }
       items.splice(0, items.length, ...bor.its.map(i => ({ ...nuevo(), ...i, producto: i.pid ? prods.find(p => p.producto_id == i.pid) || null : null })));
+      if (items.some(i => i.proyecto)) { variosProy = true; $("#varProy").checked = true; }
+      onProy();
       if (!items.length) items.push(nuevo());
       drawItems(); preview(); $("#drf").remove(); toast("Recuperamos su solicitud");
     };
@@ -2255,7 +2495,7 @@ async function vNueva() {
     try {
       const solic = f.get("solicitante").trim();
       const r = await q(sb.from("requisiciones").insert({
-        empresa: f.get("empresa"), area: f.get("area"), tipo: f.get("tipo"), centro_costo: f.get("centro_costo").trim(), proyecto: (f.get("proyecto") || "").trim().replace(/\s+/g, " ") || null,
+        empresa: f.get("empresa"), area: f.get("area"), tipo: f.get("tipo"), centro_costo: f.get("centro_costo").trim(), proyecto_id: +f.get("proyecto") || null, lugar_entrega: (f.get("lugar_entrega") || "").trim() || null,
         descripcion: f.get("descripcion").trim(), justificacion: f.get("justificacion").trim() || null,
         proveedor_sugerido: f.get("proveedor_sugerido").trim() || null,
         solicitante_externo: solic && solic !== (S.perfil.nombre || "") ? solic : null,
@@ -2267,6 +2507,7 @@ async function vNueva() {
         cantidad: +it.cantidad, unidad: it.producto?.unidad || it.unidad || null, especificacion: it.especificacion?.trim() || null,
         link_referencia: it.link?.trim() || null, es_quimico: it.producto ? it.producto.es_quimico : !!it.quim,
         precio_estimado: it.precio === "" ? null : +it.precio, dias_duracion: +it.dias > 0 ? Math.min(365, Math.round(+it.dias)) : null,
+        proyecto_id: variosProy && +it.proyecto && +it.proyecto !== +f.get("proyecto") ? +it.proyecto : null, proveedor_sugerido: (it.prov || "").trim() || null,
       });
       // en bloques: una solicitud de 100 ítems no hace 100 llamadas; los que tienen foto van uno a uno para enlazarla
       const sinFoto = items.filter(it => !it.foto);
@@ -2330,11 +2571,15 @@ async function vDetalle() {
   const steps = FLOW.map(([k, t, who]) => { const st = stepState(k); return `<div class="step ${st}"><span class="dot"></span>${t}<span class="w">${st === "skip" ? "no aplica" : who ? ROLES[who] : ""}</span></div>`; }).join("");
 
   const fotos = adj.filter(a => a.tipo === "foto_producto");
+  const pjs = items.some(i => i.proyecto_id) ? await rpc("proyectos", {}).catch(() => []) : [];
+  const pjNom = id => pjs.find(p => p.id === id)?.proyecto || "otro proyecto";
+  const multiP = items.some(i => i.proyecto_id && i.proyecto_id !== r.proyecto_id), editaP = puedeProyecto(r) && !["entregada", "rechazada", "anulada"].includes(r.estado);
   const itemsHtml = `<div class="tblwrap"><table><thead><tr><th>Producto</th><th class=r>Pedido</th><th class=r>De bodega</th><th class=r>A comprar</th>${isInterno() ? "<th class=r>Precio est.</th>" : ""}</tr></thead><tbody>
     ${items.map(i => { const e = ex(i.producto_id); const ft = fotos.filter(f => f.item_id === i.id); return `<tr><td>
       <div style="font-weight:600">${esc(i.descripcion)}</div>
       <div class="row small muted" style="gap:6px;margin-top:2px">${e ? `<span class="mono">${esc(e.codigo)}</span><span>· ${esc(e.ubicacion || "")}</span><span>· ${num(e.saldo, 2)} hoy en bodega</span>` : '<span>Fuera de catálogo</span>'}${i.es_quimico ? '<span class="chip c-warn">Químico</span>' : ""}</div>
       ${i.especificacion ? `<div class="small ink2" style="margin-top:3px">${esc(i.especificacion)}</div>` : ""}
+      ${(i.proyecto_id && i.proyecto_id !== r.proyecto_id) || i.proveedor_sugerido || (editaP && (multiP || isInterno())) ? `<div class="meta-row small">${i.proyecto_id && i.proyecto_id !== r.proyecto_id ? `<span class="proy-row">${ico("folder")}${esc(pjNom(i.proyecto_id))}</span>` : ""}${i.proveedor_sugerido ? `<span class="muted">Proveedor sugerido: ${esc(i.proveedor_sugerido)}</span>` : ""}${editaP ? `<button type="button" class="linkbtn" data-pyit="${i.id}">${i.proyecto_id && i.proyecto_id !== r.proyecto_id ? "Cambiar proyecto" : "Otro proyecto"}</button>` : ""}</div>` : ""}
       <div class="row" style="gap:8px;margin-top:4px">${i.link_referencia ? `<a class="small" href="${esc(i.link_referencia)}" target="_blank" rel="noopener noreferrer">${ico("link", 'width="13" height="13" style="vertical-align:-2px"')} Ver referencia</a>` : ""}${ft.map(f => `<a class="small" href="#" data-open="${esc(f.ruta_storage)}">${ico("clip", 'width="13" height="13" style="vertical-align:-2px"')} Foto</a>`).join("")}</div>
     </td><td class="r tnum">${num(i.cantidad, 2)} <span class="muted small">${esc(i.unidad || "")}</span></td>
     <td class="r tnum">${i.cant_inventario == null ? '<span class="muted">—</span>' : num(i.cant_inventario, 2)}</td>
@@ -2349,7 +2594,8 @@ async function vDetalle() {
   const info = `<dl class="kv">
     <dt>Solicitante</dt><dd>${esc(r.solicitante_nombre || "—")}</dd>${r.empresa ? `<dt>Empresa</dt><dd>${esc(r.empresa)}</dd>` : ""}<dt>Área</dt><dd>${esc(r.area)}</dd>
     ${r.centro_costo ? `<dt>Centro de costo</dt><dd>${esc(r.centro_costo)}</dd>` : ""}
-    <dt>Proyecto</dt><dd>${r.proyecto ? `<span class="chip c-info proy-chip">${ico("folder")}${esc(r.proyecto)}</span>` : '<span class="muted">Sin proyecto</span>'}${puedeProyecto(r) ? ` <button type="button" class="linkbtn" data-proy>${r.proyecto ? "Cambiar" : "Asignar"}</button>` : ""}</dd>
+    <dt>Proyecto</dt><dd>${r.proyecto ? `<span class="chip c-info proy-chip">${ico("folder")}${esc(r.proyecto)}</span>${r.proyecto_centro_costo ? ` <span class="small mono muted">CC ${esc(r.proyecto_centro_costo)}</span>` : ""}${multiP ? '<div class="small muted">y otros proyectos por ítem</div>' : ""}` : '<span class="muted">Sin proyecto</span>'}${puedeProyecto(r) ? ` <button type="button" class="linkbtn" data-proy>${r.proyecto ? "Cambiar" : "Asignar"}</button>` : ""}</dd>
+    ${r.lugar_entrega ? `<dt>Lugar de entrega</dt><dd>${esc(r.lugar_entrega)}</dd>` : ""}
     <dt>Origen</dt><dd>${esImp(r.origen) ? `${chipOrigen(r.origen, r.dias_transito)}${r.holgura_dias != null ? `<div class="small ${r.holgura_dias <= 0 ? "err" : "muted"}" style="margin-top:3px">${r.holgura_dias < 0 ? `Llegaría ${-r.holgura_dias} día${r.holgura_dias == -1 ? "" : "s"} después de la fecha necesaria` : r.holgura_dias === 0 ? "Llegaría justo el día que se necesita, sin margen" : `Margen de ${r.holgura_dias} día${r.holgura_dias == 1 ? "" : "s"} contando el tránsito`}</div>` : ""}` : '<span class="muted">Nacional</span>'}${puedeProyecto(r) && !["entregada", "rechazada", "anulada"].includes(r.estado) ? ` <button type="button" class="linkbtn" data-origen>Cambiar</button>` : ""}</dd>${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
     <dt>Creada</dt><dd>${fdate(r.fecha_solicitud)}</dd><dt>Necesaria</dt><dd>${fdate(r.fecha_necesaria)}</dd>
     <dt>Prioridad</dt><dd>${chipPrio(r.prioridad)} <span class="mono small muted">${(+r.puntaje).toFixed(2)} · IO ${r.io} · SSTA ${r.ssta}</span></dd>
@@ -2363,12 +2609,15 @@ async function vDetalle() {
   </dl>${r.justificacion ? `<div class="small ink2" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">${esc(r.justificacion)}</div>` : ""}`;
 
   const ctx = { r, items, cot, exist, quim, totalCompra, adj, recs };
-  const action = await panelAccion(ctx);
+  let action = await panelAccion(ctx);
+  if (puedeDevolver(r) && !action.includes("data-dev")) action += `<div class="card"><div class="bd row between" style="gap:10px"><span class="small ink2">¿Hay que corregir algo de un paso anterior?</span><button class="btn sm" data-dev2>${ico("undo")}Devolver a un paso anterior</button></div></div>`;
   setView(`
   <div class="top"><div><a href="#/requisiciones" class="small muted" style="text-decoration:none">${ico("back", 'width="14" height="14" style="vertical-align:-2px"')} Requisiciones</a>
     <h1 style="margin-top:6px">${esc(r.descripcion)}</h1>
     <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${r.v1_id ? `<span class="chip" title="Requisición registrada en la versión 1 de Trazo">Histórico v1</span>` : ""}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div>
-    ${ESTADOS[r.estado]?.who ? `<button class="btn" onclick="asPreguntarDesde('¿Qué sigue?')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">¿Qué sigue?</button>` : ""}</div>
+    <div class="row" style="gap:8px"><button class="btn" id="bFormato" title="Requisición en el formato F-CO-001 (Excel)">${ico("down")}Formato</button>
+    ${ESTADOS[r.estado]?.who ? `<button class="btn" onclick="asPreguntarDesde('¿Qué sigue?')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">¿Qué sigue?</button>` : ""}</div></div>
+  ${r.es_demo ? `<div class="banner info" style="margin-bottom:16px"><div><b>Ejemplo para explicar este estado.</b> ${esc(r.justificacion || "")}</div></div>` : ""}
   <div class="card" style="margin-bottom:16px"><div class="bd"><div class="steps">${steps}</div></div></div>
   <div class="split">
     <div class="stack">
@@ -2387,6 +2636,9 @@ async function vDetalle() {
   $$("[data-open]").forEach(b => b.onclick = e => { e.preventDefault(); abrirArchivo(b.dataset.open); });
   const bp = $("[data-proy]"); if (bp) bp.onclick = () => editarProyecto(r);
   const bo = $("[data-origen]"); if (bo) bo.onclick = () => editarOrigen(r);
+  $$("[data-pyit]").forEach(b => b.onclick = () => proyectoItem(r, items.find(i => i.id == b.dataset.pyit)));
+  $("#bFormato").onclick = e => act(e.currentTarget, () => descargarFormato([r.id]));
+  const bdv = $("[data-dev2]"); if (bdv) bdv.onclick = () => devolverModal(r, () => vDetalle().then(pendientes));
   bindGarantias(r, items, gars, recls);
   const ocpdf = $("[data-ocpdf]");
   if (ocpdf) ocpdf.onchange = async () => { const f = ocpdf.files[0]; if (!f) return; try { await subirArchivo(r.id, f, "orden_compra"); toast("PDF de la OC guardado"); vDetalle(); } catch (e) { toast(e.message, true); } };
@@ -2394,16 +2646,28 @@ async function vDetalle() {
 }
 
 /* ---------- panel de acción según estado y rol ---------- */
-const DEVOLVER = {
-  solicitada: [["devuelta_solicitante", "Al solicitante"]], en_compras: [["devuelta_solicitante", "Al solicitante"]],
-  por_validar: [["en_compras", "A Compras"], ["devuelta_solicitante", "Al solicitante"]],
-  por_emitir_oc: [["en_compras", "A cotización"], ["devuelta_solicitante", "Al solicitante"]],
-  por_facturar: [["por_emitir_oc", "A Compras (corregir OC)"]], por_recibir: [["por_facturar", "A Facturación"], ["por_emitir_oc", "A Compras (corregir OC)"]],
-};
+// Devolver a cualquier paso anterior (lo valida devolver() en la base)
+const PASOS = [["solicitada", "Verificación de inventario (Almacén)"], ["en_compras", "Compras (cotización)"], ["por_validar", "Validación"], ["por_emitir_oc", "Orden de compra (Compras)"], ["por_facturar", "Factura (Facturación)"], ["por_recibir", "Recepción (Almacén)"], ["por_entregar", "Entrega"]];
+const DEVOLVER = Object.fromEntries(PASOS.map(([k], i) => [k, [...(i < 4 ? [["devuelta_solicitante", "Al solicitante (para que corrija)"]] : []), ...PASOS.slice(0, i).reverse()]]).filter(([, v]) => v.length));
+const puedeDevolver = r => !!DEVOLVER[r.estado] && (S.roles.some(x => x.rol === "admin") || ({ solicitada: ["almacen"], en_compras: ["compras"], por_validar: ["validador", "compras"], por_emitir_oc: ["compras"],
+  por_facturar: ["facturacion", "compras"], por_recibir: ["almacen", "compras"], por_entregar: ["almacen"] }[r.estado] || []).some(has));
+const queDeshace = (r, d) => { const o = PASOS.findIndex(([k]) => k === r.estado), x = PASOS.findIndex(([k]) => k === d); if (d === "devuelta_solicitante") return [];
+  return [o === 6 && x <= 5 && r.oc_numero && "la recepción (lo recibido sale del kárdex)", x <= 4 && r.factura_numero && `la factura ${r.factura_numero}`, x <= 3 && r.oc_numero && `la OC ${r.oc_numero} (hay que registrarla de nuevo)`, x === 0 && "lo despachado de bodega vuelve al inventario y Almacén verifica de nuevo"].filter(Boolean); };
+async function devolverModal(r, recargar) {
+  const ds = DEVOLVER[r.estado].filter(([k]) => !(r.estado === "por_entregar" && !r.oc_numero && k !== "solicitada"));
+  const pr = modal("Devolver a un paso anterior", `
+    <label class="f">¿A qué paso vuelve?<select class="in" id="dd">${ds.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></label>
+    <div id="ddInfo" class="small" style="margin-top:8px"></div>
+    <label class="f" style="margin-top:12px">Motivo (obligatorio)<textarea class="in" id="dm" placeholder="Qué hay que corregir o volver a hacer"></textarea></label>`,
+    [{ t: "Cancelar", v: false }, { t: "Devolver", cls: "acc", run: async ov => { await rpc("devolver", { p_req: r.id, p_destino: $("#dd", ov).value, p_motivo: $("#dm", ov).value }); toast("Devuelta"); return true; } }]);
+  const info = () => { const q = queDeshace(r, $("#dd").value); $("#ddInfo").innerHTML = q.length ? `<div class="banner warn">Se deshace: ${q.join("; ")}. Todo queda en el historial.</div>` : $("#dd").value === "devuelta_solicitante" ? '<div class="muted">El solicitante corrige y al reenviarla vuelve a este mismo paso.</div>' : ""; };
+  $("#dd").onchange = info; info();
+  if (await pr) recargar();
+}
 async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
   const e = r.estado, mine = r.solicitante_id === S.uid;
   const wrap = (t, body, extra = "") => `<div class="card action" id="act"><div class="hd"><h3>${t}</h3>${extra}</div><div class="bd stack">${body}</div></div>`;
-  const devBtn = DEVOLVER[e] && leToca(r) ? `<button class="btn sm" data-dev>${ico("undo")}Devolver</button>` : "";
+  const devBtn = puedeDevolver(r) ? `<button class="btn sm" data-dev>${ico("undo")}Devolver</button>` : "";
   const canAnular = (mine && (e === "solicitada" || (e === "devuelta_solicitante" && (r.estado_retorno || "solicitada") === "solicitada"))) || (has("compras") && ["solicitada", "en_compras", "por_validar", "por_emitir_oc", "devuelta_solicitante"].includes(e));
   const anular = canAnular ? `<button class="btn sm danger" data-anular>Anular</button>` : "";
   const coment = (ph = "Escriba aquí si hace falta") => `<label class="f"><span>Comentario <span class="opt">${/\(obligatorio\)/.test(ph) ? "obligatorio" : "opcional"}</span></span><textarea class="in" data-com placeholder="${ph}"></textarea></label>`;
@@ -2512,10 +2776,7 @@ function bindAccion({ r, items, cot, exist = [], adj = [] }) {
   const com = () => $("[data-com]", A)?.value.trim() || null;
   const reload = () => vDetalle().then(pendientes);
   const go = $("[data-go]", A);
-  $("[data-dev]", A) && ($("[data-dev]", A).onclick = () => modal("Devolver para corrección", `
-      <label class="f">¿A quién?<select class="in" id="dd">${DEVOLVER[r.estado].map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></label>
-      <label class="f" style="margin-top:12px">Motivo (obligatorio)<textarea class="in" id="dm" placeholder="Qué hay que corregir"></textarea></label>`,
-    [{ t: "Cancelar", v: false }, { t: "Devolver", cls: "acc", run: async ov => { await rpc("devolver", { p_req: r.id, p_destino: $("#dd", ov).value, p_motivo: $("#dm", ov).value }); toast("Devuelta para corrección"); reload(); } }]));
+  $("[data-dev]", A) && ($("[data-dev]", A).onclick = () => devolverModal(r, reload));
   $("[data-anular]", A) && ($("[data-anular]", A).onclick = () => modal("Anular requisición", `<p style="margin-top:0">Si ya salió algo de bodega, vuelve al inventario. Esto no se puede deshacer.</p><label class="f">Motivo (obligatorio)<textarea class="in" id="am"></textarea></label>`,
     [{ t: "Cancelar", v: false }, { t: "Anular", cls: "danger", run: async ov => { await rpc("anular", { p_req: r.id, p_motivo: $("#am", ov).value }); toast("Requisición anulada"); reload(); } }]));
 
@@ -3256,7 +3517,7 @@ const vzCard = (titulo, dato, cuerpo, tabla, extra = "") => `<div class="card vz
 
 async function vIndicadores() {
   const [rows, its, evit, hist, rk] = await Promise.all([
-    q(sb.from("v_bandeja").select("id,numero,estado,prioridad,sla_dias,area,fecha_solicitud,fecha_necesaria,oc_fecha,valor_compra,creado_en")),
+    q(sb.from("v_bandeja").select("id,numero,estado,prioridad,sla_dias,area,fecha_solicitud,fecha_necesaria,oc_fecha,valor_compra,creado_en,proyecto").eq("es_demo", false)),
     q(sb.from("requisicion_items").select("requisicion_id,cantidad,precio_estimado")),
     q(sb.from("v_compras_evitadas").select("*")),
     q(sb.from("historial").select("requisicion_id,accion,fecha,a_estado")),
