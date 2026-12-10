@@ -599,6 +599,19 @@ tbody tr.click td{transition:background .2s}
 .tipo-f button[disabled]{opacity:.4;cursor:default}.tipo-f button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .proy-row{color:var(--info,#257de0);display:flex;align-items:center;gap:4px;max-width:340px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.proy-row svg,.proy-chip svg{width:12px;height:12px;flex:none;margin-right:4px}
 .tipo-chip svg{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+.f.off{opacity:.55}
+.gar-det{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.gar-det summary{cursor:pointer;list-style:none}.gar-det summary::-webkit-details-marker{display:none}.gar-det[open] summary{margin-bottom:2px}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;align-items:center}
+.gar-it{display:grid;grid-template-columns:1fr 130px 150px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.gar-it:first-child{border-top:0}
+.gar-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.gar-card .row.between{align-items:flex-start}
+.recl{border-left:3px solid var(--warn);padding:8px 10px;background:var(--bg-2,rgba(0,0,0,.03));border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px}
+.recl.cerrado{border-left-color:var(--line)}
+.recl-steps{display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px}
+.recl-steps span{padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink-3,#888)}
+.recl-steps span.on{background:var(--brand,#14264F);color:#fff;border-color:transparent}
+@media (max-width:600px){.gar-it{grid-template-columns:1fr 1fr}.gar-it>:first-child{grid-column:1/-1}}
 .tour-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .tour-v{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);transition:transform .25s var(--spring),box-shadow .25s}
 .tour-v:hover,.tour-v:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -715,6 +728,9 @@ const I = {
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
   tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-2.5-2.5L13 16l-1.5-1.5L5 21l-2-2 6.5-6.5L8 11l2.5-2.5L8 6l3-3 1.5 1.3a4 4 0 0 0 2.2 2z"/>',
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  ship: '<path d="M3 17l2 3h14l2-3M5 17l1-6h12l1 6M9 11V6h6v5M12 3v3"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  alert: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
   copy: '<path d="M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
 };
 const ico = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s}>${I[n]}</svg>`;
@@ -786,17 +802,28 @@ async function act(btn, fn, ok) {
 const loading = () => `<div class="loading"><span class="spin"></span>Cargando…</div>`;
 
 /* ---------- prioridad (misma fórmula de la base de datos) ---------- */
-function prioridad(io, ss, fsol, fnec) {
+// Igual que calcular_prioridad() en la base: con importación/exportación la anticipación se mide con la holgura
+// (plazo − días de tránsito); holgura ≤ 0 → P1 y holgura ≤ d2 → al menos P2.
+function prioridad(io, ss, fsol, fnec, transito = 0) {
   const c = k => +(S.cfg[k] ?? { w_io: .5, w_ssta: .3, w_antic: .2, d1: 2, d2: 7, p1: 2.4, p2: 1.7, sla_p1: 1, sla_p2: 3, sla_p3: 7 }[k]);
   const plazo = fnec ? Math.round((new Date(fnec + "T12:00") - new Date(fsol + "T12:00")) / 864e5) : null;
-  const an = plazo == null ? 1 : plazo <= c("d1") ? 3 : plazo <= c("d2") ? 2 : 1;
+  const tr = +transito || 0, holgura = plazo == null ? null : plazo - tr;
+  const an = holgura == null ? 1 : holgura <= c("d1") ? 3 : holgura <= c("d2") ? 2 : 1;
   const pts = Math.round((c("w_io") * io + c("w_ssta") * ss + c("w_antic") * an) * 100) / 100;
-  const p = io == 3 || pts >= c("p1") ? "P1" : pts >= c("p2") ? "P2" : "P3";
-  return { an, pts, p, sla: c("sla_" + p.toLowerCase()) };
+  let p = io == 3 || pts >= c("p1") ? "P1" : pts >= c("p2") ? "P2" : "P3", porTransito = false;
+  if (tr && holgura != null) {
+    if (holgura <= 0 && p !== "P1") { p = "P1"; porTransito = true; }
+    else if (holgura <= c("d2") && p === "P3") { p = "P2"; porTransito = true; }
+  }
+  return { an, pts, p, sla: c("sla_" + p.toLowerCase()), holgura, porTransito };
 }
+const masDias = (f, d) => { const x = new Date(f + "T12:00"); x.setDate(x.getDate() + (+d || 0)); return x.toLocaleDateString("en-CA"); };
+const ORIGEN = { nacional: ["Nacional", ""], importacion: ["Importación", "c-info"], exportacion: ["Exportación", "c-warn"] };
+const esImp = o => o === "importacion" || o === "exportacion";
+const chipOrigen = (o, d) => esImp(o) ? `<span class="chip ${ORIGEN[o][1]} tipo-chip" title="Tarda ${d || "?"} días desde el proveedor hasta la empresa">${ico("ship")}${ORIGEN[o][0]}${d ? " · " + d + " d" : ""}</span>` : "";
 
 /* ---------- archivos ---------- */
-async function subirArchivo(reqId, file, tipo, itemId = null) {
+async function subirArchivo(reqId, file, tipo, itemId = null, extra = {}) {
   if (file.size > 10 * 1024 * 1024) throw new Error(`${file.name}: supera 10 MB`);
   const safe = file.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_");
   const ruta = `req/${reqId}/${Date.now()}-${safe}`;
@@ -804,7 +831,7 @@ async function subirArchivo(reqId, file, tipo, itemId = null) {
     const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type, upsert: false });
     if (error) throw new Error("No se pudo subir " + file.name + ": " + error.message);
   }
-  await q(sb.from("adjuntos").insert({ requisicion_id: reqId, item_id: itemId, tipo, ruta_storage: ruta, nombre_archivo: file.name, mime: file.type }));
+  await q(sb.from("adjuntos").insert({ requisicion_id: reqId, item_id: itemId, tipo, ruta_storage: ruta, nombre_archivo: file.name, mime: file.type, ...extra }));
 }
 async function abrirArchivo(ruta) {
   if (CFG.testTokens) return toast("En la prueba local no hay archivos reales");
@@ -1083,6 +1110,8 @@ async function asOrg(texto = "") {
 
 /* ---------- 6. PREGUNTAS FRECUENTES ---------- */
 const FAQ = [
+  [/garant|reclam|falla|se dano|se daño|no sirve|no funciona|defect/, () => `<p>Las <b>garantías</b> se registran cuando Almacén recibe lo comprado: meses, serial y certificado.</p><ul class="as-list">${L("info", "Si algo falla dentro de la garantía, abra la requisición (o <a href=\"#/garantias\">Garantías</a>) y toque <b>Reportar falla</b>: describa qué pasa y adjunte fotos.")}${L("info", "Compras o Almacén lo envían al proveedor y lo llevan: enviado → en revisión → resuelto (reparación, reemplazo, nota crédito o devolución) o rechazado.")}${L("warn", "Los reclamos que el proveedor acepta cuentan como recepciones no conformes en su calificación de calidad (AHP).")}${L("ok", `En Inicio se avisa lo que vence en los próximos ${S.cfg.gar_aviso ?? 30} días.`)}</ul>`],
+  [/import|export|transito|tránsito|aduana|otro pais|del exterior|china|maritim|aereo/, () => `<p>Si lo que se pide viene de otro país (o va a exportación), márquelo en <b>¿De dónde viene?</b> y escriba los <b>días de tránsito</b> desde el proveedor hasta la empresa.</p><ul class="as-list">${L("info", "La prioridad se calcula con el margen que queda: días hasta la fecha necesaria menos el tránsito.")}${L("warn", "Si ya no alcanza a llegar a tiempo, queda en <b>P1</b>; si quedan 7 días o menos de margen, sube al menos a <b>P2</b>.")}${L("info", "Si Compras le hace la OC a un proveedor importado, la requisición toma sus días de tránsito y propone la fecha de entrega.")}${L("ok", "En Indicadores se ve cuándo llega cada importación y cuánto tarda de verdad cada proveedor.")}</ul>`],
   [/\bp ?[123]\b|prioridad|urgen|puntaje|que tan rapido/, () => `<p>La prioridad se calcula sola con tres datos:</p><ul class="as-list">${L("info", "Impacto operativo (50 %), impacto SSTA (30 %) y anticipación (20 %): con cuántos días de margen la pide.")}${L("bad", `<b>P1</b>: operación detenida o puntaje ≥ ${S.cfg.p1 ?? 2.4}. Compras tiene ${S.cfg.sla_p1 ?? 1} día para la orden. Exige justificación.`)}${L("warn", `<b>P2</b>: puntaje ≥ ${S.cfg.p2 ?? 1.7}. ${S.cfg.sla_p2 ?? 3} días.`)}${L("ok", `<b>P3</b>: lo demás, programado. ${S.cfg.sla_p3 ?? 7} días.`)}</ul>`],
   [/cotizaci/, () => `Las cotizaciones dependen del valor: <b>1</b> por debajo de ${money(S.cfg.cotiz_2 ?? 1e6)}, <b>2</b> desde ${money(S.cfg.cotiz_2 ?? 1e6)} y <b>3</b> desde ${money(S.cfg.cotiz_3 ?? 5e6)}. Las registra Compras en la requisición.`],
   [/(como|donde).*(pido|pedir|solicit|requisici|crear|hago)|nueva solicitud/, () => `<ul class="as-list">${L("info", "Vaya a <a href=\"#/nueva\">Nueva solicitud</a>.")}${L("info", "<b>1 Solicitud</b>: empresa, área, solicitante, centro de costo o equipo, tipo, fecha y descripción.")}${L("info", "<b>2 Impacto</b>: operativo y SSTA. Si queda en P1, escriba la justificación.")}${L("info", `<b>3 Ítems</b> (hasta ${MAX_ITEMS}): busque en el catálogo para ver si hay en bodega; cantidad y precio estimado. Foto o link son opcionales.`)}${L("info", "¿Lista larga? Use <b>Cargar desde Excel</b>: suba su Excel, péguelo o use la plantilla. Trazo reconoce las columnas, busca cada producto en el catálogo y marca en rojo lo que falte.")}${L("ok", "Pídame <i>«Revisar mi solicitud»</i> antes de enviarla.")}</ul>`],
@@ -1232,7 +1261,7 @@ async function boot() {
    ESTRUCTURA Y NAVEGACIÓN
    ===================================================================== */
 function navItems() {
-  const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"], ["organigrama", "Quién hace qué", "users"]];
+  const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"], ["garantias", "Garantías", "shield"], ["organigrama", "Quién hace qué", "users"]];
   if (isInterno()) n.push(["proveedores", "Proveedores", "truck"], ["indicadores", "Indicadores", "chart"]);
   if (has("admin")) n.push(["admin", "Usuarios y roles", "users"]);
   return n;
@@ -1273,7 +1302,7 @@ async function route() {
   const mismo = S.route === r && S.param === p;
   S.route = r; S.param = p; window.__nueva = window.__req = null;
   if (AS.open) setTimeout(() => asChips(), 0);
-  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, admin: vAdmin, organigrama: vOrganigrama, producto: vProducto };
+  const views = { inicio: vInicio, nueva: vNueva, requisiciones: vLista, req: vDetalle, inventario: vInventario, proveedores: vProveedores, indicadores: vIndicadores, garantias: vGarantias, admin: vAdmin, organigrama: vOrganigrama, producto: vProducto };
   const v = views[r] || vInicio, seq = ++navSeq;
   if (!$(".shell")) { $("#app").innerHTML = frame(`<div id="view"></div>`); bindFrame(); } else syncNav();
   const view = $("#view"); S.soft = mismo;
@@ -1356,6 +1385,17 @@ async function vInicio() {
     isInterno() ? q(sb.from("v_compras_evitadas").select("*")) : Promise.resolve([]),
     q(sb.from("v_reposicion").select("*").eq("solicitante_id", S.uid).neq("estado", "al_dia").order("pedir_desde")).catch(() => []),
   ]);
+  // avisos de garantías e importaciones (para quien los lleva)
+  const [gPorVencer, rAbiertos, impTarde] = await Promise.all([
+    llevaReclamos() ? q(sb.from("v_garantias").select("id").eq("estado", "por_vencer")).catch(() => []) : [],
+    q(sb.from("v_reclamos").select("id,estado,solicitante_id").in("estado", ["abierto", "enviado", "en_revision"])).catch(() => []),
+    isInterno() ? q(sb.from("requisiciones").select("id").in("origen", ["importacion", "exportacion"]).lte("holgura_dias", 0).not("estado", "in", "(entregada,rechazada,anulada)")).catch(() => []) : [],
+  ]);
+  const avisos = [
+    rAbiertos.length && (llevaReclamos() || rAbiertos.some(c => c.solicitante_id === S.uid)) && ["shield", `${rAbiertos.length} reclamo${rAbiertos.length == 1 ? "" : "s"} de garantía abierto${rAbiertos.length == 1 ? "" : "s"}${llevaReclamos() && rAbiertos.some(c => c.estado === "abierto") ? ` · ${rAbiertos.filter(c => c.estado === "abierto").length} sin enviar al proveedor` : ""}`, "#/garantias/reclamos"],
+    gPorVencer.length && ["clock", `${gPorVencer.length} garantía${gPorVencer.length == 1 ? "" : "s"} vence${gPorVencer.length == 1 ? "" : "n"} en los próximos ${S.cfg.gar_aviso ?? 30} días`, "#/garantias"],
+    impTarde.length && ["ship", `${impTarde.length} importación${impTarde.length == 1 ? "" : "es"} no alcanza${impTarde.length == 1 ? "" : "n"} a llegar para la fecha necesaria`, "#/indicadores"],
+  ].filter(Boolean);
   const repoYa = repo.filter(r => r.estado !== "pronto");
   const abiertas = rows.filter(r => !["entregada", "rechazada", "anulada"].includes(r.estado));
   const mias = rows.filter(r => r.solicitante_id === S.uid);
@@ -1409,6 +1449,7 @@ async function vInicio() {
   ${instCard()}
   ${tourCard()}
   ${repo.length ? repoCard(repo) : ""}
+  ${avisos.length ? `<div class="card" style="margin-bottom:16px"><div class="bd stack" style="gap:8px">${avisos.map(([i, t, h]) => `<a href="${h}" class="row" style="gap:10px;text-decoration:none;color:inherit"><span class="chip c-warn" style="padding:4px 6px">${ico(i, 'width="15" height="15"')}</span><span style="flex:1">${t}</span><span class="small muted">Ver →</span></a>`).join("")}</div></div>` : ""}
   <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
   <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start">
     <div class="card"><div class="hd"><h3>Le toca a usted</h3><span class="chip c-acc">${toca.length}</span></div>${tablaReq(toca, "Nada pendiente. Buen trabajo.", true)}</div>
@@ -1539,13 +1580,171 @@ async function editarProyecto(r) {
   $$(".ov [data-py]").forEach(b => b.onclick = () => { $("#pyIn").value = b.dataset.py; $("#pyIn").focus(); });
   if (await pr) vDetalle();
 }
+/* ---------- origen: nacional, importación o exportación ---------- */
+async function editarOrigen(r) {
+  const pr = modal("Origen de lo que se pide", `<div class="fgrid">
+    <label class="f"><span>¿De dónde viene?</span><select class="in" id="orO">${Object.entries(ORIGEN).map(([k, [t]]) => `<option value="${k}" ${(r.origen || "nacional") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="f"><span>Días de tránsito</span><input class="in tnum" id="orD" type="number" min="1" max="365" value="${r.dias_transito || ""}" placeholder="Ej. 45"></label></div>
+    <p class="hint" style="margin-bottom:0">Días desde el proveedor hasta la empresa. La prioridad se calcula con el margen que queda: si ya no alcanza a llegar para el ${fdate(r.fecha_necesaria)}, pasa a P1.</p><div id="orPv" class="small" style="margin-top:10px"></div>`,
+    [{ t: "Cancelar", v: false }, { t: "Guardar", cls: "pri", run: async ov => {
+      const o = $("#orO", ov).value, d = esImp(o) ? Math.round(+$("#orD", ov).value || 0) : null;
+      const res = await rpc("asignar_origen", { p_req: r.id, p_origen: o, p_dias: d });
+      toast(esImp(o) ? `${ORIGEN[o][0]} · ${d} días · queda en ${res.prioridad}` : "Origen: nacional"); return true; } }]);
+  const sync = () => { const o = $("#orO").value, imp = esImp(o), d = $("#orD"); d.disabled = !imp; if (imp && !d.value) d.value = S.cfg.imp_transito_def ?? 45;
+    const pz = prioridad(r.io, r.ssta, r.fecha_solicitud, r.fecha_necesaria, imp ? +d.value || 0 : 0);
+    $("#orPv").innerHTML = `Quedaría en ${chipPrio(pz.p)}${imp && pz.holgura != null ? ` · margen <b>${pz.holgura}</b> día${Math.abs(pz.holgura) == 1 ? "" : "s"}` : ""}${r.prioridad !== pz.p ? ` <span class="muted">(hoy ${r.prioridad})</span>` : ""}`; };
+  $("#orO").onchange = sync; $("#orD").oninput = sync; sync();
+  if (await pr) vDetalle();
+}
+
+/* ---------- garantías y reclamos ---------- */
+const GAR_EST = { vigente: ["Vigente", "c-ok"], por_vencer: ["Por vencer", "c-warn"], vencida: ["Vencida", ""] };
+const RECL_EST = { abierto: ["Abierto", "c-warn"], enviado: ["Enviado al proveedor", "c-info"], en_revision: ["En revisión", "c-info"], resuelto: ["Resuelto", "c-ok"], rechazado: ["Rechazado", "c-bad"] };
+const RECL_RES = { reparacion: "Reparación", reemplazo: "Reemplazo", nota_credito: "Nota crédito", devolucion: "Devolución del dinero" };
+const GAR_MESES = [0, 1, 3, 6, 12, 18, 24, 36, 60];
+const chipGar = e => `<span class="chip ${GAR_EST[e]?.[1] || ""}">${GAR_EST[e]?.[0] || e}</span>`;
+const chipRecl = e => `<span class="chip ${RECL_EST[e]?.[1] || ""}">${RECL_EST[e]?.[0] || e}</span>`;
+const llevaReclamos = () => has("compras") || has("almacen");
+const reclAbierto = c => ["abierto", "enviado", "en_revision"].includes(c.estado);
+const puedeReclamar = (g, r) => g.estado !== "vencida" && !g.reclamos_abiertos && (isInterno() || r.solicitante_id === S.uid);
+// filas para registrar garantía por ítem (en la recepción y en «Agregar garantía»)
+function filasGarantia(items, conDesc = false) {
+  const its = items.filter(i => i.cant_compra == null || +i.cant_compra > 0);
+  return `<div class="row between" style="margin-bottom:4px"><span class="small ink2">Meses de garantía por ítem (0 = sin garantía)</span>
+      <span class="row small" style="gap:6px">Todos: <select class="in" data-gtodos style="width:auto;height:32px;padding:0 8px">${GAR_MESES.map(m => `<option value="${m}">${m ? m + " meses" : "—"}</option>`).join("")}</select></span></div>
+    <div data-gits>${its.map(i => `<div class="gar-it" data-gi="${i.id}"><div><div style="font-weight:600">${esc(i.descripcion)}</div><div class="small muted">${num(i.cant_compra ?? i.cantidad, 2)} ${esc(i.unidad || "")}</div></div>
+      <select class="in" data-gm>${GAR_MESES.map(m => `<option value="${m}">${m ? m + " meses" : "Sin garantía"}</option>`).join("")}</select>
+      <input class="in mono" data-gs placeholder="Serial (opcional)" maxlength="60"></div>`).join("")}
+    ${conDesc || !its.length ? `<div class="gar-it" data-gi=""><input class="in" data-gd placeholder="${its.length ? "Otro: p. ej. Instalación, mano de obra" : "Qué cubre: p. ej. Servicio de reparación"}"><select class="in" data-gm>${GAR_MESES.map(m => `<option value="${m}">${m ? m + " meses" : "Sin garantía"}</option>`).join("")}</select><input class="in mono" data-gs placeholder="Serial (opcional)"></div>` : ""}</div>`;
+}
+const leerGarantias = (root, desde, cond) => $$("[data-gi]", root).map(x => ({ item_id: x.dataset.gi ? +x.dataset.gi : null, descripcion: $("[data-gd]", x)?.value.trim() || null, meses: +$("[data-gm]", x).value || 0, serial: $("[data-gs]", x).value.trim() || null, desde, condiciones: cond || null })).filter(g => g.meses > 0 && (g.item_id || g.descripcion));
+
+function garantiasCard(r, gars, recls, adj) {
+  const recibido = ["por_entregar", "entregada"].includes(r.estado);
+  if (!gars.length && !(recibido && llevaReclamos())) return "";
+  const cert = adj.filter(a => a.tipo === "garantia");
+  return `<div class="card" id="garCard"><div class="hd"><h3>${ico("shield", 'width="16" height="16" style="vertical-align:-3px;margin-right:6px"')}Garantías</h3>
+    <div class="row" style="gap:6px">${llevaReclamos() && recibido ? `<button class="btn sm" data-gadd>${ico("plus")}Agregar garantía</button>` : ""}</div></div>
+    <div class="bd stack">${gars.length ? gars.map(g => {
+      const cs = recls.filter(c => c.garantia_id === g.id);
+      return `<div class="gar-card"><div class="row between"><div><div style="font-weight:600">${esc(g.descripcion)}</div>
+          <div class="small muted">${g.meses} meses · del ${fdate(g.desde)} al <b>${fdate(g.hasta)}</b>${g.serial ? ` · serial <span class="mono">${esc(g.serial)}</span>` : ""}${g.proveedor ? " · " + esc(g.proveedor) : ""}</div>
+          ${g.condiciones ? `<div class="small ink2">${esc(g.condiciones)}</div>` : ""}</div>
+          <div class="row" style="gap:6px;flex-wrap:nowrap">${chipGar(g.estado)}${g.estado !== "vencida" ? `<span class="small muted" style="white-space:nowrap">${g.dias_restantes} d</span>` : ""}</div></div>
+        ${cs.map(c => reclamoHTML(c, adj)).join("")}
+        ${puedeReclamar(g, r) ? `<div><button class="btn sm acc" data-falla="${g.id}">${ico("alert")}Reportar falla</button></div>` : ""}</div>`;
+    }).join("") : `<div class="empty" style="padding:14px">Sin garantías registradas. Si el proveedor dio garantía, regístrela para poder reclamarla si algo falla.</div>`}
+    ${cert.length ? `<div class="small muted">Certificados: ${cert.map(a => `<a href="#" data-open="${esc(a.ruta_storage)}">${esc(a.nombre_archivo || "archivo")}</a>`).join(" · ")}</div>` : ""}</div></div>`;
+}
+function reclamoHTML(c, adj = []) {
+  const pasos = ["abierto", "enviado", "en_revision", c.estado === "rechazado" ? "rechazado" : "resuelto"];
+  const ix = pasos.indexOf(c.estado), ev = adj.filter(a => a.reclamo_id === c.id);
+  return `<div class="recl ${reclAbierto(c) ? "" : "cerrado"}"><div class="row between"><b class="small">Reclamo #${c.id} · ${fdate(c.fecha_falla)}</b>${chipRecl(c.estado)}</div>
+    <div class="small">${esc(c.falla)}</div>
+    <div class="recl-steps">${pasos.map((p, i) => `<span class="${i <= ix ? "on" : ""}">${RECL_EST[p][0]}</span>`).join("")}</div>
+    ${c.resolucion ? `<div class="small"><b>${RECL_RES[c.resolucion]}</b>${c.respuesta ? " · " + esc(c.respuesta) : ""}</div>` : c.respuesta ? `<div class="small ink2">${esc(c.respuesta)}</div>` : ""}
+    <div class="small muted">${reclAbierto(c) ? `Abierto hace ${Math.floor(c.dias_abierto)} día${Math.floor(c.dias_abierto) == 1 ? "" : "s"}` : `Cerrado en ${String(c.dias_abierto).replace(".", ",")} días`}${ev.length ? " · " + ev.map(a => `<a href="#" data-open="${esc(a.ruta_storage)}">${esc(a.nombre_archivo || "evidencia")}</a>`).join(", ") : ""}</div>
+    ${reclAbierto(c) && llevaReclamos() ? `<div class="row" style="gap:6px;flex-wrap:wrap">${c.estado === "abierto" ? `<button class="btn sm pri" data-rc="${c.id}" data-to="enviado">Enviado al proveedor</button>` : ""}${c.estado === "enviado" ? `<button class="btn sm" data-rc="${c.id}" data-to="en_revision">En revisión</button>` : ""}<button class="btn sm" data-rc="${c.id}" data-to="resuelto">Resolver</button><button class="btn sm ghost" data-rc="${c.id}" data-to="rechazado">Rechazado</button></div>` : ""}</div>`;
+}
+function bindGarantias(r, items, gars, recls, recargar = () => vDetalle()) {
+  $$("[data-falla]").forEach(b => b.onclick = () => reportarFalla(gars.find(g => g.id == b.dataset.falla), recargar));
+  $$("[data-rc]").forEach(b => b.onclick = () => avanzarReclamo(recls.find(c => c.id == b.dataset.rc) || { id: +b.dataset.rc }, b.dataset.to, recargar));
+  const add = $("[data-gadd]"); if (add) add.onclick = async () => {
+    const ok = await modal("Agregar garantía", `${filasGarantia(items, true)}
+      <div class="fgrid" style="margin-top:12px"><label class="f">Desde<input class="in" type="date" id="gDesde" value="${today()}" max="${today()}"></label>
+      <label class="f">Certificado <span class="opt">opcional</span><input class="in" type="file" id="gFile" accept="application/pdf,image/*" style="padding-top:6px"></label>
+      <label class="f full">Condiciones <span class="opt">opcional</span><input class="in" id="gCond" placeholder="Ej. No cubre mal uso ni golpes"></label></div>`,
+      [{ t: "Cancelar", v: false }, { t: "Guardar", cls: "pri", run: async ov => {
+        const gs = leerGarantias(ov, $("#gDesde", ov).value, $("#gCond", ov).value.trim());
+        if (!gs.length) throw new Error("Elija los meses de garantía de al menos un ítem");
+        const f = $("#gFile", ov).files[0]; if (f) await subirArchivo(r.id, f, "garantia");
+        const n = await rpc("registrar_garantias", { p_req: r.id, p_items: gs }); toast(`${n} garantía${n == 1 ? "" : "s"} registrada${n == 1 ? "" : "s"}`); return true; } }]);
+    if (ok) recargar();
+  };
+}
+// «Todos: N meses» aplica a cada ítem (no a la fila libre de «Otro»)
+document.addEventListener("change", e => { const t = e.target.closest("[data-gtodos]"); if (!t) return;
+  $$("[data-gi]", t.closest(".ov, #act, .card")).forEach(x => { if (!$("[data-gd]", x)) $("[data-gm]", x).value = t.value; }); });
+async function reportarFalla(g, recargar) {
+  const ok = await modal("Reportar falla en garantía", `<div class="small ink2" style="margin-bottom:10px"><b>${esc(g.descripcion)}</b> · garantía hasta el ${fdate(g.hasta)}${g.proveedor ? " · " + esc(g.proveedor) : ""}</div>
+    <label class="f">¿Qué falla? <textarea class="in" id="rfF" placeholder="Qué pasa, desde cuándo y en qué equipo o centro de costo"></textarea></label>
+    <div class="fgrid" style="margin-top:12px"><label class="f">Fecha de la falla<input class="in" type="date" id="rfD" value="${today()}" max="${today()}" min="${g.desde}"></label>
+    <label class="f">Fotos o soportes <span class="opt">recomendado</span><input class="in" type="file" id="rfA" accept="image/*,application/pdf" multiple style="padding-top:6px"></label></div>
+    <p class="hint" style="margin-bottom:0">Compras o Almacén lo envían al proveedor y le avisan la respuesta. Si el proveedor lo acepta, cuenta en su evaluación de calidad.</p>`,
+    [{ t: "Cancelar", v: false }, { t: "Abrir reclamo", cls: "acc", run: async ov => {
+      const id = await rpc("abrir_reclamo", { p_garantia: g.id, p_falla: $("#rfF", ov).value, p_fecha: $("#rfD", ov).value });
+      for (const f of $("#rfA", ov).files) await subirArchivo(g.requisicion_id, f, "reclamo", g.item_id, { reclamo_id: id });
+      toast(`Reclamo #${id} abierto`); return true; } }]);
+  if (ok) recargar();
+}
+async function avanzarReclamo(c, to, recargar) {
+  const t = { enviado: "Enviado al proveedor", en_revision: "En revisión del proveedor", resuelto: "Resolver reclamo", rechazado: "Proveedor rechazó el reclamo" }[to];
+  const ok = await modal(t + ` (#${c.id})`, `${to === "resuelto" ? `<label class="f">¿Cómo respondió el proveedor?<select class="in" id="arR"><option value="">Seleccione…</option>${Object.entries(RECL_RES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>` : ""}
+    <label class="f" style="margin-top:12px"><span>${to === "rechazado" ? "Motivo del rechazo (obligatorio)" : to === "enviado" ? "A quién y cómo se envió" : "Nota"} ${to === "rechazado" ? "" : '<span class="opt">opcional</span>'}</span><textarea class="in" id="arT" placeholder="${to === "enviado" ? "Ej. Correo a soporte@proveedor.com con fotos" : to === "rechazado" ? "Ej. Mal uso: conectado a 110 V" : ""}"></textarea></label>
+    ${to === "resuelto" ? `<p class="hint" style="margin-bottom:0">Un reclamo resuelto a favor de la empresa cuenta como entrega no conforme en la calificación de calidad del proveedor (AHP).</p>` : ""}`,
+    [{ t: "Cancelar", v: false }, { t: "Guardar", cls: to === "rechazado" ? "danger" : "pri", run: async ov => {
+      await rpc("avanzar_reclamo", { p_reclamo: c.id, p_estado: to, p_resolucion: $("#arR", ov)?.value || null, p_respuesta: $("#arT", ov).value.trim() || null });
+      toast("Reclamo actualizado"); return true; } }]);
+  if (ok) recargar();
+}
+
+/* ---------- vista Garantías ---------- */
+const GAR = { tab: "garantias", f: "activas", q: "" };
+async function vGarantias() {
+  if (["garantias", "reclamos"].includes(S.param)) GAR.tab = S.param;
+  const [gs, cs] = await Promise.all([
+    q(sb.from("v_garantias").select("*").order("hasta")).catch(() => []),
+    q(sb.from("v_reclamos").select("*").order("abierto_en", { ascending: false })).catch(() => []),
+  ]);
+  const aviso = S.cfg.gar_aviso ?? 30;
+  const abiertos = cs.filter(reclAbierto), cerrados = cs.filter(c => !reclAbierto(c));
+  const prom = cerrados.length ? cerrados.reduce((s, c) => s + +c.dias_abierto, 0) / cerrados.length : null;
+  setView(`<div class="top"><div><h1>Garantías</h1><p>${isInterno() ? "Lo que el proveedor garantizó al recibir y los reclamos cuando algo falla." : "Las garantías de lo que usted pidió. Si algo falla, repórtelo aquí."}</p></div></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi"><div class="lb">Vigentes</div><div class="vl tnum">${gs.filter(g => g.estado !== "vencida").length}</div><div class="sub">de ${gs.length} registradas</div></div>
+      <div class="card kpi"><div class="lb">Vencen en ${aviso} días</div><div class="vl tnum" style="${gs.some(g => g.estado === "por_vencer") ? "color:var(--warn)" : ""}">${gs.filter(g => g.estado === "por_vencer").length}</div><div class="sub">revise antes de que venzan</div></div>
+      <div class="card kpi"><div class="lb">Reclamos abiertos</div><div class="vl tnum">${abiertos.length}</div><div class="sub">${abiertos.filter(c => c.estado === "abierto").length} sin enviar al proveedor</div></div>
+      <div class="card kpi"><div class="lb">Días para cerrar un reclamo</div><div class="vl tnum">${prom == null ? "—" : prom.toFixed(1).replace(".", ",")}</div><div class="sub">${cerrados.length} cerrados · ${cerrados.filter(c => c.estado === "resuelto").length} a favor</div></div>
+    </div>
+    <div class="tabs"><button data-t="garantias" class="${GAR.tab === "garantias" ? "on" : ""}">Garantías</button><button data-t="reclamos" class="${GAR.tab === "reclamos" ? "on" : ""}">Reclamos ${abiertos.length ? `<span class="count">${abiertos.length}</span>` : ""}</button></div>
+    <div class="card"><div class="hd" style="flex-wrap:wrap"><input class="in" id="gq" placeholder="Buscar por requisición, producto, serial, proveedor o proyecto" style="max-width:420px" value="${esc(GAR.q)}">
+      <select class="in" id="gf" style="width:auto"></select></div><div id="gl"></div></div>`);
+  $$(".tabs button").forEach(b => b.onclick = () => { GAR.tab = b.dataset.t; GAR.f = GAR.tab === "garantias" ? "activas" : "abiertos"; $$(".tabs button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+  const txt = x => [REQ(x.numero), x.descripcion, x.serial, x.proveedor, x.proyecto, x.requisicion, x.falla].join(" ").toLowerCase();
+  const draw = () => {
+    const F = GAR.tab === "garantias" ? [["activas", "Vigentes y por vencer"], ["por_vencer", "Por vencer"], ["con_reclamo", "Con reclamo abierto"], ["vencida", "Vencidas"], ["", "Todas"]] : [["abiertos", "Abiertos"], ["resuelto", "Resueltos"], ["rechazado", "Rechazados"], ["", "Todos"]];
+    if (!F.some(([k]) => k === GAR.f)) GAR.f = F[0][0];
+    $("#gf").innerHTML = F.map(([k, t]) => `<option value="${k}" ${GAR.f === k ? "selected" : ""}>${t}</option>`).join("");
+    const t = GAR.q.trim().toLowerCase();
+    if (GAR.tab === "garantias") {
+      const L = gs.filter(g => (!t || txt(g).includes(t)) && (GAR.f === "" || (GAR.f === "activas" ? g.estado !== "vencida" : GAR.f === "con_reclamo" ? g.reclamos_abiertos > 0 : g.estado === GAR.f)));
+      $("#gl").innerHTML = L.length ? `<div class="tblwrap"><table><thead><tr><th>Producto</th><th>Requisición</th><th>Proveedor</th><th class=r>Vence</th><th>Estado</th><th></th></tr></thead><tbody>
+        ${L.map(g => `<tr><td><div style="font-weight:600">${esc(g.descripcion)}</div><div class="small muted">${g.meses} meses${g.serial ? ` · <span class="mono">${esc(g.serial)}</span>` : ""}</div></td>
+          <td class="small"><a href="#/req/${g.requisicion_id}" class="mono">${REQ(g.numero)}</a><div class="muted" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.requisicion)}</div>${g.proyecto ? `<div class="proy-row">${ico("folder")}${esc(g.proyecto)}</div>` : ""}</td>
+          <td class="small ink2">${esc(g.proveedor || "—")}</td>
+          <td class="r small">${fdate(g.hasta)}<div class="${g.estado === "vencida" ? "muted" : g.estado === "por_vencer" ? "err" : "muted"}">${g.dias_restantes < 0 ? "hace " + -g.dias_restantes + " d" : "en " + g.dias_restantes + " d"}</div></td>
+          <td>${chipGar(g.estado)}${g.reclamos_abiertos ? ' <span class="chip c-warn">reclamo</span>' : ""}</td>
+          <td class="r">${g.estado !== "vencida" && !g.reclamos_abiertos ? `<button class="btn sm" data-falla="${g.id}">Reportar falla</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+        : `<div class="empty">${gs.length ? "No hay garantías con ese filtro." : "Aún no hay garantías. Almacén las registra al recibir lo comprado."}</div>`;
+      $$("[data-falla]").forEach(b => b.onclick = () => reportarFalla(gs.find(g => g.id == b.dataset.falla), vGarantias));
+    } else {
+      const L = cs.filter(c => (!t || txt(c).includes(t)) && (GAR.f === "" || (GAR.f === "abiertos" ? reclAbierto(c) : c.estado === GAR.f)));
+      $("#gl").innerHTML = L.length ? `<div class="stack" style="padding:16px 20px">${L.map(c => `<div><div class="row between small" style="margin-bottom:4px"><span><b>${esc(c.descripcion)}</b> · <a href="#/req/${c.requisicion_id}" class="mono">${REQ(c.numero)}</a>${c.proveedor ? " · " + esc(c.proveedor) : ""}</span></div>${reclamoHTML(c)}</div>`).join("")}</div>`
+        : `<div class="empty">${cs.length ? "No hay reclamos con ese filtro." : "No hay reclamos de garantía."}</div>`;
+      $$("[data-rc]").forEach(b => b.onclick = () => avanzarReclamo(cs.find(c => c.id == b.dataset.rc), b.dataset.to, vGarantias));
+    }
+  };
+  $("#gq").oninput = e => { GAR.q = e.target.value; draw(); };
+  $("#gf").onchange = e => { GAR.f = e.target.value; draw(); };
+  draw();
+}
 const TIPO_REQ = { "Bien": ["box", "c-brand"], "Servicio": ["tool", "c-warn"], "Servicio en sitio": ["pin", "c-info"] };
 const chipTipo = t => { const [i, c] = TIPO_REQ[t] || ["box", ""]; return `<span class="chip ${c} tipo-chip">${ico(i)}${esc(t || "Sin tipo")}</span>`; };
 function tablaReq(rows, emptyMsg, compact = false) {
   if (!rows.length) return `<div class="empty">${emptyMsg}</div>`;
   return `<div class="tblwrap"><table><thead><tr><th>N.º</th><th>Descripción</th><th>Tipo</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Área</th><th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
   ${rows.map(r => `<tr class="click" data-req="${r.id}"><td class="mono small" style="white-space:nowrap">${REQ(r.numero)}</td>
-    <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${r.proyecto ? `<div class="small proy-row">${ico("folder")}${esc(r.proyecto)}</div>` : ""}${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
+    <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${r.proyecto ? `<div class="small proy-row">${ico("folder")}${esc(r.proyecto)}</div>` : ""}${esImp(r.origen) ? `<div class="meta-row">${chipOrigen(r.origen, r.dias_transito)}${r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado) ? '<span class="chip c-bad">No alcanza a llegar</span>' : ""}</div>` : ""}${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
     <td>${chipTipo(r.tipo)}</td><td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
     ${compact ? "" : `<td class="ink2">${esc(r.area)}</td><td class="ink2">${esc(r.solicitante_nombre || "—")}</td><td class="r small">${fdate(r.fecha_necesaria)}${r.dias_para_fecha_necesaria != null ? `<div class="${r.dias_para_fecha_necesaria < 0 ? "err" : "muted"}">${r.dias_para_fecha_necesaria < 0 ? "vencida" : "en " + r.dias_para_fecha_necesaria + " d"}</div>` : ""}</td>`}
   </tr>`).join("")}</tbody></table></div>`;
@@ -1557,8 +1756,10 @@ const bindRows = () => $$("[data-req]").forEach(tr => tr.onclick = () => locatio
    ===================================================================== */
 async function vLista() {
   const rows = await q(sb.from("v_bandeja").select("*").order("numero", { ascending: false }));
-  const pmap = new Map((await q(sb.from("requisiciones").select("id,proyecto").not("proyecto", "is", null)).catch(() => [])).map(x => [x.id, x.proyecto]));
-  rows.forEach(r => r.proyecto = pmap.get(r.id) || null);
+  // proyecto y origen no están en v_bandeja: se traen aparte
+  const pmap = new Map((await q(sb.from("requisiciones").select("id,proyecto,origen,dias_transito,holgura_dias")).catch(() => q(sb.from("requisiciones").select("id,proyecto"))).catch(() => [])).map(x => [x.id, x]));
+  rows.forEach(r => { const x = pmap.get(r.id) || {}; r.proyecto = x.proyecto || null; r.origen = x.origen || null; r.dias_transito = x.dias_transito; r.holgura_dias = x.holgura_dias; });
+  const nImp = rows.filter(r => esImp(r.origen)).length;
   const proys = [...new Set(rows.map(r => r.proyecto).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   setView(`
   <div class="top"><div><h1>${isInterno() ? "Requisiciones" : "Mis solicitudes"}</h1><p>${rows.length} en total</p></div><a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a></div>
@@ -1566,13 +1767,15 @@ async function vLista() {
     <div class="row" style="flex:1;min-width:220px"><input class="in" id="fq" placeholder="Buscar por número, descripción, proyecto, área o solicitante" style="max-width:420px"></div>
     <div class="row"><select class="in" id="fe" style="width:auto"><option value="">Todos los estados</option><option value="abiertas">Abiertas</option><option value="mias">Me toca a mí</option>${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
     <select class="in" id="fp" style="width:auto"><option value="">Toda prioridad</option><option>P1</option><option>P2</option><option>P3</option></select>
-    <select class="in" id="fpy" style="width:auto;max-width:240px"><option value="">Todos los proyectos</option>${proys.map(p => `<option value="${esc(p)}">${esc(p)} (${rows.filter(r => r.proyecto === p).length})</option>`).join("")}<option value="-">Sin proyecto (${rows.filter(r => !r.proyecto).length})</option></select></div>
+    <select class="in" id="fpy" style="width:auto;max-width:240px"><option value="">Todos los proyectos</option>${proys.map(p => `<option value="${esc(p)}">${esc(p)} (${rows.filter(r => r.proyecto === p).length})</option>`).join("")}<option value="-">Sin proyecto (${rows.filter(r => !r.proyecto).length})</option></select>
+    <select class="in" id="fo" style="width:auto"><option value="">Todo origen</option><option value="nacional">Nacional (${rows.length - nImp})</option><option value="imp">Importación y exportación (${nImp})</option><option value="importacion">Solo importación (${rows.filter(r => r.origen === "importacion").length})</option><option value="exportacion">Solo exportación (${rows.filter(r => r.origen === "exportacion").length})</option><option value="tarde">No alcanzan a llegar a tiempo (${rows.filter(r => esImp(r.origen) && r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado)).length})</option></select></div>
   </div><div class="tipo-f" id="ft" role="group" aria-label="Filtrar por tipo"></div><div id="tb"></div></div>`);
   let tipoSel = ""; try { tipoSel = localStorage.getItem("trazo-filtro-tipo") || ""; } catch { }
   if (isInterno() && rows.some(r => leToca(r))) $("#fe").value = "mias";   // quien procesa empieza por lo que le toca
   const draw = () => {
-    const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value, py = $("#fpy").value;
-    const base = rows.filter(r => (!py || (py === "-" ? !r.proyecto : r.proyecto === py)) && (!p || r.prioridad === p)
+    const t = $("#fq").value.trim().toLowerCase(), e = $("#fe").value, p = $("#fp").value, py = $("#fpy").value, o = $("#fo").value;
+    const okO = r => !o || (o === "nacional" ? !esImp(r.origen) : o === "imp" ? esImp(r.origen) : o === "tarde" ? esImp(r.origen) && r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado) : r.origen === o);
+    const base = rows.filter(r => okO(r) && (!py || (py === "-" ? !r.proyecto : r.proyecto === py)) && (!p || r.prioridad === p)
       && (!e || (e === "abiertas" ? !["entregada", "rechazada", "anulada"].includes(r.estado) : e === "mias" ? leToca(r) : r.estado === e))
       && (!t || [REQ(r.numero), r.descripcion, r.area, r.solicitante_nombre, r.proyecto].join(" ").toLowerCase().includes(t)));
     const tipos = [...LV1.tipo, ...(base.some(r => !LV1.tipo.includes(r.tipo)) ? [""] : [])];
@@ -1583,7 +1786,7 @@ async function vLista() {
     const f = base.filter(r => !tipoSel || (tipoSel === "-" ? !LV1.tipo.includes(r.tipo) : r.tipo === tipoSel));
     $("#tb").innerHTML = tablaReq(f, "No hay requisiciones con esos filtros."); bindRows();
   };
-  ["#fq", "#fe", "#fp", "#fpy"].forEach(s => $(s).addEventListener("input", draw)); draw();
+  ["#fq", "#fe", "#fp", "#fpy", "#fo"].forEach(s => $(s).addEventListener("input", draw)); draw();
 }
 
 /* =====================================================================
@@ -1868,6 +2071,8 @@ async function vNueva() {
         <label class="f"><span>Centro de costo o equipo ${R}</span><input class="in" name="centro_costo" required placeholder="Ej. WCU 322, TZV 950"></label>
         <label class="f"><span>Tipo de compra ${R}</span><select class="in" name="tipo" required><option value="">Seleccione…</option>${opts(LV1.tipo)}</select></label>
         <label class="f"><span>Fecha necesaria ${R}</span><input class="in" type="date" name="fecha_necesaria" required min="${today()}"></label>
+        <label class="f"><span>¿De dónde viene?</span><select class="in" name="origen">${opts(Object.entries(ORIGEN).map(([k, [t]]) => [k, k === "nacional" ? "Nacional (se compra en Colombia)" : t + (k === "importacion" ? " (viene de otro país)" : " (proceso de exportación)")]), "nacional")}</select></label>
+        <label class="f" id="trBox"><span>Días de tránsito <span class="opt" id="trOpt">solo importación/exportación</span></span><input class="in tnum" type="number" name="dias_transito" min="1" max="365" step="1" list="dlTr" placeholder="Ej. 45" disabled><datalist id="dlTr"><option value="7">aéreo</option><option value="15">aéreo con aduana</option><option value="30">marítimo corto</option><option value="45">marítimo</option><option value="60">marítimo largo</option></datalist><span class="hint" id="trHint">Lo que tarda desde el proveedor hasta la empresa.</span></label>
         <label class="f full"><span>Proyecto <span class="opt">a qué proyecto va o de cuál proviene</span></span><input class="in" name="proyecto" list="dlProy" maxlength="120" autocomplete="off" placeholder="Ej. Mantenimiento trailers Smitco, Muelle 2, Contrato Banasan"><datalist id="dlProy">${(proys || []).map(p => `<option value="${esc(p.proyecto)}">`).join("")}</datalist></label>
         <label class="f full"><span>Descripción general ${R}</span><input class="in" name="descripcion" required maxlength="160" placeholder="Ej. Filtros para mantenimiento preventivo del tractocamión 08"></label>
       </div></div>
@@ -1899,7 +2104,8 @@ async function vNueva() {
     const quim = items.filter(it => it.producto ? it.producto.es_quimico : it.quim).length;
     const nivel = total >= cfg("ap_nivel3", 10e6) ? "Gerencia general" : total >= cfg("ap_nivel2", 2e6) ? "Gerente de operaciones" : "Jefe de área";
     const cot = total >= cfg("cotiz_3", 5e6) ? 3 : total >= cfg("cotiz_2", 1e6) ? 2 : 1;
-    const pr = io && ss ? prioridad(io, ss, today(), fn) : null;
+    const imp = esImp(E.origen.value), tr = imp ? +E.dias_transito.value || 0 : 0;
+    const pr = io && ss ? prioridad(io, ss, today(), fn, tr) : null;
     $("#jReq").textContent = pr?.p === "P1" ? "obligatoria: queda en P1" : "obligatoria si queda en P1";
     $("#jReq").style.color = pr?.p === "P1" ? "var(--bad)" : "";
     const plazo = fn ? Math.round((new Date(fn + "T12:00") - new Date(today() + "T12:00")) / 864e5) : null;
@@ -1907,9 +2113,11 @@ async function vNueva() {
     $("#pv").innerHTML = `
       <div class="row between" style="align-items:flex-end"><div><div class="small muted">Prioridad</div><div class="big ${pr?.p || ""}">${pr ? pr.p : "—"}</div></div>
         <div style="text-align:right"><div class="small muted">Puntaje</div><div class="mono" style="font-size:18px">${pr ? pr.pts.toFixed(2) : "—"}</div></div></div>
-      ${pr ? `<div class="small ink2">${io === 3 ? "Operación detenida: siempre es P1." : pr.p === "P1" ? "Urgente: Compras debe actuar en " + pr.sla + " día." : `Compras tiene ${pr.sla} días para emitir la orden.`}</div>` : `<div class="small muted">Elija el impacto operativo y SSTA para calcularla.</div>`}
+      ${pr ? `<div class="small ink2">${io === 3 ? "Operación detenida: siempre es P1." : pr.porTransito ? (pr.holgura <= 0 ? "Por el tránsito ya no alcanza a llegar a tiempo: queda en P1." : `Por el tránsito solo quedan ${pr.holgura} días de margen: sube a ${pr.p}.`) : pr.p === "P1" ? "Urgente: Compras debe actuar en " + pr.sla + " día." : `Compras tiene ${pr.sla} días para emitir la orden.`}</div>` : `<div class="small muted">Elija el impacto operativo y SSTA para calcularla.</div>`}
       <dl class="kv" style="border-top:1px solid var(--line);padding-top:12px">
         <dt>Plazo pedido</dt><dd>${plazo == null ? "—" : plazo + " día" + (plazo == 1 ? "" : "s")}</dd>
+        ${imp ? `<dt>Tránsito</dt><dd>${tr ? tr + " días · llega aprox. " + fdate(masDias(today(), tr)) : '<span style="color:var(--warn)">escriba los días</span>'}</dd>
+        <dt>Margen</dt><dd>${tr && plazo != null ? `<b style="color:${plazo - tr <= 0 ? "var(--bad)" : plazo - tr <= 7 ? "var(--warn)" : "var(--ok)"}">${plazo - tr} día${Math.abs(plazo - tr) == 1 ? "" : "s"}</b>` : "—"}</dd>` : ""}
         <dt>OC a más tardar</dt><dd>${ocMax ? fdate(ocMax) : "—"}</dd>
         <dt>Valor estimado</dt><dd class="tnum">${money(total)}</dd>
         <dt>Aprueba</dt><dd>${total ? nivel : "—"}</dd>
@@ -1917,7 +2125,8 @@ async function vNueva() {
         <dt>Químicos</dt><dd>${quim ? `${quim} · requieren FDS` : "No"}</dd>
         <dt>En bodega</dt><dd>${enBodega ? `<span class="chip c-ok">${enBodega} ítem${enBodega == 1 ? "" : "s"} con existencias</span>` : "—"}</dd>
       </dl>
-      ${enBodega ? `<div class="banner ok small">Almacén revisa primero la bodega: lo que haya se le despacha y no se compra.</div>` : ""}`;
+      ${enBodega ? `<div class="banner ok small">Almacén revisa primero la bodega: lo que haya se le despacha y no se compra.</div>` : ""}
+      ${imp && tr && plazo != null && plazo - tr <= 0 ? `<div class="banner bad small">Con ${tr} días de tránsito llegaría el ${fdate(masDias(today(), tr))}, después de la fecha necesaria. Si puede, corra la fecha o busque un proveedor nacional.</div>` : ""}`;
   };
   let marcar = false;
   const vacio = it => !it.producto && !(it.descripcion || "").trim() && !it.cantidad && it.precio === "";
@@ -1988,7 +2197,11 @@ async function vNueva() {
     preview();
     $("#its").scrollIntoView({ behavior: "smooth", block: "start" });
   } });
-  ["io", "ss", "fecha_necesaria"].forEach(n => fN.elements[n].addEventListener("input", preview));
+  ["io", "ss", "fecha_necesaria", "dias_transito"].forEach(n => fN.elements[n].addEventListener("input", preview));
+  const syncOrigen = () => { const imp = esImp(fN.elements.origen.value), d = fN.elements.dias_transito;
+    d.disabled = !imp; d.required = imp; if (!imp) d.value = ""; else if (!d.value) d.value = S.cfg.imp_transito_def ?? 45;
+    $("#trOpt").textContent = imp ? "obligatorio" : "solo importación/exportación"; $("#trBox").classList.toggle("off", !imp); preview(); };
+  fN.elements.origen.addEventListener("change", syncOrigen);
   fN.elements.existencia_al_pedir.addEventListener("change", e => { const h = $("#exHint"); h.innerHTML = e.target.value === "agotado" ? "Para la próxima: en cada ítem diga <b>cuánto le dura</b> y Trazo le avisará en Inicio cuándo volver a pedir, antes de que se acabe." : "Sirve para medir si se está pidiendo a tiempo."; h.style.color = e.target.value === "agotado" ? "var(--warn)" : ""; });
   drawItems(); preview();
   if (window.__prefill?.length) {
@@ -2002,7 +2215,7 @@ async function vNueva() {
   }
   // Borrador automático: se guarda solo en este navegador y se ofrece al volver
   const DK = "trazo-borrador-" + S.uid;
-  const campos = ["empresa", "area", "solicitante", "centro_costo", "proyecto", "tipo", "fecha_necesaria", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
+  const campos = ["empresa", "area", "solicitante", "centro_costo", "proyecto", "tipo", "fecha_necesaria", "origen", "dias_transito", "descripcion", "io", "ss", "existencia_al_pedir", "justificacion", "proveedor_sugerido"];
   const guardarBorrador = () => {
     try {
       const f = Object.fromEntries(campos.map(k => [k, fN.elements[k].value]));
@@ -2019,6 +2232,7 @@ async function vNueva() {
       <div class="row"><button type="button" class="btn sm ghost" id="drNo">Descartar</button><button type="button" class="btn sm pri" id="drSi">Seguir donde iba</button></div></div>`);
     $("#drSi").onclick = () => {
       campos.forEach(k => { if (bor.f[k] != null) fN.elements[k].value = bor.f[k]; });
+      if (bor.f.origen) { const d = bor.f.dias_transito; syncOrigen(); if (d) fN.elements.dias_transito.value = d; preview(); }
       items.splice(0, items.length, ...bor.its.map(i => ({ ...nuevo(), ...i, producto: i.pid ? prods.find(p => p.producto_id == i.pid) || null : null })));
       if (!items.length) items.push(nuevo());
       drawItems(); preview(); $("#drf").remove(); toast("Recuperamos su solicitud");
@@ -2030,7 +2244,9 @@ async function vNueva() {
     const falta = [["empresa", "Empresa"], ["area", "Área solicitante"], ["solicitante", "Solicitante"], ["centro_costo", "Centro de costo o equipo"], ["tipo", "Tipo de compra"], ["fecha_necesaria", "Fecha necesaria"], ["descripcion", "Descripción general"], ["io", "Impacto operativo"], ["ss", "Impacto SSTA"], ["existencia_al_pedir", "¿Ya se le acabó?"]]
       .filter(([k]) => !String(f.get(k) || "").trim());
     if (falta.length) { $("#eN").textContent = "Falta: " + falta.map(x => x[1]).join(", ") + "."; fN.elements[falta[0][0]].focus(); return; }
-    const io = +f.get("io"), ss = +f.get("ss"), pr = prioridad(io, ss, today(), f.get("fecha_necesaria"));
+    const origen = f.get("origen") || "nacional", transito = esImp(origen) ? Math.round(+f.get("dias_transito") || 0) : null;
+    if (esImp(origen) && !(transito >= 1 && transito <= 365)) { $("#eN").textContent = "Escriba cuántos días tarda en llegar desde el proveedor (1 a 365)."; fN.elements.dias_transito.focus(); return; }
+    const io = +f.get("io"), ss = +f.get("ss"), pr = prioridad(io, ss, today(), f.get("fecha_necesaria"), transito || 0);
     if (pr.p === "P1" && !f.get("justificacion").trim()) { $("#eN").textContent = "Queda en P1: escriba la justificación de urgencia."; fN.elements.justificacion.focus(); return; }
     if (items.length > 1) { const v = items.filter(vacio); if (v.length) { v.forEach(x => items.splice(items.indexOf(x), 1)); drawItems(); } }
     const inc = items.map((it, i) => faltaDe(it).length ? i + 1 : 0).filter(Boolean);
@@ -2044,6 +2260,7 @@ async function vNueva() {
         proveedor_sugerido: f.get("proveedor_sugerido").trim() || null,
         solicitante_externo: solic && solic !== (S.perfil.nombre || "") ? solic : null,
         fecha_necesaria: f.get("fecha_necesaria"), io, ssta: ss, existencia_al_pedir: f.get("existencia_al_pedir") || null,
+        ...(esImp(origen) ? { origen, dias_transito: transito } : {}),
       }).select("id,numero").single());
       const fila = it => ({
         requisicion_id: r.id, producto_id: it.producto?.producto_id || null, descripcion: (it.producto?.nombre || it.descripcion).trim(),
@@ -2078,9 +2295,13 @@ async function vDetalle() {
     isInterno() ? q(sb.from("cotizaciones").select("*, proveedores(razon_social)").eq("requisicion_id", id).order("valor_total")) : Promise.resolve([]),
     q(sb.from("recepciones").select("*").eq("requisicion_id", id).order("id")),
   ]);
-  if (r) r.proyecto = (await q(sb.from("requisiciones").select("proyecto").eq("id", id).maybeSingle()).catch(() => null))?.proyecto ?? null;
+  if (r) Object.assign(r, (await q(sb.from("requisiciones").select("proyecto,origen,dias_transito,holgura_dias").eq("id", id).maybeSingle()).catch(() => q(sb.from("requisiciones").select("proyecto").eq("id", id).maybeSingle())).catch(() => null)) || { proyecto: null });
+  const [gars, recls] = r ? await Promise.all([
+    q(sb.from("v_garantias").select("*").eq("requisicion_id", id).order("id")).catch(() => []),
+    q(sb.from("v_reclamos").select("*").eq("requisicion_id", id).order("id")).catch(() => []),
+  ]) : [[], []];
   if (!r) return setView(`<div class="empty">No encontramos esa requisición o no tiene permiso para verla.</div>`);
-  window.__req = { r, items, hist, adj, cot, recs };
+  window.__req = { r, items, hist, adj, cot, recs, gars, recls };
   const uname = h => h.nombre || (h.usuario === S.uid ? "Usted" : "—");
   const prodIds = items.map(i => i.producto_id).filter(Boolean);
   const exist = prodIds.length ? await q(sb.from("v_existencias").select("producto_id,saldo,codigo,ubicacion").in("producto_id", prodIds)) : [];
@@ -2122,13 +2343,14 @@ async function vDetalle() {
   </tbody></table></div>`;
 
   const tl = `<ul class="tl">${hist.slice().reverse().map(h => `<li class="${/Devuelta|NO conforme|Rechaz|Anulad/.test(h.accion) ? "dev" : ""}"><div class="t">${esc(h.accion)}</div><div class="m">${fdt(h.fecha)} · ${esc(uname(h))}${h.a_estado && h.a_estado !== h.de_estado ? " · → " + esc(ESTADOS[h.a_estado]?.t || h.a_estado) : ""}</div>${h.comentario ? `<div class="c">${esc(h.comentario)}</div>` : ""}</li>`).join("")}</ul>`;
-  const TIPO = { foto_producto: "Foto", cotizacion: "Cotización", orden_compra: "OC (SIIGO)", factura: "Factura", fds: "FDS", soporte_recepcion: "Recepción", otro: "Otro" };
+  const TIPO = { foto_producto: "Foto", cotizacion: "Cotización", orden_compra: "OC (SIIGO)", factura: "Factura", fds: "FDS", soporte_recepcion: "Recepción", garantia: "Garantía", reclamo: "Reclamo de garantía", otro: "Otro" };
   const adjHtml = adj.length ? adj.map(a => `<div class="att"><div class="ic">${/pdf/.test(a.mime || "") ? "PDF" : "IMG"}</div><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nombre_archivo || a.ruta_storage.split("/").pop())}</div><div class="small muted">${TIPO[a.tipo]} · ${fdt(a.fecha)}</div></div><button class="btn sm" data-open="${esc(a.ruta_storage)}">Ver</button></div>`).join("") : `<div class="muted small">Sin archivos.</div>`;
 
   const info = `<dl class="kv">
     <dt>Solicitante</dt><dd>${esc(r.solicitante_nombre || "—")}</dd>${r.empresa ? `<dt>Empresa</dt><dd>${esc(r.empresa)}</dd>` : ""}<dt>Área</dt><dd>${esc(r.area)}</dd>
     ${r.centro_costo ? `<dt>Centro de costo</dt><dd>${esc(r.centro_costo)}</dd>` : ""}
-    <dt>Proyecto</dt><dd>${r.proyecto ? `<span class="chip c-info proy-chip">${ico("folder")}${esc(r.proyecto)}</span>` : '<span class="muted">Sin proyecto</span>'}${puedeProyecto(r) ? ` <button type="button" class="linkbtn" data-proy>${r.proyecto ? "Cambiar" : "Asignar"}</button>` : ""}</dd>${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
+    <dt>Proyecto</dt><dd>${r.proyecto ? `<span class="chip c-info proy-chip">${ico("folder")}${esc(r.proyecto)}</span>` : '<span class="muted">Sin proyecto</span>'}${puedeProyecto(r) ? ` <button type="button" class="linkbtn" data-proy>${r.proyecto ? "Cambiar" : "Asignar"}</button>` : ""}</dd>
+    <dt>Origen</dt><dd>${esImp(r.origen) ? `${chipOrigen(r.origen, r.dias_transito)}${r.holgura_dias != null ? `<div class="small ${r.holgura_dias <= 0 ? "err" : "muted"}" style="margin-top:3px">${r.holgura_dias < 0 ? `Llegaría ${-r.holgura_dias} día${r.holgura_dias == -1 ? "" : "s"} después de la fecha necesaria` : r.holgura_dias === 0 ? "Llegaría justo el día que se necesita, sin margen" : `Margen de ${r.holgura_dias} día${r.holgura_dias == 1 ? "" : "s"} contando el tránsito`}</div>` : ""}` : '<span class="muted">Nacional</span>'}${puedeProyecto(r) && !["entregada", "rechazada", "anulada"].includes(r.estado) ? ` <button type="button" class="linkbtn" data-origen>Cambiar</button>` : ""}</dd>${r.tipo ? `<dt>Tipo de compra</dt><dd>${esc(r.tipo)}</dd>` : ""}
     <dt>Creada</dt><dd>${fdate(r.fecha_solicitud)}</dd><dt>Necesaria</dt><dd>${fdate(r.fecha_necesaria)}</dd>
     <dt>Prioridad</dt><dd>${chipPrio(r.prioridad)} <span class="mono small muted">${(+r.puntaje).toFixed(2)} · IO ${r.io} · SSTA ${r.ssta}</span></dd>
     <dt>Plazo para OC</dt><dd>${r.sla_dias} día${r.sla_dias == 1 ? "" : "s"}</dd>
@@ -2151,6 +2373,7 @@ async function vDetalle() {
   <div class="split">
     <div class="stack">
       ${action}
+      ${garantiasCard(r, gars, recls, adj)}
       <div class="card"><div class="hd"><h3>Ítems</h3>${totalCompra > 0 && isInterno() ? `<span class="small ink2">A comprar: <b>${money(totalCompra)}</b></span>` : ""}</div>${itemsHtml}</div>
       ${isInterno() && (cot.length || ["en_compras", "por_validar", "por_emitir_oc"].includes(r.estado)) ? `<div class="card"><div class="hd"><h3>Cotizaciones</h3><span class="small muted">${cot.length}${r.cotizaciones_requeridas ? " de " + r.cotizaciones_requeridas + " requeridas" : ""}</span></div>
         ${cot.length ? `<div class="tblwrap"><table><thead><tr><th>Proveedor</th><th class=r>Valor</th><th class=r>Plazo</th><th>Nota</th></tr></thead><tbody>${cot.map(c => `<tr><td>${esc(c.proveedores?.razon_social)}</td><td class="r tnum">${money(c.valor_total)}</td><td class="r">${c.plazo_entrega_dias ? c.plazo_entrega_dias + " d" : "—"}</td><td class="small ink2">${esc(c.observacion || "")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Aún no hay cotizaciones.</div>`}</div>` : ""}
@@ -2163,6 +2386,8 @@ async function vDetalle() {
   </div>`);
   $$("[data-open]").forEach(b => b.onclick = e => { e.preventDefault(); abrirArchivo(b.dataset.open); });
   const bp = $("[data-proy]"); if (bp) bp.onclick = () => editarProyecto(r);
+  const bo = $("[data-origen]"); if (bo) bo.onclick = () => editarOrigen(r);
+  bindGarantias(r, items, gars, recls);
   const ocpdf = $("[data-ocpdf]");
   if (ocpdf) ocpdf.onchange = async () => { const f = ocpdf.files[0]; if (!f) return; try { await subirArchivo(r.id, f, "orden_compra"); toast("PDF de la OC guardado"); vDetalle(); } catch (e) { toast(e.message, true); } };
   bindAccion(ctx);
@@ -2253,6 +2478,11 @@ async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
       ${quim ? `<div class="banner warn">Incluye químicos: el RUC exige la Ficha de Datos de Seguridad (FDS) en español.</div>
         <label class="f"><span>Archivo FDS ${tieneFds ? '<span class="chip c-ok">ya cargada</span>' : ""}<input class="in" type="file" accept="application/pdf,image/*" data-fdsfile style="padding-top:6px"></label>
         <label class="row small" style="gap:6px;font-weight:500"><input type="checkbox" data-fds ${tieneFds ? "checked" : ""}> Se recibió la FDS en español y está disponible en el sitio de uso</label>` : ""}
+      <details class="gar-det" data-gdet><summary>${ico("shield", 'width="15" height="15" style="vertical-align:-3px"')} <b>Garantía</b> <span class="small muted">si el proveedor dio garantía, regístrela de una vez</span></summary>
+        <div class="stack" style="margin-top:10px">${filasGarantia(items, true)}
+        <div class="fgrid"><label class="f">Certificado de garantía <span class="opt">opcional</span><input class="in" type="file" accept="application/pdf,image/*" data-gfile style="padding-top:6px"></label>
+        <label class="f">Condiciones <span class="opt">opcional</span><input class="in" data-gcond placeholder="Ej. No cubre mal uso ni golpes"></label></div>
+        <div class="hint">La garantía empieza el día de la recepción. Si algo falla, el solicitante o Almacén abren el reclamo desde la requisición o desde Garantías.</div></div></details>
       <label class="f"><span>Observación <span class="opt" data-obsopt>opcional</span></span><textarea class="in" data-com placeholder="Novedades de la entrega"></textarea></label>
       <div class="row between"><div class="row">${devBtn}</div><button class="btn pri" data-go>Registrar recepción</button></div>`);
   }
@@ -2359,11 +2589,16 @@ function bindAccion({ r, items, cot, exist = [], adj = [] }) {
         const id = +sel.value; if (!id) return;
         const [rk] = await q(sb.from("v_ranking_proveedores").select("*").eq("proveedor_id", id));
         const c = cot.find(x => x.proveedor_id === id);
-        $("#provInfo").innerHTML = `<div class="item-card row between"><div class="row">${chipProv(rk.estado)}<span class="small ink2">Puntaje <b>${rk.puntaje ?? "—"}</b>/100 · SST ${rk.calif_sst ?? "—"} · ${rk.recepciones ? rk.recepciones + " entregas · " + pct(rk.pct_a_tiempo) + " a tiempo" : "sin entregas registradas"}</span></div>${c ? `<span class="small">Cotizó <b>${money(c.valor_total)}</b></span>` : '<span class="small muted">Sin cotización</span>'}</div>${rk.estado === "condicionado" ? '<div class="banner warn" style="margin-top:8px">Proveedor condicionado: se permite, pero queda anotado en el historial.</div>' : ""}`;
+        // importación: la entrega comprometida se propone con los días de tránsito
+        const tr = esImp(r.origen) ? r.dias_transito : rk.origen === "importado" ? (rk.dias_transito || S.cfg.imp_transito_def || 45) : null;
+        if (tr && !fcTocada) $("[data-fcomp]", A).value = masDias($("[data-foc]", A).value, tr);
+        $("#provInfo").innerHTML = `<div class="item-card row between"><div class="row">${chipProv(rk.estado)}<span class="small ink2">Puntaje <b>${rk.puntaje ?? "—"}</b>/100 · SST ${rk.calif_sst ?? "—"} · ${rk.recepciones ? rk.recepciones + " entregas · " + pct(rk.pct_a_tiempo) + " a tiempo" : "sin entregas registradas"}</span></div>${c ? `<span class="small">Cotizó <b>${money(c.valor_total)}</b></span>` : '<span class="small muted">Sin cotización</span>'}</div>${rk.estado === "condicionado" ? '<div class="banner warn" style="margin-top:8px">Proveedor condicionado: se permite, pero queda anotado en el historial.</div>' : ""}${tr ? `<div class="banner info" style="margin-top:8px">${rk.origen === "importado" ? "Proveedor importado" + (rk.pais ? " (" + esc(rk.pais) + ")" : "") : ORIGEN[r.origen][0]}: ${tr} días de tránsito. La entrega comprometida se propuso con eso; ajústela a lo que confirme el proveedor.${r.fecha_necesaria && $("[data-fcomp]", A).value > r.fecha_necesaria ? ` <b>Llega después de la fecha necesaria (${fdate(r.fecha_necesaria)}).</b>` : ""}</div>` : ""}`;
         datos(rk, c);
       };
       A.addEventListener("click", e => { const b = e.target.closest(".cp"); if (b) { copiar(b.dataset.cp); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 900); } });
-      $("[data-fcomp]", A).onchange = info;
+      let fcTocada = false;
+      $("[data-fcomp]", A).addEventListener("input", () => fcTocada = true);
+      $("[data-fcomp]", A).onchange = info; $("[data-foc]", A).onchange = info;
       const first = $$("option", sel).find(o => !o.disabled); if (first) sel.value = first.value;
       sel.onchange = info; info();
       let pdfSubido = false;
@@ -2386,11 +2621,17 @@ function bindAccion({ r, items, cot, exist = [], adj = [] }) {
       break;
     case "por_recibir": {
       let conf = true;
-      $$("[data-conf] button", A).forEach(b => b.onclick = () => { conf = b.dataset.v === "1"; $$("[data-conf] button", A).forEach(x => x.classList.toggle("on", x === b)); $("[data-obsopt]", A).textContent = conf ? "opcional" : "obligatoria"; });
+      $$("[data-conf] button", A).forEach(b => b.onclick = () => { conf = b.dataset.v === "1"; $$("[data-conf] button", A).forEach(x => x.classList.toggle("on", x === b)); $("[data-obsopt]", A).textContent = conf ? "opcional" : "obligatoria"; $("[data-gdet]", A).classList.toggle("hidden", !conf); });
       go.onclick = () => act(go, async () => {
+        const fr = $("[data-fr]", A).value, gs = conf ? leerGarantias(A, fr, $("[data-gcond]", A).value.trim()) : [];
         const f = $("[data-fdsfile]", A)?.files[0]; if (f) await subirArchivo(r.id, f, "fds");
-        const res = await rpc("registrar_recepcion", { p_req: r.id, p_fecha: $("[data-fr]", A).value, p_conforme: conf, p_fds_ok: $("[data-fds]", A) ? $("[data-fds]", A).checked : null, p_observacion: com() });
-        toast(conf ? (res.a_tiempo ? "Recibida a tiempo" : "Recibida con retraso") : "Novedad registrada: se espera nueva entrega"); reload();
+        const res = await rpc("registrar_recepcion", { p_req: r.id, p_fecha: fr, p_conforme: conf, p_fds_ok: $("[data-fds]", A) ? $("[data-fds]", A).checked : null, p_observacion: com() });
+        let ng = 0;
+        if (gs.length) try {
+          const gf = $("[data-gfile]", A).files[0]; if (gf) await subirArchivo(r.id, gf, "garantia");
+          ng = await rpc("registrar_garantias", { p_req: r.id, p_items: gs });
+        } catch (e) { toast("Recepción guardada, pero la garantía no: " + e.message + ". Agréguela desde la tarjeta Garantías.", true); }
+        toast(conf ? (res.a_tiempo ? "Recibida a tiempo" : "Recibida con retraso") + (ng ? ` · ${ng} garantía${ng == 1 ? "" : "s"}` : "") : "Novedad registrada: se espera nueva entrega"); reload();
       });
       break;
     }
@@ -2820,20 +3061,26 @@ async function vProveedores() {
   $$(".tabs button").forEach(b => b.onclick = () => { $$(".tabs button").forEach(x => x.classList.toggle("on", x === b)); b.dataset.t === "ahp" ? tabAhp() : tabRanking(); });
   if (has("compras")) $("#nPv").onclick = () => modal("Nuevo proveedor", `<div class="fgrid">
       <label class="f full">Razón social<input class="in" id="vr"></label><label class="f">NIT<input class="in mono" id="vn"></label><label class="f">Categoría<input class="in" id="vc"></label>
-      <label class="f">Contacto<input class="in" id="vk"></label><label class="f">Teléfono<input class="in" id="vt"></label><label class="f full">Correo<input class="in" type="email" id="ve"></label></div>
+      <label class="f">Contacto<input class="in" id="vk"></label><label class="f">Teléfono<input class="in" id="vt"></label><label class="f full">Correo<input class="in" type="email" id="ve"></label>
+      <label class="f">Origen<select class="in" id="vo"><option value="nacional">Nacional</option><option value="importado">Importado (otro país)</option></select></label>
+      <label class="f">País y días de tránsito<div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" id="vp" placeholder="País"><input class="in tnum" id="vd" type="number" min="1" max="365" placeholder="Días" style="width:90px"></div></label></div>
       <p class="hint">Queda <b>sin evaluar</b>: no se le pueden emitir OC hasta calificarlo en todos los criterios.</p>`,
-    [{ t: "Cancelar", v: false }, { t: "Crear", cls: "pri", run: async ov => { if (!$("#vr", ov).value.trim()) throw new Error("Escriba la razón social"); await q(sb.from("proveedores").insert({ razon_social: $("#vr", ov).value.trim(), nit: $("#vn", ov).value.trim() || null, categoria: $("#vc", ov).value.trim() || null, contacto: $("#vk", ov).value.trim() || null, telefono: $("#vt", ov).value.trim() || null, email: $("#ve", ov).value.trim() || null })); toast("Proveedor creado"); tabRanking(); } }]);
+    [{ t: "Cancelar", v: false }, { t: "Crear", cls: "pri", run: async ov => { if (!$("#vr", ov).value.trim()) throw new Error("Escriba la razón social"); await q(sb.from("proveedores").insert({ razon_social: $("#vr", ov).value.trim(), nit: $("#vn", ov).value.trim() || null, categoria: $("#vc", ov).value.trim() || null, contacto: $("#vk", ov).value.trim() || null, telefono: $("#vt", ov).value.trim() || null, email: $("#ve", ov).value.trim() || null, ...datosImp(ov) })); toast("Proveedor creado"); tabRanking(); } }]);
   tab === "ahp" ? tabAhp() : tabRanking();
 }
+// origen del proveedor: si es importado, cuántos días tarda en llegar a la empresa
+const datosImp = ov => { const o = $("#vo", ov).value, d = Math.round(+$("#vd", ov).value || 0);
+  if (o === "importado" && !(d >= 1 && d <= 365)) throw new Error("Escriba los días de tránsito del proveedor importado (1 a 365)");
+  return { origen: o, pais: $("#vp", ov).value.trim() || null, dias_transito: o === "importado" ? d : null }; };
 async function tabRanking() {
   const rk = await q(sb.from("v_ranking_proveedores").select("*").order("posicion"));
   const cnt = k => rk.filter(p => p.estado === k).length;
   $("#pv").innerHTML = `
   <div class="grid g4" style="margin-bottom:16px">${["apto", "condicionado", "no_apto", "sin_evaluar"].map(k => `<div class="card kpi"><div class="lb">${PROV_EST[k][0]}</div><div class="vl tnum">${cnt(k)}</div><div class="sub">${k === "apto" ? "≥ " + (S.cfg.prov_apto ?? 70) + " y SST ≥ " + (S.cfg.prov_min_sst ?? 3) : k === "condicionado" ? "≥ " + (S.cfg.prov_condicionado ?? 50) + " puntos" : k === "no_apto" ? "bloqueados para OC" : "bloqueados hasta evaluar"}</div></div>`).join("")}</div>
-  <div class="card"><div class="tblwrap"><table><thead><tr><th>#</th><th>Proveedor</th><th style="width:220px">Puntaje AHP</th><th>Estado</th><th class=r>SST</th><th class=r>Entregas</th><th class=r>A tiempo</th><th class=r>Conformes</th></tr></thead><tbody>
-  ${rk.map(p => `<tr class="click" data-pv="${p.proveedor_id}"><td class="mono small">${p.puntaje != null ? p.posicion : "—"}</td><td><div style="font-weight:600">${esc(p.razon_social)}</div><div class="small muted">${esc(p.categoria || "")}${p.nit ? " · NIT " + esc(p.nit) : ""}</div></td>
+  <div class="card"><div class="tblwrap"><table><thead><tr><th>#</th><th>Proveedor</th><th style="width:220px">Puntaje AHP</th><th>Estado</th><th class=r>SST</th><th class=r>Entregas</th><th class=r>A tiempo</th><th class=r>Conformes</th><th class=r title="Reclamos de garantía: aceptados por el proveedor / total">Reclamos</th></tr></thead><tbody>
+  ${rk.map(p => `<tr class="click" data-pv="${p.proveedor_id}"><td class="mono small">${p.puntaje != null ? p.posicion : "—"}</td><td><div style="font-weight:600">${esc(p.razon_social)}</div><div class="small muted">${esc(p.categoria || "")}${p.nit ? " · NIT " + esc(p.nit) : ""}</div>${p.origen === "importado" ? `<div class="meta-row"><span class="chip c-info tipo-chip">${ico("ship")}Importado${p.pais ? " · " + esc(p.pais) : ""}${p.dias_transito ? " · " + p.dias_transito + " d" : ""}</span></div>` : ""}</td>
     <td>${p.puntaje != null ? `<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1"><span style="width:${p.puntaje}%;background:${p.estado === "apto" ? "var(--ok)" : p.estado === "condicionado" ? "var(--warn)" : "var(--bad)"}"></span></div><b class="tnum" style="width:38px;text-align:right">${p.puntaje}</b></div>` : '<span class="muted small">Falta calificar</span>'}</td>
-    <td>${chipProv(p.estado)}</td><td class="r tnum">${p.calif_sst ?? "—"}</td><td class="r tnum">${p.recepciones}</td><td class="r tnum">${pct(p.pct_a_tiempo)}</td><td class="r tnum">${pct(p.pct_conforme)}</td></tr>`).join("")}
+    <td>${chipProv(p.estado)}</td><td class="r tnum">${p.calif_sst ?? "—"}</td><td class="r tnum">${p.recepciones}</td><td class="r tnum">${pct(p.pct_a_tiempo)}</td><td class="r tnum">${pct(p.pct_conforme)}</td><td class="r tnum">${p.reclamos ? `<span class="${p.reclamos_procedentes ? "err" : ""}">${p.reclamos_procedentes}</span> / ${p.reclamos}` : '<span class="muted">0</span>'}</td></tr>`).join("")}
   </tbody></table></div></div>
   <div class="banner info" style="margin-top:14px">Calificaciones y matriz AHP de ejemplo (simuladas). Compras de Masser debe hacer su propia comparación de criterios y calificar a sus proveedores.</div>`;
   $$("[data-pv]").forEach(tr => tr.onclick = () => evaluarProv(+tr.dataset.pv, rk.find(p => p.proveedor_id == tr.dataset.pv)));
@@ -2848,11 +3095,17 @@ async function evaluarProv(id, p) {
       <td class="r tnum">${Math.round(c.peso * 100)} %</td><td class="r tnum"><b>${c.calif_efectiva ?? "—"}</b></td>
       ${puede ? `<td><div class="seg" data-cr="${c.criterio_id}">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" class="${c.calif_manual == v ? "on" : ""}">${v}</button>`).join("")}</div></td>` : ""}</tr>`).join("")}
     </tbody></table></div>
-    ${puede ? `<p class="hint">1 = muy deficiente · 3 = aceptable · 5 = excelente. Solo se guardan los criterios que cambie.</p>` : ""}`,
+    ${puede ? `<p class="hint">1 = muy deficiente · 3 = aceptable · 5 = excelente. Solo se guardan los criterios que cambie.</p>` : ""}
+    ${p.reclamos ? `<div class="banner ${p.reclamos_procedentes ? "warn" : "info"}" style="margin-top:10px">${p.reclamos} reclamo${p.reclamos == 1 ? "" : "s"} de garantía, ${p.reclamos_procedentes} aceptado${p.reclamos_procedentes == 1 ? "" : "s"} por el proveedor: ${p.reclamos_procedentes ? "cuentan como recepciones no conformes en Calidad." : "no afectan la calidad."}</div>` : ""}
+    ${puede ? `<div class="fgrid" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><label class="f">Origen<select class="in" id="vo"><option value="nacional">Nacional</option><option value="importado" ${p.origen === "importado" ? "selected" : ""}>Importado (otro país)</option></select></label>
+      <label class="f">País y días de tránsito<div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" id="vp" placeholder="País" value="${esc(p.pais || "")}"><input class="in tnum" id="vd" type="number" min="1" max="365" placeholder="Días" style="width:90px" value="${p.dias_transito || ""}"></div></label>
+      <p class="hint full" style="margin:0">Al hacerle una OC a un proveedor importado, la requisición toma estos días de tránsito y la prioridad se recalcula.</p></div>` : ""}`,
     puede ? [{ t: "Cerrar", v: false }, { t: "Guardar calificación", cls: "pri", run: async ov => {
       const rows = $$("[data-cr]", ov).map(s => ({ criterio_id: +s.dataset.cr, v: +($(".on", s)?.dataset.v || 0) })).filter(x => x.v && x.v != ce.find(c => c.criterio_id == x.criterio_id).calif_manual);
+      const im = datosImp(ov), cambioImp = im.origen !== (p.origen || "nacional") || (im.pais || null) !== (p.pais || null) || (im.dias_transito || null) !== (p.dias_transito || null);
+      if (cambioImp) await q(sb.from("proveedores").update(im).eq("id", id));
       if (rows.length) await q(sb.from("evaluaciones_proveedor").insert(rows.map(x => ({ proveedor_id: id, criterio_id: x.criterio_id, calificacion: x.v }))));
-      toast(rows.length ? "Calificación guardada" : "Sin cambios");
+      toast(rows.length || cambioImp ? "Proveedor actualizado" : "Sin cambios");
     } }] : [{ t: "Cerrar", v: true }]);
   if (res && puede) tabRanking();
 }
@@ -3009,7 +3262,8 @@ async function vIndicadores() {
     q(sb.from("historial").select("requisicion_id,accion,fecha,a_estado")),
     q(sb.from("v_ranking_proveedores").select("razon_social,estado,puntaje")).catch(() => []),
   ]);
-  const [aTiempo, candB, plz] = await Promise.all([rpc("indicador_a_tiempo", { p_meses: 6 }).catch(() => null), rpc("candidatos_bodega", {}).catch(() => null), rpc("plazos_entrega", {}).catch(() => null)]);
+  const [aTiempo, candB, plz, impC, trR] = await Promise.all([rpc("indicador_a_tiempo", { p_meses: 6 }).catch(() => null), rpc("candidatos_bodega", {}).catch(() => null), rpc("plazos_entrega", {}).catch(() => null),
+    rpc("importaciones_en_curso", {}).catch(() => null), rpc("transito_real", {}).catch(() => null)]);
   vzTipInit();
   const valItems = {}; its.forEach(i => valItems[i.requisicion_id] = (valItems[i.requisicion_id] || 0) + (+i.cantidad || 0) * (+i.precio_estimado || 0));
   const ocH = {}; hist.forEach(h => { if (/^OC /.test(h.accion)) ocH[h.requisicion_id] = h.fecha.slice(0, 10); });
@@ -3100,6 +3354,17 @@ async function vIndicadores() {
         cb.length ? vzTabla(["Producto", "Solicitudes", "Personas", "Consumo/mes", "Catálogo"], cb.map(c => [esc(c.descripcion), c.veces, c.personas, num(c.consumo_mensual, 1) + " " + esc(c.unidad || ""), c.en_catalogo ? esc(c.codigo) : "No"])) : "",
         cb.length ? `<p class="hint" style="margin:8px 0 0">Sugerencia para Almacén: créelos en <a href="#/inventario">Inventario</a> con stock mínimo y días de entrega. Trazo les calcula el punto de reorden y salen de bodega sin esperar una compra.</p>` : "")}
     </div>`; })() : ""}
+    ${impC ? (() => {
+      const tarde = impC.filter(x => x.atraso != null && x.atraso > 0), tr = (trR || []).slice(0, 8);
+      return `<div class="vz-grid2">
+      ${vzCard("Importaciones y exportaciones en curso", impC.length ? `${impC.length} abierta${impC.length == 1 ? "" : "s"} · ${tarde.length ? `<b style="color:var(--bad)">${tarde.length} llega${tarde.length == 1 ? "" : "n"} después de la fecha necesaria</b>` : "todas llegan a tiempo"}` : "No hay requisiciones de importación o exportación abiertas",
+        impC.length ? `<div class="tblwrap"><table><thead><tr><th>Requisición</th><th>Origen</th><th class=r>Llega</th><th class=r>Necesaria</th><th class=r>Diferencia</th></tr></thead><tbody>${impC.slice(0, 10).map(x => `<tr class="click" data-req="${x.id}"><td><span class="mono small">${REQ(x.numero)}</span> ${chipPrio(x.prioridad)}<div class="small" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.descripcion)}</div></td><td>${chipOrigen(x.origen, x.dias_transito)}<div class="small muted">${x.oc_fecha ? "con OC" : "sin OC: hoy + tránsito"}</div></td><td class="r small">${fdate(x.llega)}</td><td class="r small">${fdate(x.fecha_necesaria)}</td><td class="r tnum">${x.atraso == null ? "—" : x.atraso > 0 ? `<b style="color:var(--bad)">${x.atraso} d tarde</b>` : `<span style="color:var(--ok)">${-x.atraso} d antes</span>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Cuando una requisición se marque como importación (o se le haga OC a un proveedor importado), aquí verá cuándo llega.</div>`,
+        "", `<p class="hint" style="margin:8px 0 0">La prioridad de estas requisiciones se calcula con el margen que queda después del tránsito: si ya no alcanza a llegar, pasa a P1.</p>`)}
+      ${vzCard("Tránsito real por proveedor", tr.length ? `Días entre la OC y la recepción, medidos en Trazo` : "Aún no hay recepciones con OC para medirlo",
+        tr.length ? vzLista(tr.map(t => ({ name: t.proveedor, value: +t.mediana, sub: `${t.recepciones} entrega${t.recepciones == 1 ? "" : "s"}${t.dias_declarados ? " · declara " + t.dias_declarados + " d" : ""}`, tip: `${t.proveedor}|Mediana ${t.mediana} días · máximo ${t.maximo}|${t.origen === "importado" ? "Importado" : "Nacional"}${t.dias_declarados ? " · declarado " + t.dias_declarados + " días" : ""}` })), { fmt: v => v.toFixed(0) + " d" }) : `<div class="empty">Se llena solo con cada recepción.</div>`,
+        tr.length ? vzTabla(["Proveedor", "Origen", "Entregas", "Mediana (días)", "Máximo", "Declarado"], tr.map(t => [esc(t.proveedor), t.origen === "importado" ? "Importado" : "Nacional", t.recepciones, String(t.mediana).replace(".", ","), t.maximo, t.dias_declarados ?? "—"])) : "",
+        tr.some(t => t.dias_declarados && +t.mediana > t.dias_declarados * 1.2) ? `<p class="hint" style="margin:8px 0 0;color:var(--warn)">Algún proveedor importado tarda más de lo declarado: actualice sus días de tránsito en Proveedores para que la prioridad se calcule bien.</p>` : "")}
+    </div>`; })() : ""}
     <div class="vz-grid2">
       ${vzCard("Valor estimado por área", porArea.length ? `${esc(porArea[0].name)} concentra ${pct(porArea[0].value, valor)} del valor` : "Sin datos",
         vzLista(porArea.slice(0, 8).map(a => ({ name: a.name, value: a.value, sub: `${a.n} req.`, tip: `${a.name}|${money(a.value)} · ${a.n} requisiciones` })), { fmt: VZ.fmtM }),
@@ -3116,6 +3381,7 @@ async function vIndicadores() {
         evitF.length ? vzTabla(["Mes", "Requisiciones", "Valor"], evitF.map(e => [mesTxt(e.mes.slice(0, 7)), e.requisiciones, money(e.valor_evitado)])) : "",
         '<p class="hint" style="margin:8px 0 0">Valor a costo promedio de lo que salió de bodega en lugar de comprarse.</p>')}
     </div>`;
+    $$("#vzOut [data-req]").forEach(tr => tr.onclick = () => location.hash = "#/req/" + tr.dataset.req);
     $$("#vzOut [data-tabla]").forEach(b => b.onclick = () => { const c = b.closest(".card"), t = $(".vz-tab", c), g = $(".vz-graf", c), on = t.classList.toggle("hidden"); g.classList.toggle("hidden", !on); b.textContent = on ? "Ver tabla" : "Ver gráfica"; });
     revelar($("#vzOut"));
   };
