@@ -2,3 +2,4 @@ Librerías de terceros incluidas en Trazo (sin cambios):
 - html5-qrcode 2.3.8 (lector de QR y códigos de barras con la cámara) — Apache License 2.0 — https://github.com/mebjas/html5-qrcode
 - qrcode-generator 1.4.4 (genera los QR de las etiquetas) — MIT — Kazuhiko Arase — https://github.com/kazuhikoarase/qrcode-generator
 - SheetJS xlsx 0.18.5, versión mini (lee y escribe Excel para la carga masiva) — Apache License 2.0 — https://sheetjs.com
+exceljs.min.js — ExcelJS 4.4.0, licencia MIT (https://github.com/exceljs/exceljs)
