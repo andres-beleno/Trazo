@@ -1392,8 +1392,8 @@ async function vInicio() {
   // avisos de garantías e importaciones (para quien los lleva)
   const pPend = puedeAprobarProy() ? (await rpc("proyectos", {}).catch(() => [])).filter(p => p.estado === "pendiente") : [];
   const [gPorVencer, rAbiertos, impTarde] = await Promise.all([
-    llevaReclamos() ? q(sb.from("v_garantias").select("id").eq("estado", "por_vencer")).catch(() => []) : [],
-    q(sb.from("v_reclamos").select("id,estado,solicitante_id").in("estado", ["abierto", "enviado", "en_revision"])).catch(() => []),
+    llevaReclamos() ? q(sb.from("v_garantias").select("id").eq("estado", "por_vencer").eq("es_demo", false)).catch(() => q(sb.from("v_garantias").select("id").eq("estado", "por_vencer"))).catch(() => []) : [],
+    q(sb.from("v_reclamos").select("id,estado,solicitante_id").in("estado", ["abierto", "enviado", "en_revision"]).eq("es_demo", false)).catch(() => q(sb.from("v_reclamos").select("id,estado,solicitante_id").in("estado", ["abierto", "enviado", "en_revision"]))).catch(() => []),
     isInterno() ? q(sb.from("requisiciones").select("id").in("origen", ["importacion", "exportacion"]).lte("holgura_dias", 0).not("estado", "in", "(entregada,rechazada,anulada)")).catch(() => []) : [],
   ]);
   const avisos = [
@@ -1908,13 +1908,13 @@ async function vGarantias() {
           <td class="small"><a href="#/req/${g.requisicion_id}" class="mono">${REQ(g.numero)}</a><div class="muted" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.requisicion)}</div>${g.proyecto ? `<div class="proy-row">${ico("folder")}${esc(g.proyecto)}</div>` : ""}</td>
           <td class="small ink2">${esc(g.proveedor || "—")}</td>
           <td class="r small">${fdate(g.hasta)}<div class="${g.estado === "vencida" ? "muted" : g.estado === "por_vencer" ? "err" : "muted"}">${g.dias_restantes < 0 ? "hace " + -g.dias_restantes + " d" : "en " + g.dias_restantes + " d"}</div></td>
-          <td>${chipGar(g.estado)}${g.reclamos_abiertos ? ' <span class="chip c-warn">reclamo</span>' : ""}</td>
+          <td>${chipGar(g.estado)}${g.reclamos_abiertos ? ' <span class="chip c-warn">reclamo</span>' : ""}${g.es_demo ? ' <span class="chip">ejemplo</span>' : ""}</td>
           <td class="r">${g.estado !== "vencida" && !g.reclamos_abiertos ? `<button class="btn sm" data-falla="${g.id}">Reportar falla</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
         : `<div class="empty">${gs.length ? "No hay garantías con ese filtro." : "Aún no hay garantías. Almacén las registra al recibir lo comprado."}</div>`;
       $$("[data-falla]").forEach(b => b.onclick = () => reportarFalla(gs.find(g => g.id == b.dataset.falla), vGarantias));
     } else {
       const L = cs.filter(c => (!t || txt(c).includes(t)) && (GAR.f === "" || (GAR.f === "abiertos" ? reclAbierto(c) : c.estado === GAR.f)));
-      $("#gl").innerHTML = L.length ? `<div class="stack" style="padding:16px 20px">${L.map(c => `<div><div class="row between small" style="margin-bottom:4px"><span><b>${esc(c.descripcion)}</b> · <a href="#/req/${c.requisicion_id}" class="mono">${REQ(c.numero)}</a>${c.proveedor ? " · " + esc(c.proveedor) : ""}</span></div>${reclamoHTML(c)}</div>`).join("")}</div>`
+      $("#gl").innerHTML = L.length ? `<div class="stack" style="padding:16px 20px">${L.map(c => `<div><div class="row between small" style="margin-bottom:4px"><span><b>${esc(c.descripcion)}</b>${c.es_demo ? ' <span class="chip">ejemplo</span>' : ""} · <a href="#/req/${c.requisicion_id}" class="mono">${REQ(c.numero)}</a>${c.proveedor ? " · " + esc(c.proveedor) : ""}</span></div>${reclamoHTML(c)}</div>`).join("")}</div>`
         : `<div class="empty">${cs.length ? "No hay reclamos con ese filtro." : "No hay reclamos de garantía."}</div>`;
       $$("[data-rc]").forEach(b => b.onclick = () => avanzarReclamo(cs.find(c => c.id == b.dataset.rc), b.dataset.to, vGarantias));
     }
