@@ -848,6 +848,18 @@ label.f{font-size:13px;font-weight:500}
 .lienzo td{padding:10px 10px}.lienzo th{padding:9px 10px}
 .lienzo td>div[style*="max-width:340px"]{max-width:280px!important}
 .card>.hd+.grupo{border-top:0}
+/* fotos de cada sección (se conservan de la versión anterior) */
+.secciones{margin:0 auto 16px}
+.mods{gap:12px}
+.mcard{border-radius:12px;min-height:220px;padding:16px 18px;background-color:#1D2433}
+.mcard::before{background:linear-gradient(180deg,rgba(10,14,22,.05) 0%,rgba(10,14,22,.2) 40%,rgba(10,14,22,.82) 100%)}
+.mcard .tags span{border-radius:6px;background:rgba(255,255,255,.18);font-weight:500}
+.mcard h3{font-size:19px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.mcard p{font-size:13px;opacity:.85;max-width:38ch}
+.mcard .open{display:inline-block;height:auto;padding:0;border:0;border-radius:0;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
+.mcard:hover .open{background:none;text-decoration-color:#fff}
+.mcard:hover{transform:none;box-shadow:none}
+@media (max-width:900px){.mcard{min-height:170px}}
 /* ---- avisos (toasts) con ícono y entrada corta (video 5 y 6) ---- */
 .toast{display:flex;align-items:center;gap:10px;border-radius:12px;background:#17191E;color:#fff;padding:10px 16px 10px 12px;box-shadow:0 12px 32px rgba(10,12,16,.28);animation:toast-in .22s cubic-bezier(.2,.8,.2,1) both;font-weight:500}
 .toast svg{width:18px;height:18px;flex:none;color:#4ADE80}
@@ -1798,6 +1810,11 @@ async function vInicio() {
   </div>
   ${avisos.length ? `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>Avisos</h3></div>${avisos.map(([i, t, h]) => `<a href="${h}" class="aviso"><i>${ico(i)}</i><span>${t}</span><u>Ver</u></a>`).join("")}</div>` : ""}
   ${repo.length ? repoCard(repo) : ""}
+  <section class="secciones" aria-label="Secciones de Trazo">
+    <div class="mods">${mods.map(([t, d, tags, h, img, pos]) => `<a class="mcard" href="${h}" style="background-image:${img};background-position:${pos}">
+      <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
+      <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir ${esc(t.toLowerCase())}</span></div></a>`).join("")}</div>
+  </section>
   ${tourCard()}`);
   bindRows(); bindRepo(repo); bindTour(); bindInst();
   $("[data-demos]")?.addEventListener("click", () => { window.__filtroEstado = "demo"; });
