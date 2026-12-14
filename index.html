@@ -848,6 +848,33 @@ label.f{font-size:13px;font-weight:500}
 .lienzo td{padding:10px 10px}.lienzo th{padding:9px 10px}
 .lienzo td>div[style*="max-width:340px"]{max-width:280px!important}
 .card>.hd+.grupo{border-top:0}
+/* banner del puerto detrás del saludo */
+.hola.banner-foto{position:relative;overflow:hidden;border-radius:14px;padding:34px 30px 28px;min-height:190px;align-items:flex-end;color:#fff;
+  background:linear-gradient(100deg,rgba(9,16,32,.84) 0%,rgba(9,16,32,.55) 50%,rgba(9,16,32,.2) 100%),var(--foto-puerto) center 60%/cover,#14264F}
+.hola.banner-foto h1{color:#fff;font-size:32px}
+.hola.banner-foto p{color:rgba(255,255,255,.82)}
+.hola.banner-foto .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.hola.banner-foto .btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.6)}
+.hola.banner-foto .btn.pri{background:#fff;border-color:#fff;color:#15171C}
+.hola.banner-foto .btn.pri:hover{background:#E9ECF2}
+/* cómo funciona, con la foto de la bodega */
+.proc{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px;padding:28px 0 32px;border-top:1px solid var(--line);margin-top:8px}
+.proc h2{font-size:24px;line-height:1.2;margin:0 0 8px;max-width:22ch}
+.proc .intro p{color:var(--ink-3);margin:0 0 20px}
+.proc .foto{height:230px;max-width:none;margin-right:70px;border-radius:12px;background:linear-gradient(0deg,rgba(0,0,0,.12),rgba(0,0,0,0)),var(--foto-bodega) center/cover,#2A3140}
+.proc .foto .note{right:-70px;bottom:-14px;border-radius:12px;box-shadow:0 10px 30px rgba(21,23,28,.12)}
+.proc .foto .note .ico{border-radius:8px}
+.plist li a{grid-template-columns:40px 1fr auto;padding:18px 4px;border-top:1px solid var(--line)}
+.plist li:first-child a{border-top:0}
+.plist li a:hover{background:var(--surface-2)}
+.plist .k{width:28px;height:28px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font:600 13px var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.plist b{font-size:15px;font-weight:600}
+.plist .go,.plist li:first-child .go{color:var(--ink-3);background:none;width:auto;height:auto;padding-right:8px}
+.plist li a:hover .go{transform:none;color:var(--ink)}
+.plist li:last-child a{border-bottom:0}
+.plist .k{margin-left:4px}
+.plist .go svg{width:16px;height:16px}
+@media (max-width:900px){.hola.banner-foto{padding:24px 18px 20px;min-height:0}.hola.banner-foto h1{font-size:26px}.proc{grid-template-columns:1fr;gap:28px}.proc .foto{margin-right:0;height:190px}.proc .foto .note{right:12px}}
 /* fotos de cada sección (se conservan de la versión anterior) */
 .secciones{margin:0 auto 16px}
 .mods{gap:12px}
@@ -1792,7 +1819,7 @@ async function vInicio() {
   const grupos = Object.entries(porEstado).sort((x, y) => FLOW.findIndex(f => f[0] === x[0]) - FLOW.findIndex(f => f[0] === y[0]));
   const recientes = (isInterno() ? rows : mias).slice(0, 6);
   setView(`
-  <header class="hola">
+  <header class="hola banner-foto">
     <div><h1>${saludo}</h1><p>${hoyTxt.charAt(0).toUpperCase() + hoyTxt.slice(1)}. ${toca.length ? (toca.length === 1 ? "Tiene 1 requisición esperando su acción." : `Tiene ${toca.length} requisiciones esperando su acción.`) : "No tiene nada pendiente."}</p></div>
     <div class="acc"><a class="btn" href="#" data-tour>${ico("play")}Tutorial</a>${demos ? '<a class="btn" href="#/requisiciones" data-demos>Ejemplos de cada estado</a>' : ""}<a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a></div>
   </header>
@@ -1810,6 +1837,14 @@ async function vInicio() {
   </div>
   ${avisos.length ? `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>Avisos</h3></div>${avisos.map(([i, t, h]) => `<a href="${h}" class="aviso"><i>${ico(i)}</i><span>${t}</span><u>Ver</u></a>`).join("")}</div>` : ""}
   ${repo.length ? repoCard(repo) : ""}
+  <section class="proc">
+    <div class="intro">
+      <h2>De la solicitud a la entrega en cuatro pasos</h2>
+      <p>Cada paso tiene un responsable. La requisición le aparece a quien le toca actuar y queda registro de todo.</p>
+      <div class="foto"><div class="note"><div class="ico">${ico("box")}</div><b>${isInterno() ? money(evTot) : conStock + " productos"}</b><span>${isInterno() ? "en compras evitadas con inventario" : "con existencias en bodega"}</span></div></div>
+    </div>
+    <ol class="plist">${pasos.map(([k, t, d, h]) => `<li><a href="${h}"><span class="k">${+k}</span><span><b>${t}</b><span>${d}</span></span><span class="go">${ico("arr")}</span></a></li>`).join("")}</ol>
+  </section>
   <section class="secciones" aria-label="Secciones de Trazo">
     <div class="mods">${mods.map(([t, d, tags, h, img, pos]) => `<a class="mcard" href="${h}" style="background-image:${img};background-position:${pos}">
       <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
