@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trazo · Compras</title>
+<title>Trazo | Compras de Masser Solutions</title>
 <meta name="description" content="Trazo: requisiciones, inventario y proveedores con trazabilidad de punta a punta.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14264F">
@@ -13,9 +13,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <style>
@@ -651,6 +648,228 @@ tbody tr.click td{transition:background .2s}
   .etq-grid{max-width:none;padding:0;border-radius:0}
   @page{size:letter;margin:10mm}
 }
+
+/* =====================================================================
+   REDISEÑO (dic 2026): herramienta de trabajo, plana y directa.
+   Azul Masser para la barra, amarillo de señalización solo para lo que
+   espera acción. Sin vidrio, sin píldoras, sin fotos de adorno.
+   ===================================================================== */
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+:root{
+  --bg:#F0F1F3; --surface:#FFFFFF; --surface-2:#F5F6F8; --line:#DCDFE4; --line-2:#BFC5CE;
+  --ink:#121A26; --ink-2:#414B5A; --ink-3:#657083;
+  --barra:#14264F; --pri:#14264F; --pri-ink:#FFFFFF;
+  --brand:#14264F; --brand-2:#1D4FC4; --brand-soft:#E8EDF8;
+  --senal:#FFC629; --senal-ink:#2E2400;
+  --accent:#8A5A00; --accent-soft:#FFF0BF;
+  --ok:#1E7A46; --ok-soft:#E2F1E7; --warn:#8F5F06; --warn-soft:#FBEFCF; --bad:#B3261E; --bad-soft:#FADFDC;
+  --info:#1D4FC4; --info-soft:#E8EDF8; --muted-soft:#ECEEF1;
+  --r-xl:8px; --r-lg:6px; --radius:6px; --radius-sm:4px;
+  --shadow:0 8px 24px rgba(18,26,38,.14); --hi:0 0 #0000;
+  --font:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --display:"Barlow Condensed","Arial Narrow","IBM Plex Sans",sans-serif; --mono:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --glass:var(--surface); --glass-line:var(--line-2);
+}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171D26; --surface-2:#1D242E; --line:#2A323E; --line-2:#3D4756;
+  --ink:#E8ECF1; --ink-2:#B6BECA; --ink-3:#8C96A5;
+  --barra:#0B1322; --pri:#3A66D6; --pri-ink:#FFFFFF;
+  --brand:#A9C0F2; --brand-2:#86A9F4; --brand-soft:#1A2743;
+  --accent:#FFC629; --accent-soft:#3A2F0A;
+  --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3B15A; --warn-soft:#33280F; --bad:#EF8A7E; --bad-soft:#3A1A17;
+  --info:#86A9F4; --info-soft:#1A2743; --muted-soft:#222A35;
+  --shadow:0 8px 24px rgba(0,0,0,.45); --hi:0 0 #0000;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171D26; --surface-2:#1D242E; --line:#2A323E; --line-2:#3D4756;
+  --ink:#E8ECF1; --ink-2:#B6BECA; --ink-3:#8C96A5;
+  --barra:#0B1322; --pri:#3A66D6; --pri-ink:#FFFFFF;
+  --brand:#A9C0F2; --brand-2:#86A9F4; --brand-soft:#1A2743;
+  --accent:#FFC629; --accent-soft:#3A2F0A;
+  --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3B15A; --warn-soft:#33280F; --bad:#EF8A7E; --bad-soft:#3A1A17;
+  --info:#86A9F4; --info-soft:#1A2743; --muted-soft:#222A35;
+  --shadow:0 8px 24px rgba(0,0,0,.45); --hi:0 0 #0000;
+}}
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html,body{font:14px/1.5 var(--font)}
+h1,h2,h3{font-family:var(--display);letter-spacing:0;font-weight:600}
+.num,.mono{font-family:var(--font);font-variant-numeric:tabular-nums;letter-spacing:0}
+a{color:var(--brand-2)}
+
+/* barra superior: sólida, enlaces de texto y subrayado en la sección actual */
+.topbar{background:var(--barra);color:#fff;padding:0 max(20px,calc((100vw - 1280px)/2));gap:20px;min-height:56px}
+.topbar .brand{color:#fff;gap:10px}
+.brand .logo-txt b{font:700 17px/1 var(--display);letter-spacing:.03em}
+.brand .logo-txt span{font-size:10px;letter-spacing:.12em;opacity:.65;margin-top:3px}
+.brand .app{font:600 18px var(--display);letter-spacing:.01em}
+.brand .app i{width:4px;height:16px;border-radius:0;background:var(--senal)}
+.pillnav{background:none;border:0;border-radius:0;box-shadow:none;padding:0;gap:0;align-self:stretch;flex:1;min-width:0}
+.pillnav a{border-radius:0;padding:0 11px;color:rgba(255,255,255,.74);font-size:13.5px;transition:none;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.pillnav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.pillnav a.on{background:none;color:#fff;font-weight:600;border-bottom-color:var(--senal)}
+.pillnav a .count{font:700 12px var(--font);font-variant-numeric:tabular-nums;background:var(--senal);color:var(--senal-ink);border-radius:3px;padding:0 5px}
+.glide{display:none!important}
+.userpill{background:none;border:0;box-shadow:none;border-radius:0;padding:0;gap:8px}
+.userpill .who b{color:#fff}
+.userpill .who span,.userpill .who span.adm{color:rgba(255,255,255,.65);font-weight:400}
+.topbar .iconbtn{background:none;border-color:rgba(255,255,255,.28);color:#fff;width:34px;height:34px}
+.topbar .iconbtn:hover{background:rgba(255,255,255,.1)}
+.main{padding:24px 20px 64px}
+.top{margin:0 0 20px}
+.top h1{font-size:38px;line-height:1.05}
+.top p{max-width:70ch}
+.eyebrow{display:none}
+.foot{justify-content:flex-start}
+@media (max-width:980px){
+  .topbar{padding:0 16px;min-height:52px}
+  .main{padding:16px 16px 96px}
+  .top h1{font-size:30px}
+  .mobbar{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line-2);background:var(--surface);padding:0 4px env(safe-area-inset-bottom);box-shadow:none}
+  .mobbar a{border-radius:0;border-top:3px solid transparent;color:var(--ink-3)}
+  .mobbar a.on{background:none;color:var(--ink);border-top-color:var(--senal);font-weight:600}
+}
+
+/* piezas */
+.card{border-radius:var(--r-lg);box-shadow:none}
+.card>.hd{padding:14px 18px}
+.card>.hd h3{font-size:20px;line-height:1.15}
+.card>.bd{padding:16px 18px}
+.kpi{padding:16px 18px}
+.kpi .lb{font-size:13px;color:var(--ink-2)}
+.kpi .vl{font-size:38px;letter-spacing:0;line-height:1.05}
+.vz-kpi .vl{font-size:38px}
+.btn,.iconbtn{border-radius:4px;background:var(--surface);border:1px solid var(--line-2);box-shadow:none;transition:background .12s,border-color .12s;overflow:visible}
+.btn{height:38px;padding:0 15px}
+.btn::after,.iconbtn::after{display:none}
+.btn:hover,.iconbtn:hover{transform:none;background:var(--surface-2);box-shadow:none;border-color:var(--ink-3)}
+.btn:active,.iconbtn:active{transform:none}
+.btn:focus-visible,.iconbtn:focus-visible,.pillnav a:focus-visible,.tabs button:focus-visible,.seg button:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;box-shadow:none}
+.topbar :focus-visible{outline-color:var(--senal)}
+.btn.pri,.btn.blue{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);box-shadow:none}
+.btn.pri:hover,.btn.blue:hover{background:color-mix(in srgb,var(--pri) 86%,#fff);border-color:transparent}
+.btn.acc{background:var(--senal);border-color:var(--senal);color:var(--senal-ink);box-shadow:none}
+.btn.acc:hover{background:color-mix(in srgb,var(--senal) 86%,#000);border-color:transparent}
+.btn.danger{background:none;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn.ghost{background:none;border-color:transparent}
+.btn.sm{height:30px;padding:0 11px}
+.btn .arr{display:none}
+.iconbtn{width:36px;height:36px}
+.chip{height:22px;padding:0 8px;border-radius:3px;font-size:12px}
+.chip i{border-radius:1px;width:6px;height:6px}
+.prio{font:700 13px/1 var(--display);letter-spacing:.02em;padding:4px 7px;border-radius:2px}
+.prio.P1{background:var(--bad);border-color:var(--bad);color:#fff}
+.prio.P2{background:var(--senal);border-color:var(--senal);color:var(--senal-ink)}
+.prio.P3{background:none;color:var(--ink-2);border-color:var(--line-2)}
+th{background:none;font-size:12.5px;color:var(--ink-2);font-weight:600;letter-spacing:0;border-bottom:1px solid var(--line-2);padding:9px 14px}
+td{padding:11px 14px}
+tbody tr.click td{transition:none}
+.tblwrap{border-radius:0 0 var(--r-lg) var(--r-lg)}
+.in,select.in,textarea.in{border-radius:4px;height:40px;transition:none}
+.in:focus,textarea.in:focus,select.in:focus{outline:2px solid color-mix(in srgb,var(--brand-2) 35%,transparent);outline-offset:0;box-shadow:none;border-color:var(--brand-2)}
+label.f{font-size:13px}
+.seg{border-radius:4px;padding:2px}
+.seg button{border-radius:3px;transition:none}
+.seg button.on{background:var(--ink);color:var(--surface)}
+.tabs{display:flex;background:none;border:0;border-bottom:1px solid var(--line-2);border-radius:0;box-shadow:none;padding:0;gap:0}
+.tabs button{border-radius:0;padding:9px 14px;margin-bottom:-1px;border-bottom:2px solid transparent;transition:none}
+.tabs button.on{background:none;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tabs .count,.tabs button .count{font-weight:600}
+.tipo-f button{border-radius:4px;padding:6px 11px}
+.item-card,.sg,.banner,.gar-det,.gar-card,.fx-stats>div,.tour-v,.draft,.tl .c,.sug,.sug div,.vz-tip,.scan-v,.tour-img,.tour-video,.modal .tblwrap,.att .ic,.vz-li,.cp{border-radius:4px}
+.recl{border-radius:0}.recl-steps span{border-radius:3px}
+.bar,.vz-track-h,.vz-fill,.repo-bar,.repo-bar span{border-radius:0}
+.banner{padding:10px 14px}
+.draft{background:var(--surface);border:1px solid var(--line-2);box-shadow:none;animation:none}
+.howto{gap:0 18px;margin:-4px 0 18px}
+.howto span{height:auto;padding:0;border:0;background:none;border-radius:0;gap:5px;align-items:baseline}
+.howto span b{width:auto;height:auto;background:none;border-radius:0;font:600 13px var(--font);color:var(--ink-3)}
+.howto span b::after{content:"."}
+.sec-n,.imp-step>b{border-radius:3px;font:700 14px/1 var(--display);width:24px;height:24px}
+.sg-sep{text-transform:none;letter-spacing:0;font-size:12.5px}
+.toast{border-radius:4px;background:var(--ink);animation:fadein .15s ease both;box-shadow:var(--shadow)}
+.modal{border-radius:8px;animation:fadein .15s ease both;box-shadow:0 20px 60px rgba(8,12,18,.3)}
+.modal .hd h3{font-size:22px}
+.ov{background:rgba(10,15,24,.55);animation:fadein .12s ease both}
+.skel i{border-radius:3px}
+/* el recorrido de la requisición: una pista de tramos, no una fila de bolitas */
+.steps{gap:2px;padding:2px 0 0}
+.step{text-align:left;padding-top:14px;font-size:12.5px;min-width:96px}
+.step::before,.step:first-child::before,.step:last-child::before{top:0;left:0;right:0;height:6px;background:var(--line)}
+.step .dot{display:none}
+.step.done::before{background:var(--brand)}
+.step.cur::before{background:var(--senal)}
+.step .w{font-size:11.5px}
+.tl li::after{border-radius:0;width:8px;height:8px;left:2px;border:0;background:var(--brand)}
+.tl li.dev::after{background:var(--senal)}
+.tl li::before{width:1px;left:5.5px;background:var(--line-2)}
+.action{border:1px solid var(--line-2);border-top:4px solid var(--senal)}
+.action>.hd{background:none;border-radius:0}
+/* quién hace qué */
+.org-col h3{text-transform:none;letter-spacing:0;font:600 20px var(--display);color:var(--ink)}
+.org-box{border-radius:6px;box-shadow:none;border:1px solid var(--line);border-left:1px solid var(--line)!important;padding:14px 16px}
+.org-box.ghost{border-style:dashed}
+.org-ppl span{border-radius:3px;padding:3px 8px}
+.org-chain>i,.org-flow>i{width:1px;background:var(--line-2)}
+/* sin animaciones de entrada ni efectos al pasar el cursor */
+#view,#view.out{opacity:1;transform:none;filter:none;transition:none}
+#view.enter>*,#view.soft>*,.as-msg{animation:none}
+.rv{opacity:1;transform:none;transition:none}
+.tour-v:hover,.tour-v:focus-visible{transform:none;box-shadow:none;border-color:var(--ink-3)}
+.vz-col,.vz-arc,.vz-box,.vz-fill{animation-duration:.35s;animation-timing-function:ease-out;animation-delay:0s}
+.vz-big{letter-spacing:0}
+.fx-stats b{letter-spacing:0;font-size:26px}
+.preview .big{letter-spacing:0;font-size:52px}
+/* ayuda */
+.as-btn{border-radius:4px;padding:0 14px;height:40px;gap:8px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 4px 14px rgba(18,26,38,.16);font-weight:500;transition:none}
+.as-btn:hover{transform:none;background:var(--surface-2)}
+.as-btn img,.as-panel header img,.as-msg img{display:none}
+.as-btn svg{width:17px;height:17px}
+.as-panel{border-radius:8px;animation:fadein .15s ease both}
+.as-panel header{background:var(--barra);padding:12px 12px 12px 16px}
+.as-panel header b{font:600 18px var(--display)}
+.as-msg>div{border-radius:4px}.as-msg.bot>div,.as-msg.yo>div{border-radius:4px}
+.as-chips button{border-radius:4px;background:var(--surface);box-shadow:none;transition:none}
+.as-in .in{border-radius:4px}.as-in .btn{border-radius:4px}
+.as-list li>span{border-radius:3px}
+@media (max-width:980px){.as-btn{padding:0 12px}.as-btn span{display:inline}}
+/* inicio: lo pendiente primero */
+.hoy{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:18px}
+.hoy h1{font-size:44px;line-height:1.02;max-width:30ch}
+.hoy p{margin:8px 0 0;color:var(--ink-2);max-width:62ch}
+.hoy .acc{display:flex;gap:8px;flex-wrap:wrap}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.cifras div{padding:12px 18px;border-left:1px solid var(--line);min-width:0}
+.cifras div:first-child{border-left:0}
+.cifras dt{font-size:13px;color:var(--ink-2);order:2}
+.cifras dd{margin:0;font:600 32px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.cifras div{display:flex;flex-direction:column}
+.aviso{display:flex;gap:10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.aviso:first-child{border-top:0}
+.aviso:hover{background:var(--surface-2)}
+.aviso svg{width:16px;height:16px;color:var(--accent);flex:none}
+.aviso span{flex:1;min-width:0}
+.aviso u{color:var(--brand-2);font-size:13px}
+@media (max-width:900px){.hoy h1{font-size:32px}.cifras{grid-template-columns:1fr 1fr}.cifras div:nth-child(3){border-left:0}.cifras div:nth-child(n+3){border-top:1px solid var(--line)}}
+/* ingreso */
+.ingreso{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,480px);background:var(--surface)}
+.ingreso .lado{background:#14264F;color:#fff;padding:32px clamp(24px,5vw,72px) 40px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.ingreso .lado .brand{color:#fff}
+.ingreso .lado h1{font:600 clamp(40px,5.2vw,72px)/.98 var(--display);max-width:13ch;margin:0}
+.ingreso .lado p{font-size:16px;color:rgba(255,255,255,.78);max-width:46ch;margin:18px 0 0}
+.ruta{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;counter-reset:r}
+.ruta li{counter-increment:r;border-top:6px solid rgba(255,255,255,.22);padding-top:10px;font-size:12.5px;line-height:1.25;color:rgba(255,255,255,.8)}
+.ruta li::before{content:counter(r);display:block;font:600 20px/1 var(--display);color:#fff;margin-bottom:4px}
+.ruta li:first-child{border-top-color:var(--senal)}
+.ingreso .form{padding:40px clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.ingreso .form h2{font-size:34px;line-height:1.05}
+.ingreso .form .tabs{margin:18px 0 18px}
+.ingreso .form .btn.pri{height:44px}
+.ingreso .pie{margin-top:28px;font-size:12px;color:var(--ink-3)}
+@media (max-width:900px){.ingreso{grid-template-columns:1fr}.ingreso .lado{padding:20px 20px 24px;gap:22px}.ingreso .lado h1{font-size:36px}.ingreso .lado p{display:none}.ruta{grid-template-columns:repeat(4,1fr);gap:10px 3px}.ingreso .form{padding:24px 20px 40px;justify-content:flex-start}}
 </style>
 
 </head>
@@ -851,20 +1070,18 @@ const logoHTML = (app = true) => `<span class="brand">
   ${app ? `<span class="sep"></span><span class="app"><i></i>Trazo</span>` : ""}</span>`;
 
 function viewLogin(msg = "") {
-  document.title = "Trazo · Ingresar";
+  document.title = "Trazo | Ingresar";
   $("#app").innerHTML = `
-  <div class="auth"><div class="bgimg" aria-hidden="true"></div>
-   <div class="wrap">
-    <header class="head">${logoHTML()}<nav class="links"><span>Requisiciones</span><span>Inventario</span><span>Proveedores</span></nav></header>
-    <div class="body">
-      <div>
-        <div class="kick"><i></i>Compras · Almacén · Facturación</div>
-        <h1>Cada compra,<br>de la solicitud<br>a la <em>entrega</em>.</h1>
-        <p>Pida lo que necesita, vea si ya hay en bodega y siga cada paso: cotización, aprobación, orden de compra, factura y entrega.</p>
-      </div>
-      <div class="box glass">
-        <h2>Bienvenido</h2><p class="hint" style="margin:0 0 16px">Ingrese con el correo de su cuenta de Trazo.</p>
-        <div class="tabs" role="tablist" style="margin-bottom:16px"><button class="on" data-t="in">Ingresar</button><button data-t="up">Crear cuenta</button></div>
+  <div class="ingreso">
+    <section class="lado">
+      ${logoHTML()}
+      <div><h1>Cada compra, de la solicitud a la entrega.</h1>
+        <p>Pida lo que necesita, vea si ya hay en bodega y siga quién tiene la requisición en cada paso.</p></div>
+      <ol class="ruta" aria-label="Los ocho pasos de una requisición">${["Solicitud", "Inventario", "Compras", "Validación", "Orden de compra", "Factura", "Recepción", "Entrega"].map(x => `<li>${x}</li>`).join("")}</ol>
+    </section>
+    <section class="form">
+        <h2>Ingresar a Trazo</h2><p class="hint" style="margin:0">Use el correo de su cuenta.</p>
+        <div class="tabs" role="tablist"><button class="on" data-t="in">Ingresar</button><button data-t="up">Crear cuenta</button></div>
         <form id="fIn" class="stack">
           <label class="f">Correo<input class="in" type="email" name="email" autocomplete="email" placeholder="nombre@massersolutions.com" required></label>
           <label class="f">Contraseña<input class="in" type="password" name="pass" autocomplete="current-password" required></label>
@@ -880,17 +1097,8 @@ function viewLogin(msg = "") {
           <button class="btn pri">Crear cuenta</button>
           <p class="hint" style="margin:0">Las cuentas nuevas entran como solicitantes. El administrador asigna los demás roles.</p>
         </form>
-      </div>
-    </div>
-    <footer>
-      <div class="strip">
-        <div class="glass">${ico("box")}<div><b>Primero la bodega</b><span>Si hay en inventario, se despacha y no se compra.</span></div></div>
-        <div class="glass">${ico("clock")}<div><b>Prioridad P1, P2, P3</b><span>Cada solicitud sabe cuánto puede esperar.</span></div></div>
-        <div class="glass">${ico("truck")}<div><b>Proveedores evaluados</b><span>Ranking con método AHP y entregas reales.</span></div></div>
-      </div>
-      <div class="credit">Masser Solutions S.A.S. · Proyecto culminante, Universidad del Magdalena · Foto: Maik Winnecke en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></div>
-    </footer>
-   </div>
+        <p class="pie">Masser Solutions S.A.S.</p>
+    </section>
   </div>`;
   $$(".tabs button").forEach(b => b.onclick = () => { $$(".tabs button").forEach(x => x.classList.toggle("on", x === b)); $("#fIn").classList.toggle("hidden", b.dataset.t !== "in"); $("#fUp").classList.toggle("hidden", b.dataset.t !== "up"); });
   $("#fIn").onsubmit = async e => {
@@ -1168,9 +1376,9 @@ function asMount() {
   if ($("#asBtn")) return;
   const wrap = document.createElement("div");
   wrap.innerHTML = `
-  <button id="asBtn" class="as-btn" aria-label="Abrir el asistente"><img src="asistente.jpg" alt=""><span>¿Le ayudo?</span></button>
+  <button id="asBtn" class="as-btn" aria-label="Abrir la ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17v.2"/></svg><span>Ayuda</span></button>
   <section id="asPanel" class="as-panel hidden" role="dialog" aria-label="Asistente Trazo">
-    <header><img src="asistente.jpg" alt=""><div><b>Asistente Trazo</b><span>Valida, recomienda y responde</span></div><button class="iconbtn" id="asX" aria-label="Cerrar">${ico("x")}</button></header>
+    <header><div><b>Ayuda de Trazo</b><span>Pregunte por un paso, un estado o una requisición</span></div><button class="iconbtn" id="asX" aria-label="Cerrar">${ico("x")}</button></header>
     <div class="as-body" id="asBody"></div>
     <div class="as-chips" id="asChips"></div>
     <form id="asF" class="as-in"><input class="in" id="asQ" placeholder="Escriba su pregunta…" autocomplete="off" maxlength="500"><button class="btn pri" aria-label="Enviar">${ico("arr")}</button></form>
@@ -1191,13 +1399,13 @@ function asChips(extra) { $("#asChips").innerHTML = (extra || asChipsBase()).map
 function asAgregar(who, html, plain) {
   AS.msgs.push({ who, html, plain: plain ?? html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() });
   const b = $("#asBody"); if (!b) return;
-  b.innerHTML = AS.msgs.map(m => `<div class="as-msg ${m.who}">${m.who === "bot" ? '<img src="asistente.jpg" alt="">' : ""}<div>${m.html}</div></div>`).join("");
+  b.innerHTML = AS.msgs.map(m => `<div class="as-msg ${m.who}">${m.who === "bot" ? '' : ""}<div>${m.html}</div></div>`).join("");
   b.scrollTop = b.scrollHeight;
 }
 async function asPreguntar(texto) {
   if (AS.busy) return; AS.busy = true;
   asAgregar("yo", esc(texto), texto);
-  $("#asBody").insertAdjacentHTML("beforeend", `<div class="as-msg bot" id="asTyping"><img src="asistente.jpg" alt=""><div><span class="spin"></span></div></div>`); $("#asBody").scrollTop = 1e6;
+  $("#asBody").insertAdjacentHTML("beforeend", `<div class="as-msg bot" id="asTyping"><div><span class="spin"></span></div></div>`); $("#asBody").scrollTop = 1e6;
   let r = null;
   try { r = await asResponder(texto); if (!r) r = await asIA(texto); }
   catch (e) { r = { html: "No pude consultar los datos: " + esc(e.message) }; }
@@ -1267,13 +1475,14 @@ function navItems() {
   const n = [["inicio", "Inicio", "home"], ["nueva", "Nueva solicitud", "plus"], ["requisiciones", isInterno() ? "Requisiciones" : "Mis solicitudes", "list"], ["inventario", "Inventario", "box"], ["garantias", "Garantías", "shield"], ["organigrama", "Quién hace qué", "users"]];
   if (isInterno()) n.splice(3, 0, ["proyectos", "Proyectos", "folder"]);
   if (isInterno()) n.push(["proveedores", "Proveedores", "truck"], ["indicadores", "Indicadores", "chart"]);
-  if (has("admin")) n.push(["admin", "Usuarios y roles", "users"]);
+  if (has("admin")) n.push(["admin", "Usuarios", "users"]);
   return n;
 }
 function frame(inner) {
   const items = navItems(), r = S.route;
   const on = k => r === k || (r === "req" && k === "requisiciones") || (r === "producto" && k === "inventario");
-  const rolTxt = S.roles.map(x => ROLES[x.rol] + (x.rol === "validador" ? " N" + (x.nivel_aprobacion || 1) : "")).join(" · ");
+  const rs = S.roles.filter(x => x.rol !== "solicitante" || S.roles.length === 1);
+  const rolTxt = has("admin") ? ROLES.admin : rs.map(x => ROLES[x.rol] + (x.rol === "validador" ? ", nivel " + (x.nivel_aprobacion || 1) : "")).join(", ");
   return `<div class="shell">
     <header class="topbar">
       <a href="#/inicio" style="text-decoration:none;color:inherit">${logoHTML()}</a>
@@ -1285,7 +1494,7 @@ function frame(inner) {
       </div>
     </header>
     <main class="main">${inner}</main>
-    <footer class="foot"><span>Trazo · Masser Solutions S.A.S.</span><span>Fotos: Maik Winnecke y Alberto Rodríguez en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span></footer>
+    <footer class="foot"><span>Trazo, compras de Masser Solutions S.A.S.</span></footer>
     <nav class="mobbar">${items.slice(0, 5).map(([k, t, i]) => `<a href="#/${k}" class="${on(k) ? "on" : ""}">${ico(i)}<span>${t.split(" ")[0]}</span></a>`).join("")}</nav>
   </div>`;
 }
@@ -1414,7 +1623,7 @@ async function vInicio() {
   const conStock = exist.filter(e => +e.saldo > 0).length;
   const nombre = (S.perfil.nombre || "").split(" ")[0];
   const feats = isInterno() ? [
-    ["list", abiertas.length, `en curso · ${abiertas.filter(r => r.prioridad === "P1").length} con P1`],
+    ["list", abiertas.length, `en curso, ${abiertas.filter(r => r.prioridad === "P1").length} con prioridad P1`],
     ["clock", toca.length, "esperando su acción"],
     ["box", money(evMes), `compras evitadas este mes`],
     ["chart", bajo, `productos bajo el mínimo`],
@@ -1441,46 +1650,23 @@ async function vInicio() {
       ? ["Proveedores", "Ranking con AHP, evaluación y desempeño medido en las entregas.", ["AHP", "Desempeño"], "#/proveedores", "var(--foto-puerto)", "85% 40%"]
       : ["Nueva solicitud", "Con el mismo formato de siempre: solicitud, impacto e ítems.", ["Hasta 150 ítems", "Desde Excel"], "#/nueva", "var(--foto-puerto)", "85% 40%"],
   ];
+  const nReq = n => n === 1 ? "1 requisición espera" : n + " requisiciones esperan";
   setView(`
-  <section class="hero">
-    <div>
-      <span class="eyebrow" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)">${esc(S.roles.map(x => ROLES[x.rol]).join(" · "))}</span>
-      <h1 style="margin-top:16px">Hola${nombre ? ", " + esc(nombre) : ""}.<br>${toca.length ? `Tiene ${toca.length} ${toca.length === 1 ? "pendiente" : "pendientes"}.` : repoYa.length ? `Le toca pedir ${repoYa.length === 1 ? "1 producto" : repoYa.length + " productos"}.` : "Todo al día."}</h1>
-      <p class="lead">${toca.length ? "Abajo están las requisiciones que esperan su acción, primero las más urgentes." : "No hay nada esperando por usted. Puede crear una solicitud o revisar el inventario."}</p>
-      <a class="btn white" href="#/nueva">Nueva solicitud <span class="arr">${ico("arr")}</span></a>
-    </div>
-    <div class="side">${cards || `<div class="glass gempty">${ico("check", 'style="width:22px;height:22px;margin-bottom:6px"')}<br><b>Nada pendiente.</b><br><span style="opacity:.8;font-size:13px">Cuando algo le toque a usted, aparecerá aquí.</span></div>`}
-      ${toca.length > 3 ? `<a href="#/requisiciones" style="color:#fff;font-size:13px;opacity:.85;text-align:right">Ver las ${toca.length} pendientes →</a>` : ""}</div>
-    <nav class="pills"><a href="#/requisiciones">${isInterno() ? "Requisiciones" : "Mis solicitudes"}</a><a href="#/inventario">Inventario</a>${isInterno() ? '<a href="#/proveedores">Proveedores</a><a href="#/indicadores">Indicadores</a>' : ""}<a href="#" data-tour>${ico("play")}Tutorial</a>${demos ? '<a href="#/requisiciones" data-demos>Ejemplos de cada estado</a>' : ""}</nav>
-  </section>
+  <header class="hoy">
+    <div><h1>${toca.length ? nReq(toca.length) + " su acción" : repoYa.length ? `Le toca pedir ${repoYa.length === 1 ? "1 producto" : repoYa.length + " productos"}` : "No tiene nada pendiente"}</h1>
+      <p>${toca.length ? "Están abajo, primero las más urgentes." : "Cuando una requisición necesite algo de usted, aparecerá aquí."}</p></div>
+    <div class="acc"><a class="btn pri" href="#/nueva">${ico("plus")}Nueva solicitud</a><a class="btn" href="#" data-tour>${ico("play")}Ver el tutorial</a>${demos ? '<a class="btn" href="#/requisiciones" data-demos>Ejemplos de cada estado</a>' : ""}</div>
+  </header>
   ${instCard()}
-  ${tourCard()}
-  ${repo.length ? repoCard(repo) : ""}
-  ${avisos.length ? `<div class="card" style="margin-bottom:16px"><div class="bd stack" style="gap:8px">${avisos.map(([i, t, h]) => `<a href="${h}" class="row" style="gap:10px;text-decoration:none;color:inherit"><span class="chip c-warn" style="padding:4px 6px">${ico(i, 'width="15" height="15"')}</span><span style="flex:1">${t}</span><span class="small muted">Ver →</span></a>`).join("")}</div></div>` : ""}
-  <section class="feats">${feats.map(([i, v, s]) => `<div class="feat"><div class="ico">${ico(i)}</div><div><b class="tnum">${v}</b><span>${s}</span></div></div>`).join("")}</section>
-  <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start">
-    <div class="card"><div class="hd"><h3>Le toca a usted</h3><span class="chip c-acc">${toca.length}</span></div>${tablaReq(toca, "Nada pendiente. Buen trabajo.", true)}</div>
+  <div class="grid ${isInterno() ? "g2" : "g2"}" style="align-items:start;margin-bottom:16px">
+    <div class="card"><div class="hd"><h3>Le toca a usted</h3></div>${tablaReq(toca, "Nada pendiente. Buen trabajo.", true)}</div>
     ${isInterno() ? `<div class="card"><div class="hd"><h3>Movimiento reciente</h3><a class="btn sm" href="#/requisiciones">Ver todas</a></div>${tablaReq(rows.slice(0, 8), "Aún no hay requisiciones.", true)}</div>`
       : `<div class="card"><div class="hd"><h3>Mis solicitudes</h3><a class="btn sm" href="#/requisiciones">Ver todas</a></div>${tablaReq(mias.slice(0, 8), "Aún no ha hecho solicitudes.", true)}</div>`}
   </div>
-  <section class="proc">
-    <div class="intro">
-      <span class="eyebrow">Cómo funciona</span>
-      <h2>De la solicitud a la entrega en cuatro pasos.</h2>
-      <p>Cada paso tiene un responsable. La requisición le aparece a quien le toca actuar y queda registro de todo.</p>
-      <div class="foto"><div class="note"><div class="ico">${ico("box")}</div><b>${isInterno() ? money(evTot) : conStock + " productos"}</b><span>${isInterno() ? "en compras evitadas con inventario" : "con existencias en bodega"}</span></div></div>
-    </div>
-    <ol class="plist">${pasos.map(([k, t, d, h]) => `<li><a href="${h}"><span class="k">${k}</span><span><b>${t}</b><span>${d}</span></span><span class="go">${ico("arr")}</span></a></li>`).join("")}</ol>
-  </section>
-  <section class="darksec">
-    <div class="row between" style="align-items:flex-end;margin-bottom:22px">
-      <div><span class="eyebrow">Módulos</span><h2>Todo el flujo de compras en un solo lugar.</h2><p class="sub" style="margin:0">Masser Solutions · Compras, Almacén, Validación y Facturación.</p></div>
-      <a class="btn out" href="#/requisiciones">Ver requisiciones</a>
-    </div>
-    <div class="mods">${mods.map(([t, d, tags, h, img, pos]) => `<a class="mcard" href="${h}" style="background-image:${img};background-position:${pos}">
-      <div class="tags">${tags.map(x => `<span>${x}</span>`).join("")}</div>
-      <div><h3>${t}</h3><p>${d}</p><span class="open">Abrir <i>${ico("arr", 'style="width:14px;height:14px"')}</i></span></div></a>`).join("")}</div>
-  </section>`);
+  ${repo.length ? repoCard(repo) : ""}
+  ${avisos.length ? `<div class="card" style="margin-bottom:16px">${avisos.map(([i, t, h]) => `<a href="${h}" class="aviso">${ico(i)}<span>${t}</span><u>Ver</u></a>`).join("")}</div>` : ""}
+  <dl class="cifras">${feats.map(([i, v, s]) => `<div><dd>${v}</dd><dt>${s}</dt></div>`).join("")}</dl>
+  ${tourCard()}`);
   bindRows(); bindRepo(repo); bindTour(); bindInst();
   $("[data-demos]")?.addEventListener("click", () => { window.__filtroEstado = "demo"; });
 }
@@ -2302,7 +2488,7 @@ async function vNueva() {
     <div class="stack" style="position:sticky;top:84px">
       <div class="card preview"><div class="hd"><h3>Así queda</h3><span class="small muted">se actualiza solo</span></div><div class="bd stack" id="pv"></div></div>
       <div class="err" id="eN"></div>
-      <button type="button" class="btn" style="height:44px" onclick="asPreguntarDesde('Revisar mi solicitud')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">Revisar con el asistente</button>
+      <button type="button" class="btn" style="height:44px" onclick="asPreguntarDesde('Revisar mi solicitud')">Revisar con el asistente</button>
       <button class="btn pri" style="height:46px">Enviar solicitud</button>
     </div>
   </form>
@@ -2616,7 +2802,7 @@ async function vDetalle() {
     <h1 style="margin-top:6px">${esc(r.descripcion)}</h1>
     <div class="row" style="margin-top:8px"><span class="mono ink2">${REQ(r.numero)}</span>${chipEstado(r.estado)}${chipPrio(r.prioridad)}${r.v1_id ? `<span class="chip" title="Requisición registrada en la versión 1 de Trazo">Histórico v1</span>` : ""}${leToca(r) ? '<span class="chip c-acc">Le toca a usted</span>' : ESTADOS[r.estado]?.who ? `<span class="small muted">Espera a ${ROLES[ESTADOS[r.estado].who]}</span>` : ""}</div></div>
     <div class="row" style="gap:8px"><button class="btn" id="bFormato" title="Requisición en el formato F-CO-001 (Excel)">${ico("down")}Formato</button>
-    ${ESTADOS[r.estado]?.who ? `<button class="btn" onclick="asPreguntarDesde('¿Qué sigue?')"><img src="asistente.jpg" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-10px">¿Qué sigue?</button>` : ""}</div></div>
+    ${ESTADOS[r.estado]?.who ? `<button class="btn" onclick="asPreguntarDesde('¿Qué sigue?')">¿Qué sigue?</button>` : ""}</div></div>
   ${r.es_demo ? `<div class="banner info" style="margin-bottom:16px"><div><b>Ejemplo para explicar este estado.</b> ${esc(r.justificacion || "")}</div></div>` : ""}
   <div class="card" style="margin-bottom:16px"><div class="bd"><div class="steps">${steps}</div></div></div>
   <div class="split">
