@@ -3,8 +3,8 @@
   "short_name": "Trazo",
   "description": "Requisiciones, compras, inventario y entregas de Masser Solutions.",
   "lang": "es-CO",
-  "start_url": "/?app=1",
-  "scope": "/",
+  "start_url": "./?app=1",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0d1526",
@@ -15,7 +15,7 @@
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Nueva solicitud", "url": "/#/nueva", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Escanear producto", "url": "/#/inventario", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Nueva solicitud", "url": "./#/nueva", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Escanear producto", "url": "./#/inventario", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
