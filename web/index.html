@@ -324,12 +324,23 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 
 /* ---------- formulario (formato de la v1) ---------- */
 .sec-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font:600 12px var(--mono);margin-right:10px}
-.items-hd,.irow{display:grid;grid-template-columns:minmax(0,2.4fr) 78px 112px minmax(0,1.6fr) 118px 76px 34px;gap:8px;align-items:start}
-.items-hd{font-size:11.5px;color:var(--ink-3);font-weight:500;padding:0 2px 6px}
-.irow{padding:10px 0;border-top:1px dashed var(--line-2)}
-.irow:first-of-type{border-top:0}
-.irow .in{height:40px}
-.irow .xtra{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#its{container-type:inline-size}
+.irow{display:grid;gap:10px 10px;align-items:end;padding:14px 0;border-top:1px solid var(--line);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;
+  grid-template-areas:"p p p x" "c u pr ." "e e q ." "xt xt xt xt"}
+.irow:first-of-type{border-top:0;padding-top:4px}
+.cf{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0}
+.cf .cl{font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-p{grid-area:p}.a-c{grid-area:c}.a-u{grid-area:u}.a-e{grid-area:e}.a-pr{grid-area:pr}.a-q{grid-area:q}.a-x{grid-area:x;align-self:end}
+.irow .in{height:40px;width:100%;min-width:0}
+.irow .xtra{grid-area:xt;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@container (min-width:820px){
+  .irow{grid-template-columns:minmax(220px,1fr) 96px 132px 150px 104px 36px;grid-template-areas:"p c u pr q x" "e e e e e ." "xt xt xt xt xt xt"}
+  .irow:not(:first-of-type) .a-p .cl,.irow:not(:first-of-type) .a-c .cl,.irow:not(:first-of-type) .a-u .cl,.irow:not(:first-of-type) .a-pr .cl,.irow:not(:first-of-type) .a-q .cl{display:none}
+}
+@container (max-width:460px){
+  .irow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"p p x" "c u ." "pr q ." "e e ." "xt xt xt"}
+}
 .irow .xtra .in.dura{height:30px;width:auto;font-size:12.5px;padding:0 28px 0 10px}
 .repo{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .repo:first-child{border-top:0}.repo .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -339,7 +350,7 @@ textarea.in{height:auto;min-height:78px;padding:10px 13px;resize:vertical}
 .repo-bar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-2)}
 .irow .xtra .in{height:36px;max-width:320px}
 .linkbtn{border:0;background:none;color:var(--brand-2);cursor:pointer;font-size:12.5px;padding:2px 0}
-@media (max-width:900px){.items-hd{display:none}.irow{grid-template-columns:1fr 1fr;gap:8px}.irow>.pcell{grid-column:1/-1}.irow>.esp{grid-column:1/-1}}
+
 .preview .big{font:700 44px var(--display);letter-spacing:-.03em;line-height:1}
 .preview .big.P1{color:var(--bad)}.preview .big.P2{color:var(--warn)}
 .howto{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 20px}
@@ -550,7 +561,11 @@ tbody tr.click td{transition:background .2s}
 .vz-dona svg{width:100%;height:auto}
 @media (max-width:520px){.vz-dona{grid-template-columns:1fr}.vz-dona svg{max-width:200px;margin:0 auto}}
 .vz-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.vz-leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 30px;white-space:nowrap;gap:10px;align-items:center;font-size:13.5px}
+.vz-leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto minmax(24px,auto);gap:10px;align-items:center;font-size:13.5px}
+.vz-leg li>span:first-of-type{min-width:0;overflow-wrap:anywhere}
+.vz-leg li b,.vz-leg li>span:last-child{white-space:nowrap;text-align:right}
+.vz-dona-c{container-type:inline-size}
+@container (max-width:400px){.vz-dona{grid-template-columns:1fr;justify-items:center}.vz-dona svg{max-width:170px}.vz-leg{width:100%}}
 .vz-leg i,.vz-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .vz-leg b{font-size:15px}
 .vz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--ink-2)}
@@ -887,6 +902,18 @@ label.f{font-size:13px;font-weight:500}
 .mcard:hover .open{background:none;text-decoration-color:#fff}
 .mcard:hover{transform:none;box-shadow:none}
 @media (max-width:900px){.mcard{min-height:170px}}
+/* tablas: textos completos, sin cortar */
+.req-c{min-width:240px}
+.req-t{font-weight:600;line-height:1.35;max-width:420px}
+.req-sub{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;color:var(--ink-3)}
+.req-sub .proy-row{display:inline-flex;margin:0;white-space:normal;max-width:none;overflow:visible}
+.sol-c{min-width:130px;color:var(--ink-2)}
+.tipo-txt{display:inline-flex;align-items:center;gap:4px;color:var(--ink-3)}
+.tipo-txt svg{width:12px;height:12px}
+.lienzo th{white-space:normal;line-height:1.3;vertical-align:bottom}
+.t-prov th,.t-prov td{padding-left:7px;padding-right:7px}
+.t-prov td:nth-child(2){min-width:170px}
+.t-prov .bar{min-width:40px}
 /* ---- avisos (toasts) con ícono y entrada corta (video 5 y 6) ---- */
 .toast{display:flex;align-items:center;gap:10px;border-radius:12px;background:#17191E;color:#fff;padding:10px 16px 10px 12px;box-shadow:0 12px 32px rgba(10,12,16,.28);animation:toast-in .22s cubic-bezier(.2,.8,.2,1) both;font-weight:500}
 .toast svg{width:18px;height:18px;flex:none;color:#4ADE80}
@@ -959,12 +986,14 @@ label.f{font-size:13px;font-weight:500}
 .grupo summary svg.fl{width:14px;height:14px;transition:transform .15s}
 .grupo:not([open]) summary svg.fl{transform:rotate(-90deg)}
 .grupo summary .n{font-variant-numeric:tabular-nums}
-.fila{display:grid;grid-template-columns:96px minmax(0,1fr) auto 110px;gap:14px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:12px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer}
 .fila:hover{background:var(--surface-2)}
-.fila .nro{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.fila .t{min-width:0}.fila .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fila .t span{display:block;font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fila .cuando{font-size:12.5px;color:var(--ink-3);text-align:right}
+.fila .t{min-width:0}
+.fila .t>b{display:block;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.fila .t>span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;line-height:1.4}
+.fila .nro{font-variant-numeric:tabular-nums;margin-right:8px;color:var(--ink-2)}
+.fila .m{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-top:1px}
+.fila .cuando{font-size:12.5px;color:var(--ink-3);text-align:right;white-space:nowrap}
 .fila .cuando.tarde{color:var(--bad)}
 .aviso{display:flex;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .aviso:first-child{border-top:0}
@@ -973,7 +1002,7 @@ label.f{font-size:13px;font-weight:500}
 .aviso i svg{width:15px;height:15px}
 .aviso span{flex:1;min-width:0}
 .aviso u{color:var(--ink-3);font-size:13px;text-decoration:none}
-@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.fila{grid-template-columns:1fr auto;gap:4px 10px}.fila .nro{grid-column:1/-1}.fila .cuando{grid-column:2;grid-row:2}}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
 /* ---- ingreso (referencias 3, 18 y 20) ---- */
 .ingreso{min-height:100vh;display:grid;grid-template-columns:minmax(360px,520px) minmax(0,1fr);gap:12px;padding:12px;background:var(--bg)}
 .ingreso .form{background:var(--surface);border-radius:18px;border:1px solid var(--line);padding:32px clamp(24px,4vw,56px);display:flex;flex-direction:column}
@@ -1814,7 +1843,7 @@ async function vInicio() {
   const hoyTxt = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
   const kIco = isInterno() ? ["list", "clock", "box", "alert"] : ["list", "clock", "check", "box"];
   const cuando = r => r.dias_para_fecha_necesaria == null ? "" : r.dias_para_fecha_necesaria < 0 ? `<span class="cuando tarde">vencida hace ${-r.dias_para_fecha_necesaria} d</span>` : `<span class="cuando">necesaria en ${r.dias_para_fecha_necesaria} d</span>`;
-  const fila = r => `<a class="fila" href="#/req/${r.id}"><span class="nro">${REQ(r.numero)}</span><span class="t"><b>${esc(r.descripcion)}</b><span>${esc(r.area || "")}${r.proyecto ? " · " + esc(r.proyecto) : ""}</span></span>${chipPrio(r.prioridad)}${cuando(r) || "<span></span>"}</a>`;
+  const fila = r => `<a class="fila" href="#/req/${r.id}"><span class="t"><b>${esc(r.descripcion)}</b><span><span class="nro">${REQ(r.numero)}</span>${esc(r.area || "")}${r.proyecto ? ", " + esc(r.proyecto) : ""}</span></span><span class="m">${chipPrio(r.prioridad)}${cuando(r)}</span></a>`;
   const porEstado = {}; toca.forEach(r => (porEstado[r.estado] ||= []).push(r));
   const grupos = Object.entries(porEstado).sort((x, y) => FLOW.findIndex(f => f[0] === x[0]) - FLOW.findIndex(f => f[0] === y[0]));
   const recientes = (isInterno() ? rows : mias).slice(0, 6);
@@ -1831,7 +1860,7 @@ async function vInicio() {
         : `<div class="empty"><b style="color:var(--ink)">Nada pendiente</b>Cuando una requisición necesite algo de usted, aparecerá aquí.</div>`}
     </div>
     <div class="card"><div class="hd"><h3>${isInterno() ? "Movimiento reciente" : "Mis solicitudes"}</h3><a class="btn sm" href="#/requisiciones">Ver todas</a></div>
-      ${recientes.length ? recientes.map(r => `<a class="fila" href="#/req/${r.id}"><span class="nro">${REQ(r.numero)}</span><span class="t"><b>${esc(r.descripcion)}</b><span>${esc(r.solicitante_nombre || r.area || "")}</span></span>${chipEstado(r.estado)}<span></span></a>`).join("")
+      ${recientes.length ? recientes.map(r => `<a class="fila" href="#/req/${r.id}"><span class="t"><b>${esc(r.descripcion)}</b><span><span class="nro">${REQ(r.numero)}</span>${esc(r.solicitante_nombre || r.area || "")}</span></span><span class="m">${chipEstado(r.estado)}</span></a>`).join("")
         : `<div class="empty"><b style="color:var(--ink)">Aún no hay solicitudes</b><a class="btn sm pri" href="#/nueva" style="margin-top:8px">Hacer la primera</a></div>`}
     </div>
   </div>
@@ -2146,11 +2175,11 @@ async function vProyectos() {
   const draw = () => {
     const t = norm(PRY.q), L = ps.filter(p => (PRY.f === "*" || p.estado === PRY.f) && (!t || norm([p.proyecto, p.cliente, p.centro_costo, p.lugar_entrega, p.empresa].join(" ")).includes(t)));
     $("#pl").innerHTML = L.length ? `<div class="tblwrap"><table><thead><tr><th>Proyecto</th><th>Centro de costo</th><th>Lugar de entrega</th><th class=r>Requisiciones</th>${isInterno() ? "<th class=r>Valor</th>" : ""}<th>Estado</th><th></th></tr></thead><tbody>
-      ${L.map(p => `<tr><td><div style="font-weight:600">${esc(p.proyecto)}</div><div class="small muted">${[p.cliente && "Cliente " + esc(p.cliente), p.empresa && esc(p.empresa), p.descripcion && esc(p.descripcion)].filter(Boolean).join(" · ")}</div>${p.motivo && p.estado !== "aprobado" ? `<div class="small" style="color:var(--warn)">${esc(p.motivo)}</div>` : ""}</td>
+      ${L.map(p => `<tr><td style="min-width:200px"><div style="font-weight:600">${esc(p.proyecto)}</div><div class="small muted">${[p.cliente && "Cliente " + esc(p.cliente), p.empresa && esc(p.empresa), p.descripcion && esc(p.descripcion)].filter(Boolean).join(" · ")}</div>${p.motivo && p.estado !== "aprobado" ? `<div class="small" style="color:var(--warn)">${esc(p.motivo)}</div>` : ""}</td>
         <td class="mono">${p.centro_costo ? esc(p.centro_costo) : '<span class="muted">—</span>'}</td><td class="small ink2">${esc(p.lugar_entrega || "—")}</td>
         <td class="r tnum">${p.requisiciones}${p.abiertas ? ` <span class="small muted">(${p.abiertas} abiertas)</span>` : ""}</td>${isInterno() ? `<td class="r tnum">${p.valor ? money(p.valor) : "—"}</td>` : ""}
         <td>${chipProy(p.estado)}</td>
-        <td class="r"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
+        <td class="r"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:wrap;min-width:150px">
           ${ap && p.estado === "pendiente" ? `<button class="btn sm pri" data-pa="${p.id}">Aprobar</button><button class="btn sm ghost" data-pr="${p.id}">Rechazar</button>` : ""}
           ${p.requisiciones ? `<button class="btn sm" data-pv="${esc(p.proyecto)}" title="Ver sus requisiciones">${ico("list")}</button><button class="btn sm" data-px="${p.id}" title="Descargar sus requisiciones en el formato F-CO-001">${ico("down")}Formato</button>` : ""}
           ${isInterno() || (p.estado === "pendiente" && p.solicitado_por === S.uid) ? `<button class="btn sm ghost" data-pe="${p.id}" title="Editar">Editar</button>` : ""}
@@ -2333,13 +2362,14 @@ async function vGarantias() {
 }
 const TIPO_REQ = { "Bien": ["box", "c-brand"], "Servicio": ["tool", "c-warn"], "Servicio en sitio": ["pin", "c-info"] };
 const chipTipo = t => { const [i, c] = TIPO_REQ[t] || ["box", ""]; return `<span class="chip ${c} tipo-chip">${ico(i)}${esc(t || "Sin tipo")}</span>`; };
+const tipoTxt = t => { const [i] = TIPO_REQ[t] || ["box"]; return `<span class="tipo-txt">${ico(i)}${esc(t || "Sin tipo")}</span>`; };
 function tablaReq(rows, emptyMsg, compact = false) {
   if (!rows.length) return `<div class="empty">${emptyMsg}</div>`;
-  return `<div class="tblwrap"><table><thead><tr><th>N.º</th><th>Descripción</th><th>Tipo</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Área</th><th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
-  ${rows.map(r => `<tr class="click" data-req="${r.id}"><td class="mono small" style="white-space:nowrap">${REQ(r.numero)}</td>
-    <td><div style="font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.descripcion)}</div>${r.proyecto ? `<div class="small proy-row">${ico("folder")}${esc(r.proyecto)}</div>` : ""}${esImp(r.origen) ? `<div class="meta-row">${chipOrigen(r.origen, r.dias_transito)}${r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado) ? '<span class="chip c-bad">No alcanza a llegar</span>' : ""}</div>` : ""}${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
-    <td>${chipTipo(r.tipo)}</td><td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
-    ${compact ? "" : `<td class="ink2">${esc(r.area)}</td><td class="ink2">${esc(r.solicitante_nombre || "—")}</td><td class="r small">${fdate(r.fecha_necesaria)}${r.dias_para_fecha_necesaria != null ? `<div class="${r.dias_para_fecha_necesaria < 0 ? "err" : "muted"}">${r.dias_para_fecha_necesaria < 0 ? "vencida" : "en " + r.dias_para_fecha_necesaria + " d"}</div>` : ""}</td>`}
+  return `<div class="tblwrap"><table><thead><tr><th>Requisición</th><th>Prio.</th><th>Estado</th>${compact ? "" : "<th>Solicitante</th><th class=r>Necesaria</th>"}</tr></thead><tbody>
+  ${rows.map(r => `<tr class="click" data-req="${r.id}">
+    <td class="req-c"><div class="req-t">${esc(r.descripcion)}</div><div class="small req-sub"><span class="tnum">${REQ(r.numero)}</span>${tipoTxt(r.tipo)}${r.proyecto ? `<span class="proy-row">${ico("folder")}${esc(r.proyecto)}</span>` : ""}</div>${esImp(r.origen) ? `<div class="meta-row">${chipOrigen(r.origen, r.dias_transito)}${r.holgura_dias != null && r.holgura_dias <= 0 && !["entregada", "rechazada", "anulada"].includes(r.estado) ? '<span class="chip c-bad">No alcanza a llegar</span>' : ""}</div>` : ""}${compact ? `<div class="small muted">${esc(r.area)} · ${r.n_items} ítem${r.n_items == 1 ? "" : "s"}</div>` : ""}</td>
+    <td>${chipPrio(r.prioridad)}</td><td>${chipEstado(r.estado)}</td>
+    ${compact ? "" : `<td class="sol-c"><div>${esc(r.solicitante_nombre || "—")}</div><div class="small muted">${esc(r.area || "")}</div></td><td class="r small" style="white-space:nowrap">${fdate(r.fecha_necesaria)}${r.dias_para_fecha_necesaria != null ? `<div class="${r.dias_para_fecha_necesaria < 0 ? "err" : "muted"}">${r.dias_para_fecha_necesaria < 0 ? "vencida" : "en " + r.dias_para_fecha_necesaria + " d"}</div>` : ""}</td>`}
   </tr>`).join("")}</tbody></table></div>`;
 }
 const bindRows = () => $$("[data-req]").forEach(tr => tr.onclick = () => location.hash = "#/req/" + tr.dataset.req);
@@ -2705,7 +2735,7 @@ async function vNueva() {
         <label class="f full"><span>Proveedor sugerido <span class="opt">opcional</span></span><input class="in" name="proveedor_sugerido" list="provs" placeholder="Si conoce a quién comprarle"></label>
       </div></div>
       <div class="card"><div class="hd"><h3><span class="sec-n">3</span>Ítems <span class="muted" style="font-weight:400;font-size:13px" id="itCnt"></span></h3><div class="row" style="gap:6px"><label class="row small" style="gap:5px;font-weight:500;margin-right:6px" title="Cada ítem puede ir a un proyecto aprobado distinto"><input type="checkbox" id="varProy"> Ítems de varios proyectos</label><button type="button" class="btn sm ghost hidden" id="vacIt">Vaciar</button><button type="button" class="btn sm" id="xlsIt">${ico("upload")}Cargar desde Excel</button><button type="button" class="btn sm" id="addIt">${ico("plus")}Agregar ítem</button></div></div>
-        <div class="bd"><div class="items-hd"><span>Producto o servicio *</span><span>Cant. *</span><span>Unidad</span><span>Especificación</span><span>Precio unit. *</span><span>Químico</span><span></span></div><div id="its"></div></div></div>
+        <div class="bd"><div id="its"></div></div></div>
     </div>
     <div class="stack" style="position:sticky;top:84px">
       <div class="card preview"><div class="hd"><h3>Así queda</h3><span class="small muted">se actualiza solo</span></div><div class="bd stack" id="pv"></div></div>
@@ -2763,13 +2793,13 @@ async function vNueva() {
       const stock = p ? (+p.saldo > 0 ? `<span class="chip c-ok">${num(p.saldo, 2)} ${esc(p.unidad)} en bodega</span>` : `<span class="chip">Sin existencias: se compra</span>`) : it.descripcion ? '<span class="chip">Fuera de catálogo: se cotiza</span>' : "";
       const fa = marcar ? faltaDe(it) : [], cls = f => fa.includes(f) ? " falta" : "";
       return `<div class="irow" data-k="${it.k}">
-        <div class="pcell" style="position:relative"><input class="in${cls("buscar")}" data-f="buscar" value="${esc(p ? p.nombre : it.descripcion)}" placeholder="Ítem ${ix + 1}: busque o escriba" autocomplete="off" aria-label="Producto o servicio"><div class="sug hidden"></div></div>
-        <input class="in${cls("cantidad")}" type="number" min="0.01" step="any" data-f="cantidad" value="${esc(it.cantidad)}" placeholder="Cant." aria-label="Cantidad">
-        <select class="in${cls("unidad")}" data-f="unidad" aria-label="Unidad" ${p ? "disabled" : ""}>${!p && !it.unidad ? '<option value="" selected>Elija…</option>' : ""}${opts(p && !LV1.unidad.includes(p.unidad) ? [p.unidad, ...LV1.unidad] : LV1.unidad, p ? p.unidad : it.unidad)}</select>
-        <input class="in esp" data-f="especificacion" value="${esc(it.especificacion)}" placeholder="Marca, referencia, medida" aria-label="Especificación">
-        <input class="in${cls("precio")}" type="number" min="0" step="any" data-f="precio" value="${esc(it.precio)}" placeholder="$" aria-label="Precio unitario">
-        <select class="in" data-f="quim" aria-label="Químico" ${p ? "disabled" : ""}><option value="">No</option><option value="1" ${(p ? p.es_quimico : it.quim) ? "selected" : ""}>Sí</option></select>
-        <button type="button" class="iconbtn" data-del="${it.k}" aria-label="Quitar ítem" ${items.length === 1 ? "disabled style='opacity:.35'" : ""}>${ico("x")}</button>
+        <div class="cf a-p"><span class="cl">Producto o servicio *</span><div class="pcell" style="position:relative"><input class="in${cls("buscar")}" data-f="buscar" value="${esc(p ? p.nombre : it.descripcion)}" placeholder="Ítem ${ix + 1}: busque o escriba" autocomplete="off" aria-label="Producto o servicio"><div class="sug hidden"></div></div></div>
+        <label class="cf a-c"><span class="cl">Cantidad *</span><input class="in${cls("cantidad")}" type="number" min="0.01" step="any" data-f="cantidad" value="${esc(it.cantidad)}" placeholder="0"></label>
+        <label class="cf a-u"><span class="cl">Unidad *</span><select class="in${cls("unidad")}" data-f="unidad" ${p ? "disabled" : ""}>${!p && !it.unidad ? '<option value="" selected>Elija…</option>' : ""}${opts(p && !LV1.unidad.includes(p.unidad) ? [p.unidad, ...LV1.unidad] : LV1.unidad, p ? p.unidad : it.unidad)}</select></label>
+        <label class="cf a-e"><span class="cl">Especificación</span><input class="in esp" data-f="especificacion" value="${esc(it.especificacion)}" placeholder="Marca, referencia, medida"></label>
+        <label class="cf a-pr"><span class="cl">Precio unitario *</span><input class="in${cls("precio")}" type="number" min="0" step="any" data-f="precio" value="${esc(it.precio)}" placeholder="$"></label>
+        <label class="cf a-q"><span class="cl">¿Es químico?</span><select class="in" data-f="quim" ${p ? "disabled" : ""}><option value="">No</option><option value="1" ${(p ? p.es_quimico : it.quim) ? "selected" : ""}>Sí</option></select></label>
+        <button type="button" class="iconbtn a-x" data-del="${it.k}" aria-label="Quitar ítem" ${items.length === 1 ? "disabled style='opacity:.35'" : ""}>${ico("x")}</button>
         <div class="xtra">${p ? `<span class="chip c-brand mono">${esc(p.codigo)}</span>` : ""}${stock}
           <select class="in dura" data-f="dias" aria-label="¿Cuánto le dura?" title="Con esto Trazo le avisa cuándo volver a pedir"><option value="">¿Cuánto le dura?</option>${DURA.map(([d, t]) => `<option value="${d}" ${+it.dias === d ? "selected" : ""}>Le dura ${t}</option>`).join("")}${it.dias && !DURA.some(([d]) => d === +it.dias) ? `<option value="${it.dias}" selected>Le dura ${it.dias} días</option>` : ""}<option value="0">No es de uso continuo</option></select>
           ${variosProy ? `<select class="in py-it" data-f="proyecto" aria-label="Proyecto del ítem" title="Proyecto de este ítem">${optsProy(it.proyecto, "Mismo proyecto de la solicitud")}</select>` : ""}
@@ -3097,7 +3127,7 @@ async function panelAccion({ r, items, cot, exist, quim, totalCompra, adj }) {
       <div class="tblwrap"><table><thead><tr><th>Ítem a comprar</th><th class=r>Cant.</th><th class=r style="width:170px">Precio unitario</th></tr></thead><tbody>
       ${items.filter(i => +i.cant_compra > 0).map(i => `<tr><td>${esc(i.descripcion)}</td><td class="r tnum">${num(i.cant_compra, 2)}</td><td class="r"><input class="in tnum" style="text-align:right;height:34px" type="number" min="0" step="any" value="${i.precio_estimado ?? ""}" data-precio="${i.id}"></td></tr>`).join("")}
       </tbody></table></div>
-      <div class="banner info" id="cotInfo" data-n="${cot.length}">Valor ${money(totalCompra)} → se piden <b>&nbsp;${req}&nbsp;</b> cotización${req > 1 ? "es" : ""} y valida <b>&nbsp;nivel ${niv}</b>. Hay ${cot.length}.</div>
+      <div class="banner info" id="cotInfo" data-n="${cot.length}"><span>Por ${money(totalCompra)} se ${req > 1 ? "piden" : "pide"} <b>${req} cotización${req > 1 ? "es" : ""}</b> y la valida el <b>nivel ${niv}</b>. Registradas: ${cot.length}.</span></div>
       <div class="row"><button class="btn sm" data-cot>${ico("plus")}Registrar cotización</button><button class="btn sm" data-guardar>Guardar precios</button></div>
       ${coment(cot.length < req ? "Si no hay todas las cotizaciones, explique por qué (obligatorio)" : "Escriba aquí si hace falta")}
       <div class="row between"><div class="row">${devBtn}${anular}</div><button class="btn pri" data-go>Enviar a validación</button></div>`);
@@ -3202,7 +3232,7 @@ function bindAccion({ r, items, cot, exist = [], adj = [] }) {
       const live = () => {
         const v = $$("[data-precio]", A).reduce((t, x) => t + (+x.value || 0) * +items.find(i => i.id == x.dataset.precio).cant_compra, 0);
         const rq = v >= (S.cfg.cotiz_3 ?? 5e6) ? 3 : v >= (S.cfg.cotiz_2 ?? 1e6) ? 2 : 1, nv = v >= (S.cfg.ap_nivel3 ?? 1e7) ? 3 : v >= (S.cfg.ap_nivel2 ?? 2e6) ? 2 : 1, n = $("#cotInfo").dataset.n;
-        $("#cotInfo").innerHTML = `Valor ${money(v)} → se piden <b>&nbsp;${rq}&nbsp;</b> cotización${rq > 1 ? "es" : ""} y valida <b>&nbsp;nivel ${nv}</b>. Hay ${n}.`;
+        $("#cotInfo").innerHTML = `<span>Por ${money(v)} se ${rq > 1 ? "piden" : "pide"} <b>${rq} cotización${rq > 1 ? "es" : ""}</b> y la valida el <b>nivel ${nv}</b>. Registradas: ${n}.</span>`;
       };
       $$("[data-precio]", A).forEach(x => x.oninput = live); live();
       $("[data-guardar]", A).onclick = e => act(e.currentTarget, guardar, "Precios guardados").then(ok => ok && reload());
@@ -3746,9 +3776,9 @@ async function tabRanking() {
   const cnt = k => rk.filter(p => p.estado === k).length;
   $("#pv").innerHTML = `
   <div class="grid g4" style="margin-bottom:16px">${["apto", "condicionado", "no_apto", "sin_evaluar"].map(k => `<div class="card kpi"><div class="lb">${PROV_EST[k][0]}</div><div class="vl tnum">${cnt(k)}</div><div class="sub">${k === "apto" ? "≥ " + (S.cfg.prov_apto ?? 70) + " y SST ≥ " + (S.cfg.prov_min_sst ?? 3) : k === "condicionado" ? "≥ " + (S.cfg.prov_condicionado ?? 50) + " puntos" : k === "no_apto" ? "bloqueados para OC" : "bloqueados hasta evaluar"}</div></div>`).join("")}</div>
-  <div class="card"><div class="tblwrap"><table><thead><tr><th>#</th><th>Proveedor</th><th style="width:220px">Puntaje AHP</th><th>Estado</th><th class=r>SST</th><th class=r>Entregas</th><th class=r>A tiempo</th><th class=r>Conformes</th><th class=r title="Reclamos de garantía: aceptados por el proveedor / total">Reclamos</th></tr></thead><tbody>
+  <div class="card"><div class="tblwrap"><table class="t-prov"><thead><tr><th>#</th><th>Proveedor</th><th style="min-width:120px">Puntaje AHP</th><th>Estado</th><th class=r>SST</th><th class=r>Entregas</th><th class=r>A tiempo</th><th class=r>Conformes</th><th class=r title="Reclamos de garantía: aceptados por el proveedor / total">Reclamos</th></tr></thead><tbody>
   ${rk.map(p => `<tr class="click" data-pv="${p.proveedor_id}"><td class="mono small">${p.puntaje != null ? p.posicion : "—"}</td><td><div style="font-weight:600">${esc(p.razon_social)}</div><div class="small muted">${esc(p.categoria || "")}${p.nit ? " · NIT " + esc(p.nit) : ""}</div>${p.origen === "importado" ? `<div class="meta-row"><span class="chip c-info tipo-chip">${ico("ship")}Importado${p.pais ? " · " + esc(p.pais) : ""}${p.dias_transito ? " · " + p.dias_transito + " d" : ""}</span></div>` : ""}</td>
-    <td>${p.puntaje != null ? `<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1"><span style="width:${p.puntaje}%;background:${p.estado === "apto" ? "var(--ok)" : p.estado === "condicionado" ? "var(--warn)" : "var(--bad)"}"></span></div><b class="tnum" style="width:38px;text-align:right">${p.puntaje}</b></div>` : '<span class="muted small">Falta calificar</span>'}</td>
+    <td>${p.puntaje != null ? `<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1"><span style="width:${p.puntaje}%;background:${p.estado === "apto" ? "var(--ok)" : p.estado === "condicionado" ? "var(--warn)" : "var(--bad)"}"></span></div><b class="tnum" style="min-width:38px;text-align:right">${num(p.puntaje, 1)}</b></div>` : '<span class="muted small">Falta calificar</span>'}</td>
     <td>${chipProv(p.estado)}</td><td class="r tnum">${p.calif_sst ?? "—"}</td><td class="r tnum">${p.recepciones}</td><td class="r tnum">${pct(p.pct_a_tiempo)}</td><td class="r tnum">${pct(p.pct_conforme)}</td><td class="r tnum">${p.reclamos ? `<span class="${p.reclamos_procedentes ? "err" : ""}">${p.reclamos_procedentes}</span> / ${p.reclamos}` : '<span class="muted">0</span>'}</td></tr>`).join("")}
   </tbody></table></div></div>
   <div class="banner info" style="margin-top:14px">Calificaciones y matriz AHP de ejemplo (simuladas). Compras de Masser debe hacer su propia comparación de criterios y calificar a sus proveedores.</div>`;
@@ -3758,7 +3788,7 @@ async function evaluarProv(id, p) {
   const ce = await q(sb.from("v_calificacion_efectiva").select("*").eq("proveedor_id", id));
   const puede = has("compras");
   const res = await modal(p.razon_social, `
-    <div class="row" style="margin-bottom:12px">${chipProv(p.estado)}<span class="small ink2">Puntaje <b>${p.puntaje ?? "—"}</b>/100</span></div>
+    <div class="row" style="margin-bottom:12px">${chipProv(p.estado)}<span class="small ink2">Puntaje <b>${p.puntaje != null ? num(p.puntaje, 1) : "—"}</b>/100</span></div>
     <div class="tblwrap"><table><thead><tr><th>Criterio</th><th class=r>Peso</th><th class=r>Efectiva</th>${puede ? "<th>Calificar (1-5)</th>" : ""}</tr></thead><tbody>
     ${ce.sort((a, b) => b.peso - a.peso).map(c => `<tr><td><div style="font-weight:600">${esc(c.criterio)}${c.es_sst ? ' <span class="chip c-warn">RUC</span>' : ""}</div><div class="small muted">${c.origen === "medida en Trazo" ? "medida en Trazo" : c.fuente !== "manual" ? "manual hasta tener " + (S.cfg.prov_min_entregas ?? 3) + " entregas" : "manual"}</div></td>
       <td class="r tnum">${Math.round(c.peso * 100)} %</td><td class="r tnum"><b>${c.calif_efectiva ?? "—"}</b></td>
@@ -3872,9 +3902,9 @@ function vzDona(parts) {
     const a = `<circle class="vz-arc" style="--i:${i};--len:${len}" cx="90" cy="90" r="68" pathLength="100" fill="none" stroke="${p.color}" stroke-width="26" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-off + 25}"${VZ.tip(`${p.name}|${p.value} · ${Math.round(pct)} %`)}/>`;
     off += pct; return a;
   }).join("");
-  return `<div class="vz-dona"><svg viewBox="0 0 180 180" role="img"><circle cx="90" cy="90" r="68" fill="none" class="vz-track" stroke-width="26"/>${arcs}
+  return `<div class="vz-dona-c"><div class="vz-dona"><svg viewBox="0 0 180 180" role="img"><circle cx="90" cy="90" r="68" fill="none" class="vz-track" stroke-width="26"/>${arcs}
     <text x="90" y="88" text-anchor="middle" class="vz-big">${tot}</text><text x="90" y="108" text-anchor="middle" class="vz-ax">requisiciones</text></svg>
-    <ul class="vz-leg">${parts.map(p => `<li><i style="background:${p.color}"></i><span>${p.name}</span><b class="tnum">${Math.round(p.value / tot * 100)} %</b><span class="muted tnum">${p.value}</span></li>`).join("")}</ul></div>`;
+    <ul class="vz-leg">${parts.map(p => `<li><i style="background:${p.color}"></i><span>${p.name}</span><b class="tnum">${Math.round(p.value / tot * 100)} %</b><span class="muted tnum">${p.value}</span></li>`).join("")}</ul></div></div>`;
 }
 // Histograma (barras pegadas con separación de 2 px)
 function vzHisto(bins, h = 230) {
